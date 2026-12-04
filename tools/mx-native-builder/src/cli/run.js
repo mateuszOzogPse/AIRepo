@@ -3,13 +3,14 @@ import { loadConfig, ConfigError } from '../config/config.js';
 import { Logger } from '../core/logger.js';
 import { Pipeline, PipelineError } from '../core/pipeline.js';
 import { createPreflightStep, PreflightError } from '../core/preflight.js';
+import { createTemplateStep } from '../core/template.js';
 
 /**
  * Lista kroków budowania. Kolejne kroki (szablon, MxBuild, zależności, zasoby, configure, Gradle, podpis)
  * dochodzą w zadaniach T1.9–T2.6.
  */
 export function createSteps(config, deps = {}) {
-  return [createPreflightStep(config, deps.preflight)];
+  return [createPreflightStep(config, deps.preflight), createTemplateStep(config, deps.template)];
 }
 
 /**
@@ -45,6 +46,9 @@ export async function runCommand({
     logFile: dryRun ? undefined : path.join(config.outputDir, 'build.log'),
   });
   try {
+    // sekrety ze zmiennych środowiskowych – nigdy w logach
+    for (const name of ['MXNB_KEYSTORE_PASS', 'MXNB_KEY_PASS', 'GITHUB_TOKEN'])
+      logger.addSecret(process.env[name]);
     for (const w of warnings) logger.warn(`${w.path}: ${w.message}`);
     const pipeline = new Pipeline({ steps: createSteps(config, deps), workDir: config.workDir });
     pipeline.on('step:start', (e) =>

@@ -1,6 +1,9 @@
 import { test, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, rm, writeFile, readFile } from 'node:fs/promises';
+import { mkdtemp, rm, writeFile, readFile, mkdir } from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
+import * as tar from 'tar';
+import { tarballUrl } from '../../src/core/template.js';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import os from 'node:os';
@@ -58,14 +61,31 @@ const passingPreflight = {
 test('mxnb run --dry-run pokazuje kroki i nic nie tworzy', async () => {
   const { out, io: o } = io();
   assert.equal(await main(['run', '-c', cfgPath, '--dry-run'], o), 0, out.stderr);
-  assert.match(out.stdout, /\[1\/1\] Sprawdzenie środowiska \(dry-run/);
-  assert.match(out.stdout, /zaplanowane kroki: preflight/);
+  assert.match(out.stdout, /\[1\/2\] Sprawdzenie środowiska \(dry-run/);
+  assert.match(out.stdout, /zaplanowane kroki: preflight, template/);
   assert.equal(existsSync(path.join(tmp, 'work')), false);
   assert.equal(existsSync(path.join(tmp, 'dist')), false);
 });
 
+async function fakeTemplateDeps() {
+  const src = path.join(tmp, 'tpl');
+  await mkdir(path.join(src, 'native-template-21.0.1'), { recursive: true });
+  await writeFile(path.join(src, 'native-template-21.0.1', 'package.json'), '{}');
+  const file = path.join(tmp, 't.tgz');
+  await tar.c({ gzip: true, file, cwd: src }, ['native-template-21.0.1']);
+  const fetch = async (url) => {
+    if (url.includes('mendix_version.json'))
+      return Response.json({ '>=11.17.0': { min: '21.0.0', max: '21.*.*' } });
+    if (url.startsWith('https://api.github.com/'))
+      return Response.json([{ id: 1, tag_name: 'v21.0.1', draft: false, prerelease: false }]);
+    if (url === tarballUrl('v21.0.1')) return new Response(readFileSync(file));
+    return new Response('', { status: 404 });
+  };
+  return { fetch, cacheDir: path.join(tmp, 'cache'), env: {} };
+}
+
 test('mxnb run: preflight OK → kod 0, build.log i stan zapisane', async () => {
-  const { out, io: o } = io({ preflight: passingPreflight });
+  const { out, io: o } = io({ preflight: passingPreflight, template: await fakeTemplateDeps() });
   assert.equal(await main(['run', '-c', cfgPath], o), 0, out.stderr + out.stdout);
   assert.match(out.stdout, /✓ Sprawdzenie środowiska/);
   const log = await readFile(path.join(tmp, 'dist', 'build.log'), 'utf8');
@@ -75,6 +95,11 @@ test('mxnb run: preflight OK → kod 0, build.log i stan zapisane', async () => 
   );
   assert.equal(state.steps.preflight.status, 'done');
   assert.equal(state.outputs.preflight.mendixVersion, '11.17.0');
+  assert.equal(state.outputs.template.templateVersion, 'v21.0.1');
+  assert.equal(
+    await readFile(path.join(tmp, 'work', 'App', '.template_version'), 'utf8'),
+    'v21.0.1',
+  );
 });
 
 test('mxnb run: preflight z błędem → kod 1, instrukcja naprawy, bez dublowania listy', async () => {

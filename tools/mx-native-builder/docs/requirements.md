@@ -24,12 +24,14 @@ ndk;27.3.13750724
 platform-tools
 ```
 
-Dostęp sieciowy podczas buildu: `github.com` (szablon, `mendix-native` z GitHub Releases), `registry.npmjs.org`, `services.gradle.org`, `dl.google.com` / `maven.google.com`, `repo.maven.apache.org`, `packages.rnd.mendix.com`.
+Dostęp sieciowy podczas buildu: `github.com`, `api.github.com` (lista wydań szablonu), `codeload.github.com` (archiwum szablonu), `raw.githubusercontent.com` (`mendix_version.json`), `objects.githubusercontent.com` (`mendix-native` z GitHub Releases), `registry.npmjs.org`, `services.gradle.org`, `dl.google.com` / `maven.google.com`, `repo.maven.apache.org`, `packages.rnd.mendix.com`.
 
 ## Do potwierdzenia na Windows
 
 1. **JDK dla Gradle:** czy build przechodzi na JDK 25 (ten sam co dla MxBuild), czy wymaga JDK 17. Kotlin 2.2.0 z szablonu może nie obsługiwać uruchomienia na JDK 25. Narzędzie będzie miało dwa osobne ustawienia: `javaHome.mxbuild` i `javaHome.gradle`.
 2. **CMake:** czy Gradle sam dociąga wymaganą wersję CMake, czy trzeba ją doinstalować (`cmake;3.x`).
+
+Za firmowym proxy: `HTTPS_PROXY=http://proxy:port` oraz `NODE_USE_ENV_PROXY=1` (Node ≥ 24 – bez tego wbudowany `fetch` ignoruje proxy). Opcjonalnie `GITHUB_TOKEN` (podnosi limit GitHub API z 60 do 5000 zapytań/h; maskowany w logach).
 
 ## Ograniczenia Windows
 

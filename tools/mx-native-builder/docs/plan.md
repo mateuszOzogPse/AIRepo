@@ -57,7 +57,7 @@ Akceptacja: dane ze zrzutów ekranu buildera → T1.13 generuje `config.json` id
 Opis: Node, JDK (osobno dla MxBuild i Gradle), `ANDROID_HOME` + komponenty z `resources/requirements.json`, licencje SDK, `mxbuild.exe` (autodetekcja `C:\Program Files\Mendix\<wersja>\modeler`), miejsce na dysku, długość ścieżki `workDir`, `LongPathsEnabled`. Tu zapada decyzja o podpisie (T2.2).
 Akceptacja: brak każdego elementu → osobny komunikat z instrukcją naprawy; sukces → tabela podsumowania; testy porównywania wersji.
 
-**T1.9 Wybór i pobranie szablonu** ⬜
+**T1.9 Wybór i pobranie szablonu** 🟡 (zrobione; test sieciowy `npm run test:network` – weryfikacja użytkownika, w chmurze GitHub API/codeload zablokowane)
 Opis: zakres z `mendix_version.json`, najnowszy pasujący tag z GitHub Releases (cache, limity API), pobranie archiwum, rozpakowanie do `workDir`, zapis `.template_version` (bez nowej linii) i `.mx/releases_list.json`; opcjonalne `templateVersion` w konfiguracji.
 Akceptacja: testy 11.17.0→21.x, 11.13.0→20.x, 11.12.0→19.1.x, 11.10.0→19.0.x; integracyjnie: pobrane drzewo = tag `v21.0.1`.
 
