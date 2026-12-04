@@ -1,12 +1,17 @@
 # Handoff – stan prac
 
-Ostatnia aktualizacja: 2026-12-04, po zakończeniu M0.
+Ostatnia aktualizacja: 2026-12-04, M1 w toku (po T1.1).
 
 ## Gdzie jesteśmy
 
 - ✅ **M0 (rozpoznanie) zakończone** – wyniki w `docs/research.md`, `docs/requirements.md`, `resources/`.
-- ⏭️ **Następne: M1**, zaczynając od T1.1 (szkielet narzędzia). T1.2 zaakceptowane (D13) – wykonać po T1.1.
+- 🔄 **M1 w toku** – postęp w sekcji „Dziennik M1” niżej.
+- ⏭️ **Następne:** T1.2 (przeniesienie golden).
 - Gałąź robocza poprzedniej sesji: `claude/brave-allen-5w50hb` (wypchnięta, niezmergowana do `main`). Nowa sesja powinna zacząć od tej gałęzi albo od `main` po jej zmergowaniu.
+
+## Dziennik M1
+
+- **T1.1 (szkielet)** – `package.json` (ESM, `engines.node >=24`, bin `mxnb`), `bin/mxnb.js` → `src/cli/main.js` (`main(argv, io)` zwraca kod wyjścia; `parseArgs`, komunikaty po polsku; `init`/`run` – zaślepki z kodem 1), `src/core/version.js`, ESLint 9 (flat config) + Prettier, testy `node:test` w `test/unit/**/*.test.js` (jawny glob – domyślne wzorce `node --test` łapałyby JS z `test/golden`). `npx mxnb --help` działa na Linux; Windows do sprawdzenia (pkt 5 listy weryfikacji).
 
 ## Najważniejsze ustalenia z M0 (skrót)
 
@@ -27,6 +32,7 @@ Brak. (2026-12-04: T1.2 – TAK → D13; `mxnb import` – NIE → D14.)
 2. **JDK dla Gradle (T0.4):** czy `android\gradlew.bat assembleAppstoreRelease` w golden przechodzi na JDK 25, czy wymaga JDK 17.
 3. **CMake (T0.4):** czy Gradle sam pobiera CMake.
 4. **Splash (T0.2):** sposób dopasowania obrazka splash (przycięcie vs tło) – wymaga projektu z własnym obrazkiem splash; na razie przyjęte `cover`.
+5. **CLI (T1.1):** w PowerShell, w `tools\mx-native-builder`: `npm install`, potem `npx mxnb --help` i `npx mxnb --version` – oczekiwana pomoc z poleceniami `init`, `run` i wersja `0.1.0`; `npm test` zielony.
 
 ## Ograniczenia środowiska chmurowego
 

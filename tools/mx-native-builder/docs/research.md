@@ -20,7 +20,7 @@ Materiał źródłowy:
 
 Różnice `.config` → `config.json`: w `.config` **brak `appVersion`** i `cookieEncryptionEnabled`, `buildNumber` jest stringiem (`"2"`, a w `config.json` `1` – wartość z ostatniego „Configure locally” vs. późniejsza edycja). `configVersion` w `config.json` = 2 (format toolkitu).
 
-**Wniosek dla narzędzia:** dodajemy polecenie `mxnb import` – utworzenie `build-config.json` z istniejącego `nativemobile/.config` (+ użycie gotowych PNG z `nativemobile/assets`). Projekty już skonfigurowane w builderze nie wymagają ponownego wypełniania formularza. Wersja aplikacji (`appVersion`) musi pochodzić z naszej konfiguracji / CLI.
+**Wniosek dla narzędzia:** rozważano polecenie `mxnb import` (odczyt `nativemobile/.config`) – **odrzucone (D14)**; konfiguracja tylko przez `mxnb init` / ręczną edycję `build-config.json`. Wersja aplikacji (`appVersion`) musi pochodzić z naszej konfiguracji / CLI.
 
 ---
 
