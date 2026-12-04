@@ -1,0 +1,42 @@
+{
+  "deepLink": {
+    "value": "",
+    "enabled": false,
+    "android": {
+      "webLinks": [
+        {
+          "host": "",
+          "path": ""
+        }
+      ]
+    }
+  },
+  "maps": {
+    "value": "",
+    "enabled": false
+  },
+  "mapsIos": {
+    "enabled": false
+  },
+  "pushNotifications": {
+    "enabled": false
+  },
+  "crashlytics": {
+    "enabled": false
+  },
+  "firebaseAndroid": {
+    "enabled": false
+  },
+  "firebaseIos": {
+    "enabled": false
+  },
+  "localNotifications": {
+    "enabled": false
+  },
+  "appCenterOTA": {
+    "enabled": false
+  },
+  "nativeOTA": {
+    "enabled": false
+  }
+}

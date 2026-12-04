@@ -45,7 +45,7 @@ Akceptacja: test z procesem wypisującym hasło – w logu i na konsoli tylko `*
 Opis: wrapper na `.exe/.bat/.cmd`, spacje w ścieżkach, strumień do loggera, env, timeout, kody wyjścia.
 Akceptacja: testy ze spacjami w ścieżce; niezerowy kod → błąd z poleceniem (bez sekretów) i ostatnimi 50 liniami wyjścia.
 
-**T1.6 Schemat i walidacja `build-config.json`** ⬜
+**T1.6 Schemat i walidacja `build-config.json`** ✅
 Opis: JSON Schema + domyślne wartości; reguły: identyfikator `a.b.c`, semver, `buildNumber` int ≥ 1, `runtimeUrl` URL (ostrzeżenie bez https), istnienie plików, `signing.mode ∈ sign|unsigned|ask` (`sign` wymaga `keystore` i `alias`), `javaHome.mxbuild` / `javaHome.gradle`. Przykład `examples/build-config.example.json`.
 Akceptacja: błędy po polsku ze ścieżką pola; konfiguracja AIAppMobile przechodzi; test na każdą regułę.
 

@@ -1,0 +1,205 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/mateuszOzogPse/AIRepo/tools/mx-native-builder/build-config.schema.json",
+  "title": "mx-native-builder – build-config.json",
+  "description": "Konfiguracja budowania aplikacji natywnej Mendix (Android). Ścieżki względne liczone od katalogu pliku konfiguracji.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["mendix", "app"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "configVersion": {
+      "description": "Wersja formatu build-config.json.",
+      "const": 1,
+      "default": 1
+    },
+    "mendix": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["projectFile"],
+      "properties": {
+        "projectFile": {
+          "description": "Plik projektu Mendix (.mpr).",
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\.mpr$"
+        },
+        "mxbuild": {
+          "description": "Ścieżka do mxbuild.exe. Brak → autodetekcja (C:\\Program Files\\Mendix\\<wersja>\\modeler).",
+          "type": "string",
+          "minLength": 1
+        },
+        "skipMxBuild": {
+          "description": "Nie uruchamiaj MxBuild – użyj istniejącego deployment/native/bundle.",
+          "type": "boolean",
+          "default": false
+        }
+      }
+    },
+    "javaHome": {
+      "description": "Katalogi JDK (JAVA_HOME). Brak → zmienna JAVA_HOME.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mxbuild": { "type": "string", "minLength": 1 },
+        "gradle": { "type": "string", "minLength": 1 }
+      },
+      "default": {}
+    },
+    "androidHome": {
+      "description": "Katalog Android SDK. Brak → ANDROID_HOME / ANDROID_SDK_ROOT.",
+      "type": "string",
+      "minLength": 1
+    },
+    "workDir": {
+      "description": "Katalog roboczy projektu natywnego (krótka ścieżka, np. C:\\mxnb\\MojaApka). Brak → C:\\mxnb\\<appName> na Windows, ./work/<appName> gdzie indziej.",
+      "type": "string",
+      "minLength": 1
+    },
+    "outputDir": {
+      "description": "Katalog wynikowy (dist).",
+      "type": "string",
+      "minLength": 1,
+      "default": "dist"
+    },
+    "templateVersion": {
+      "description": "Wymuszona wersja native-template (tag, np. v21.0.1). Brak → najnowsza zgodna z wersją Mendix.",
+      "type": "string",
+      "pattern": "^v?\\d+\\.\\d+\\.\\d+$"
+    },
+    "aab": {
+      "description": "Buduj także Android App Bundle (.aab).",
+      "type": "boolean",
+      "default": false
+    },
+    "app": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["appName", "appIdentifier", "appVersion", "buildNumber", "runtimeUrl"],
+      "properties": {
+        "appName": { "description": "Nazwa aplikacji.", "type": "string", "minLength": 1 },
+        "appIdentifier": {
+          "description": "Identyfikator aplikacji (applicationId), np. com.firma.aplikacja.",
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_]*(\\.[a-zA-Z][a-zA-Z0-9_]*)+$"
+        },
+        "bundleName": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "main": { "type": "string", "minLength": 1 },
+            "dev": { "type": "string", "minLength": 1 }
+          }
+        },
+        "appVersion": {
+          "description": "Wersja aplikacji (versionName), format X.Y.Z.",
+          "type": "string",
+          "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$"
+        },
+        "buildNumber": {
+          "description": "Numer builda (versionCode), liczba całkowita ≥ 1.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2100000000
+        },
+        "runtimeUrl": { "description": "Adres runtime Mendix.", "type": "string", "minLength": 1 },
+        "deviceTarget": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "phone": { "type": "boolean", "default": true },
+            "tablet": { "type": "boolean", "default": false }
+          },
+          "default": {}
+        },
+        "orientation": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "portrait": { "type": "boolean", "default": true },
+            "landscape": { "type": "boolean", "default": false }
+          },
+          "default": {}
+        },
+        "hermesEnabled": { "type": "boolean", "default": true },
+        "cookieEncryptionEnabled": { "type": "boolean", "default": false },
+        "permissions": {
+          "description": "Uprawnienia. Brak → domyślna lista Native Mobile Builder.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "platform"],
+            "properties": {
+              "title": { "type": "string" },
+              "name": { "type": "string", "minLength": 1 },
+              "purpose": { "type": "string" },
+              "platform": { "enum": ["android", "ios"] },
+              "required": { "type": "boolean", "default": false }
+            }
+          }
+        },
+        "capabilities": {
+          "description": "Capabilities (format config.json native-template). Brak → wszystkie wyłączone.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": ["enabled"],
+            "properties": { "enabled": { "type": "boolean" } }
+          }
+        }
+      }
+    },
+    "assets": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "icon": {
+          "description": "Ikona źródłowa PNG, kwadrat ≥ 1024×1024.",
+          "type": "string",
+          "minLength": 1
+        },
+        "iconsDir": {
+          "description": "Katalog z gotowymi ikonami PNG (komplet wg specyfikacji) – zamiast generowania z „icon”.",
+          "type": "string",
+          "minLength": 1
+        },
+        "splash": {
+          "description": "Obraz ekranu startowego PNG.",
+          "type": "string",
+          "minLength": 1
+        },
+        "splashDir": {
+          "description": "Katalog z gotowymi ekranami startowymi PNG – zamiast generowania ze „splash”.",
+          "type": "string",
+          "minLength": 1
+        },
+        "fonts": {
+          "description": "Pliki czcionek .ttf/.otf.",
+          "type": "array",
+          "items": { "type": "string", "pattern": "\\.(ttf|otf|TTF|OTF)$" },
+          "default": []
+        }
+      },
+      "default": {}
+    },
+    "signing": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "description": "sign – podpisz (wymaga keystore i alias), unsigned – bez podpisu, ask – zapytaj, gdy brak haseł w MXNB_KEYSTORE_PASS/MXNB_KEY_PASS.",
+          "enum": ["sign", "unsigned", "ask"],
+          "default": "ask"
+        },
+        "keystore": {
+          "description": "Plik keystore (.jks/.keystore).",
+          "type": "string",
+          "minLength": 1
+        },
+        "alias": { "description": "Alias klucza w keystore.", "type": "string", "minLength": 1 }
+      },
+      "default": {}
+    }
+  }
+}

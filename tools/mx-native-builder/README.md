@@ -29,6 +29,21 @@ npx mxnb --help
 | `mxnb --help`    | Pomoc.                                                                      |
 | `mxnb --version` | Wersja narzędzia.                                                           |
 
+## Konfiguracja (`build-config.json`)
+
+Przykład: [`examples/build-config.example.json`](examples/build-config.example.json), schemat (podpowiedzi
+w edytorze przez pole `$schema`): [`src/config/build-config.schema.json`](src/config/build-config.schema.json).
+Ścieżki względne liczone są od katalogu pliku konfiguracji.
+
+| Sekcja                                                          | Najważniejsze pola                                                                                                                                                                                                                                                                                                                     |
+| --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `mendix`                                                        | `projectFile` (`.mpr`, wymagane), `mxbuild` (brak → autodetekcja), `skipMxBuild`                                                                                                                                                                                                                                                       |
+| `javaHome`                                                      | `mxbuild`, `gradle` – osobne JDK (brak → `JAVA_HOME`)                                                                                                                                                                                                                                                                                  |
+| `androidHome`, `workDir`, `outputDir`, `templateVersion`, `aab` | SDK, katalog roboczy (krótka ścieżka!), katalog wynikowy, wymuszona wersja szablonu, budowanie `.aab`                                                                                                                                                                                                                                  |
+| `app`                                                           | `appName`, `appIdentifier` (`a.b[.c]`), `appVersion` (`X.Y.Z`), `buildNumber` (≥ 1), `runtimeUrl` – wymagane; `bundleName` (domyślnie `<appName>` / `<appName>Dev`), `deviceTarget`, `orientation`, `hermesEnabled` (`true`), `cookieEncryptionEnabled`, `permissions` (domyślna lista buildera), `capabilities` (domyślnie wyłączone) |
+| `assets`                                                        | `icon` (PNG 1024×1024) lub `iconsDir`, `splash` lub `splashDir`, `fonts`                                                                                                                                                                                                                                                               |
+| `signing`                                                       | `mode`: `sign` / `unsigned` / `ask` (domyślnie), `keystore`, `alias`. Hasła **tylko** w zmiennych `MXNB_KEYSTORE_PASS` / `MXNB_KEY_PASS`.                                                                                                                                                                                              |
+
 ## Rozwój
 
 ```bash

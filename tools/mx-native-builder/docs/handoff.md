@@ -1,12 +1,12 @@
 # Handoff – stan prac
 
-Ostatnia aktualizacja: 2026-12-04, M1 w toku (po T1.5).
+Ostatnia aktualizacja: 2026-12-04, M1 w toku (po T1.6).
 
 ## Gdzie jesteśmy
 
 - ✅ **M0 (rozpoznanie) zakończone** – wyniki w `docs/research.md`, `docs/requirements.md`, `resources/`.
 - 🔄 **M1 w toku** – postęp w sekcji „Dziennik M1” niżej.
-- ⏭️ **Następne:** T1.6 (schemat `build-config.json`).
+- ⏭️ **Następne:** T1.7 (`mxnb init`).
 - Gałąź robocza poprzedniej sesji: `claude/brave-allen-5w50hb` (wypchnięta, niezmergowana do `main`). Nowa sesja powinna zacząć od tej gałęzi albo od `main` po jej zmergowaniu.
 
 ## Dziennik M1
@@ -17,6 +17,7 @@ Ostatnia aktualizacja: 2026-12-04, M1 w toku (po T1.5).
 - **T1.3 (pipeline)** – `src/core/pipeline.js`: klasa `Pipeline` (EventEmitter), kroki `{id, title, run(ctx)}`; zdarzenia `step:start|progress|log|end|error`; stan `<workDir>/.mxnb/state.json` (zapis atomowy przy starcie i końcu każdego kroku, także przy błędzie: `status: running|done|failed`, czasy, `error`); wynik `run()` kroku → `state.outputs[id]`, dostępny w `ctx.outputs` (również po wznowieniu). `--from` wymaga ukończonych wcześniejszych kroków; `--dry-run` nie uruchamia kroków i nie zapisuje stanu; `--clean` usuwa `workDir` tylko gdy jest pusty lub zawiera `.mxnb` (ochrona przed skasowaniem cudzego katalogu); `--from` + `--clean` → błąd; przerwanie przez `AbortSignal` (pod GUI). CLI `run` jeszcze nie spina pipeline'u (brak kroków – od T1.8).
 - **T1.4 (logger)** – `src/core/logger.js`: `SecretMasker` (sekrety + warianty JSON/URL-escape, najdłuższe najpierw), `Logger` (konsola z progiem poziomu, plik `build.log` z datą/poziomem/źródłem – zapis synchroniczny, wszystko maskowane przed zapisem), `lineSink()` – buforowanie do końca linii i dekodowanie UTF-8 dla wyjścia procesów (sekret rozcięty między porcjami danych też jest maskowany). Test z procesem potomnym wypisującym hasło.
 - **T1.5 (procesy)** – `src/core/process.js`: `runProcess(cmd, args, opts)` na `cross-spawn` (poprawne escapowanie dla `cmd.exe` przy `.bat/.cmd`, PATHEXT; od Node 18.20/20.12 `spawn` bez powłoki odrzuca `.bat`), wyjście → `logger.lineSink` (maskowanie), `env` jako nadpisania (`mergeEnv` – na Windows bez rozróżniania wielkości liter, `undefined` usuwa), `timeoutMs` i `AbortSignal` zabijają całe drzewo (`taskkill /T /F` na Windows, grupa procesów na POSIX), `capture`, `allowedExitCodes`, `displayArgs`. Błąd `ProcessError`: polecenie (zamaskowane) + ostatnie 50 linii; ENOENT → „Nie znaleziono programu…”. Zależność runtime: `cross-spawn@7`.
+- **T1.6 (konfiguracja)** – `src/config/build-config.schema.json` (JSON Schema draft-07, domyślne wartości) + `src/config/config.js` (`validateConfig`, `loadConfig`, `ConfigError`): Ajv (`useDefaults`) z własnym tłumaczeniem błędów na polski (ścieżka pola `app.permissions[0].name`), reguły semantyczne (URL http/https + ostrzeżenie bez https, ≥ 1 urządzenie/orientacja, istnienie plików/katalogów, `sign` → `keystore`+`alias`, `icon`⊕`iconsDir`, `splash`⊕`splashDir`), ścieżki → absolutne względem katalogu konfiguracji, `workDir` domyślnie `C:\mxnb\<appName>` (Windows). Domyślne `permissions`/`capabilities` w `resources/defaults/` – skopiowane z `config.json` golden (przyjęte jako domyślne wartości buildera; do potwierdzenia przy T1.7 ze zrzutami ekranu). Przykład `examples/build-config.example.json` (ścieżki Windows), fixture `test/fixtures/aiappmobile.build-config.json` (przechodzi na realnym FS). Zależność runtime: `ajv@8`.
 
 ## Najważniejsze ustalenia z M0 (skrót)
 

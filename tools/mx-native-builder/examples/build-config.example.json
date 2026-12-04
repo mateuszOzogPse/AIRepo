@@ -1,0 +1,37 @@
+{
+  "$schema": "../src/config/build-config.schema.json",
+  "configVersion": 1,
+  "mendix": {
+    "projectFile": "../../../MendixProject/AIAppMobile.mpr",
+    "skipMxBuild": false
+  },
+  "javaHome": {
+    "mxbuild": "C:/Program Files/Eclipse Adoptium/jdk-25",
+    "gradle": "C:/Program Files/Eclipse Adoptium/jdk-17"
+  },
+  "workDir": "C:/mxnb/AIAppMobile",
+  "outputDir": "dist",
+  "aab": false,
+  "app": {
+    "appName": "AIAppMobile",
+    "appIdentifier": "myapp.aiappmobile",
+    "bundleName": { "main": "AIAppMobile", "dev": "AIAppMobileDev" },
+    "appVersion": "1.1.1",
+    "buildNumber": 1,
+    "runtimeUrl": "http://localhost:8080/",
+    "deviceTarget": { "phone": true, "tablet": false },
+    "orientation": { "portrait": true, "landscape": true },
+    "hermesEnabled": true,
+    "cookieEncryptionEnabled": false
+  },
+  "assets": {
+    "icon": "../../../MendixProject/nativemobile/assets/icons/appstore@1x.png",
+    "splash": "../../../MendixProject/nativemobile/assets/splashScreens/drawable-xxhdpi-splash.png",
+    "fonts": []
+  },
+  "signing": {
+    "mode": "ask",
+    "keystore": "C:/keystores/aiappmobile.jks",
+    "alias": "aiappmobile"
+  }
+}

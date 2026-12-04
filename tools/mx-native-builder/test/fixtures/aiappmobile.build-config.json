@@ -1,0 +1,19 @@
+{
+  "mendix": {
+    "projectFile": "../../../../MendixProject/AIAppMobile.mpr",
+    "skipMxBuild": true
+  },
+  "app": {
+    "appName": "AIAppMobile",
+    "appIdentifier": "myapp.aiappmobile",
+    "appVersion": "1.1.1",
+    "buildNumber": 1,
+    "runtimeUrl": "http://localhost:8080/",
+    "orientation": { "portrait": true, "landscape": true }
+  },
+  "assets": {
+    "icon": "../../../../MendixProject/nativemobile/assets/icons/appstore@1x.png",
+    "splash": "../../../../MendixProject/nativemobile/assets/splashScreens/drawable-xxhdpi-splash.png"
+  },
+  "signing": { "mode": "unsigned" }
+}
