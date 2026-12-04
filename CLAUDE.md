@@ -16,7 +16,7 @@ Język komunikacji z użytkownikiem: **polski**. Komunikaty narzędzia i dokumen
 
 | Ścieżka | Co to jest |
 |---|---|
-| `/` (android, ios, assets, config.json, …) | **Projekt referencyjny („golden”)** – wynik Native Mobile Builder 1.0.147 dla AIAppMobile, native-template v21.0.1. Nie modyfikować. Planowane przeniesienie do `tools/mx-native-builder/test/golden/AIAppMobile` (T1.2, czeka na zgodę). |
+| `/` (android, ios, assets, config.json, …) | **Projekt referencyjny („golden”)** – wynik Native Mobile Builder 1.0.147 dla AIAppMobile, native-template v21.0.1. Nie modyfikować. Zostanie przeniesiony do `tools/mx-native-builder/test/golden/AIAppMobile` (T1.2, zaakceptowane – D13). |
 | `MendixProject/` | Projekt Mendix 11.17.0 (`AIAppMobile.mpr`), z którego powstał golden. Zawiera `nativemobile/.config` (konfiguracja buildera) i `deployment/native/` (wynik MxBuild). Nie modyfikować. |
 | `tools/mx-native-builder/` | Nasze narzędzie (Node.js). |
 

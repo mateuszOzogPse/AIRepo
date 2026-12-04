@@ -16,10 +16,9 @@ Decyzje podjęte z użytkownikiem. Zmiana którejkolwiek wymaga jego zgody.
 | D10 | 2026-12-04 | `signing.mode` w konfiguracji: `sign` / `unsigned` / `ask` (domyślnie `ask`), nadpisywane `--sign` / `--unsigned`. Brak zmiennych → menu: [1] podaj hasła (nie zapisywane) / [2] bez podpisu / [3] przerwij. Tryb nieinteraktywny → błąd, nigdy cichy fallback do niepodpisanej. Decyzja i weryfikacja haseł (keytool/jarsigner) w kroku 0, przed MxBuild. | Decyzja użytkownika (opcja budowania bez podpisu) |
 | D11 | 2026-12-04 | Podpis APK: `zipalign` + `apksigner` z `--ks-pass env:` (hasła nie w linii poleceń); weryfikacja `apksigner verify --print-certs`. Pliki w `android\app\build\outputs` nietknięte, kopie do `dist\<app>\<wersja>-b<build>\`. | Plan zaakceptowany |
 | D12 | 2026-12-04 | Natywne zależności z **wyniku MxBuild** (`deployment/native/widgets/*.json`, `javascript-actions/`), nie z `.mpk`. | Wynik T0.1 |
+| D13 | 2026-12-04 | **Przenieść** projekt golden z katalogu głównego do `tools/mx-native-builder/test/golden/AIAppMobile` (`git mv`, zadanie T1.2). | Akceptacja propozycji P1 |
+| D14 | 2026-12-04 | **Nie robimy** polecenia `mxnb import` (odczyt `MendixProject/nativemobile/.config`). Konfiguracja tylko przez `mxnb init` / ręczną edycję `build-config.json`. | Odrzucenie propozycji P2 |
 
 ## Propozycje oczekujące na akceptację
 
-| # | Propozycja |
-|---|---|
-| P1 | Przeniesienie projektu golden z katalogu głównego do `tools/mx-native-builder/test/golden/AIAppMobile` (`git mv`) – zadanie T1.2. |
-| P2 | Polecenie `mxnb import` – utworzenie `build-config.json` z `MendixProject/nativemobile/.config` (konfiguracja zapisana przez buildera Mendixa). |
+Brak.

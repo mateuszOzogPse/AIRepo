@@ -5,7 +5,7 @@ Ostatnia aktualizacja: 2026-12-04, po zakończeniu M0.
 ## Gdzie jesteśmy
 
 - ✅ **M0 (rozpoznanie) zakończone** – wyniki w `docs/research.md`, `docs/requirements.md`, `resources/`.
-- ⏭️ **Następne: M1**, zaczynając od T1.1 (szkielet narzędzia). T1.2 czeka na zgodę użytkownika (P1 w `decisions.md`).
+- ⏭️ **Następne: M1**, zaczynając od T1.1 (szkielet narzędzia). T1.2 zaakceptowane (D13) – wykonać po T1.1.
 - Gałąź robocza poprzedniej sesji: `claude/brave-allen-5w50hb` (wypchnięta, niezmergowana do `main`). Nowa sesja powinna zacząć od tej gałęzi albo od `main` po jej zmergowaniu.
 
 ## Najważniejsze ustalenia z M0 (skrót)
@@ -14,13 +14,12 @@ Ostatnia aktualizacja: 2026-12-04, po zakończeniu M0.
 - `native-mobile-toolkit configure` odtwarza **wszystkie** zmiany Androida z golden. Narzędzie robi samo tylko: kopię bundla i `res/` z MxBuild, `.template_version`, `.dependencies` (`{}`), `.native_dependencies`, `config.json`, `assets/`, sortowanie `package.json`, usunięcie `.mx/known_dependencies.json`.
 - Toolkit wymaga `fs-extra` z `node_modules` szablonu → uruchamiać tylko przez `npm run configure` po `npm install`.
 - Ikony: jedno źródło 1024×1024 → 25 plików (`resources/assets/spec.json`); `_round` = maska koła; iOS bez alfy.
-- Builder trzyma swoją konfigurację w `MendixProject/nativemobile/.config` (brak tam `appVersion`).
+- Builder trzyma swoją konfigurację w `MendixProject/nativemobile/.config` (brak tam `appVersion`). Nie importujemy jej (D14).
 - Wymagania: JDK 25 dla MxBuild, Node 24, Gradle 9.4.1, SDK 37, build-tools 37.0.0, NDK 27.3.13750724.
 
 ## Otwarte pytania do użytkownika
 
-1. **Zgoda na T1.2** – przeniesienie golden do `tools/mx-native-builder/test/golden/AIAppMobile`?
-2. **Zgoda na P2** – polecenie `mxnb import` z `nativemobile/.config`?
+Brak. (2026-12-04: T1.2 – TAK → D13; `mxnb import` – NIE → D14.)
 
 ## Weryfikacje do wykonania przez użytkownika na Windows
 

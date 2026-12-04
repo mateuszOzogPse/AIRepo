@@ -26,10 +26,10 @@ T1.14 → T2.2 → T2.3 → T2.1 → T2.4 → T2.5 → T2.6 → T2.7 → T2.8 �
 ## M1 – szkielet i konfiguracja projektu natywnego
 
 **T1.1 Szkielet narzędzia** ⬜
-Opis: `tools/mx-native-builder` – `package.json` (Node ≥ 24, ESM), testy `node:test`, ESLint + Prettier, CLI `bin/mxnb.js` (`init | import | run | --help | --version`), zalążek README.
+Opis: `tools/mx-native-builder` – `package.json` (Node ≥ 24, ESM), testy `node:test`, ESLint + Prettier, CLI `bin/mxnb.js` (`init | run | --help | --version`), zalążek README.
 Akceptacja: `npm test` zielony; `npx mxnb --help` wypisuje polecenia na Windows i Linux.
 
-**T1.2 Przeniesienie projektu referencyjnego** ⏳ (zgoda użytkownika – P1)
+**T1.2 Przeniesienie projektu referencyjnego** ⬜ (zaakceptowane – D13)
 Opis: `git mv` golden z katalogu głównego do `tools/mx-native-builder/test/golden/AIAppMobile`.
 Akceptacja: `git log --follow` pokazuje historię; w katalogu głównym zostają `tools/`, `MendixProject/`, `CLAUDE.md`, `README.md`.
 
@@ -49,9 +49,9 @@ Akceptacja: testy ze spacjami w ścieżce; niezerowy kod → błąd z poleceniem
 Opis: JSON Schema + domyślne wartości; reguły: identyfikator `a.b.c`, semver, `buildNumber` int ≥ 1, `runtimeUrl` URL (ostrzeżenie bez https), istnienie plików, `signing.mode ∈ sign|unsigned|ask` (`sign` wymaga `keystore` i `alias`), `javaHome.mxbuild` / `javaHome.gradle`. Przykład `examples/build-config.example.json`.
 Akceptacja: błędy po polsku ze ścieżką pola; konfiguracja AIAppMobile przechodzi; test na każdą regułę.
 
-**T1.7 `mxnb init` i `mxnb import`** ⬜ (`import` czeka na zgodę – P2)
-Opis: `init` – kreator z pytaniami jak w builderze (App details, orientacja, urządzenia, wersja, build, runtime URL, capabilities, uprawnienia, ikona, splash, podpis), domyślne jak w builderze (`bundleName.dev = <nazwa>Dev`, domyślne uprawnienia, `hermesEnabled: true`). `import` – odczyt `MendixProject/nativemobile/.config` (+ PNG z `nativemobile/assets`), dopytanie o `appVersion`.
-Akceptacja: dane ze zrzutów / `import` z `MendixProject` → T1.13 generuje `config.json` identyczny z golden.
+**T1.7 `mxnb init`** ⬜ (`mxnb import` odrzucone – D14)
+Opis: `init` – kreator z pytaniami jak w builderze (App details, orientacja, urządzenia, wersja, build, runtime URL, capabilities, uprawnienia, ikona, splash, podpis), domyślne jak w builderze (`bundleName.dev = <nazwa>Dev`, domyślne uprawnienia, `hermesEnabled: true`).
+Akceptacja: dane ze zrzutów ekranu buildera → T1.13 generuje `config.json` identyczny z golden.
 
 **T1.8 Preflight (krok 0)** ⬜
 Opis: Node, JDK (osobno dla MxBuild i Gradle), `ANDROID_HOME` + komponenty z `resources/requirements.json`, licencje SDK, `mxbuild.exe` (autodetekcja `C:\Program Files\Mendix\<wersja>\modeler`), miejsce na dysku, długość ścieżki `workDir`, `LongPathsEnabled`. Tu zapada decyzja o podpisie (T2.2).
@@ -70,7 +70,7 @@ Opis: algorytm z `research.md` (T0.1): `deployment/native/widgets/*.json` (bez `
 Akceptacja: dla AIAppMobile = golden; test konfliktu; test „push włączony” dodaje pakiety Firebase w wersjach z `known_dependencies.json`.
 
 **T1.12 Ikony, splash, czcionki** ⬜
-Opis: z jednego źródła wg `resources/assets/spec.json` (`jimp`), maska koła dla `_round`, iOS bez alfy, splash `cover`; manifesty z `resources/assets/`; czcionki `.ttf/.otf` → `assets/fonts`; tryb „użyj gotowych PNG” (np. z `nativemobile/assets`).
+Opis: z jednego źródła wg `resources/assets/spec.json` (`jimp`), maska koła dla `_round`, iOS bez alfy, splash `cover`; manifesty z `resources/assets/`; czcionki `.ttf/.otf` → `assets/fonts`; tryb „użyj gotowych PNG” (komplet plików wg spec).
 Akceptacja: wymiary = spec; manifesty identyczne bajtowo z golden; źródło niekwadratowe/za małe → komunikat z wymaganym rozmiarem.
 
 **T1.13 `config.json` + `npm install` + `npm run configure`** ⬜
