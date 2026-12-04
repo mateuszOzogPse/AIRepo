@@ -6,6 +6,7 @@ import { createPreflightStep, PreflightError } from '../core/preflight.js';
 import { createTemplateStep } from '../core/template.js';
 import { createMxBuildStep } from '../core/mxbuild.js';
 import { createNativeDepsStep } from '../core/native-deps.js';
+import { createAssetsStep } from '../core/assets.js';
 
 /**
  * Lista kroków budowania. Kolejne kroki (szablon, MxBuild, zależności, zasoby, configure, Gradle, podpis)
@@ -17,6 +18,7 @@ export function createSteps(config, deps = {}) {
     createTemplateStep(config, deps.template),
     createMxBuildStep(config, deps.mxbuild),
     createNativeDepsStep(config),
+    createAssetsStep(config),
   ];
 }
 

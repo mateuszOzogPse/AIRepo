@@ -61,8 +61,8 @@ const passingPreflight = {
 test('mxnb run --dry-run pokazuje kroki i nic nie tworzy', async () => {
   const { out, io: o } = io();
   assert.equal(await main(['run', '-c', cfgPath, '--dry-run'], o), 0, out.stderr);
-  assert.match(out.stdout, /\[1\/4\] Sprawdzenie środowiska \(dry-run/);
-  assert.match(out.stdout, /zaplanowane kroki: preflight, template, mxbuild, native-deps/);
+  assert.match(out.stdout, /\[1\/5\] Sprawdzenie środowiska \(dry-run/);
+  assert.match(out.stdout, /zaplanowane kroki: preflight, template, mxbuild, native-deps, assets/);
   assert.equal(existsSync(path.join(tmp, 'work')), false);
   assert.equal(existsSync(path.join(tmp, 'dist')), false);
 });

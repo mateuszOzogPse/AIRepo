@@ -69,7 +69,7 @@ Akceptacja: na Windows z `AIAppMobile.mpr` powstaje bundle; lista skopiowanych p
 Opis: algorytm z `research.md` (T0.1): `deployment/native/widgets/*.json` (bez `dependencies.json`) + `javascript-actions` + capabilities z `.mx/known_dependencies.json`; konflikty wersji → błąd ze źródłami; zapis `.native_dependencies` (wcięcie 4), `.dependencies` (`{}`), dopisanie do `package.json` z sortowaniem `dependencies`; usunięcie `.mx/known_dependencies.json`. Kopie `native_dependencies.json` dla Android/iOS robi toolkit.
 Akceptacja: dla AIAppMobile = golden; test konfliktu; test „push włączony” dodaje pakiety Firebase w wersjach z `known_dependencies.json`.
 
-**T1.12 Ikony, splash, czcionki** ⬜
+**T1.12 Ikony, splash, czcionki** ✅ (sposób dopasowania splash – nadal `cover`, do potwierdzenia w T0.2)
 Opis: z jednego źródła wg `resources/assets/spec.json` (`jimp`), maska koła dla `_round`, iOS bez alfy, splash `cover`; manifesty z `resources/assets/`; czcionki `.ttf/.otf` → `assets/fonts`; tryb „użyj gotowych PNG” (komplet plików wg spec).
 Akceptacja: wymiary = spec; manifesty identyczne bajtowo z golden; źródło niekwadratowe/za małe → komunikat z wymaganym rozmiarem.
 
