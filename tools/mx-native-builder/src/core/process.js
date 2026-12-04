@@ -79,6 +79,7 @@ export function killTree(child) {
  *   tailLines?: number,
  *   allowedExitCodes?: number[],
  *   displayArgs?: string[],       argumenty do pokazania w logu/błędzie zamiast `args`
+ *   onLine?: (line: string, stream: 'stdout'|'stderr') => void,  każda linia wyjścia (zamaskowana)
  * }} [opts]
  * @returns {Promise<{code: number, stdout: string, stderr: string, tail: string[], durationMs: number}>}
  */
@@ -95,6 +96,7 @@ export function runProcess(command, args = [], opts = {}) {
     tailLines = DEFAULT_TAIL,
     allowedExitCodes = [0],
     displayArgs,
+    onLine: onLineOpt,
   } = opts;
   const masker = logger?.masker ?? new SecretMasker();
   const shown = masker.mask(formatCommand(command, displayArgs ?? args));
@@ -134,6 +136,7 @@ export function runProcess(command, args = [], opts = {}) {
 
     const makeSink = (stream, lvl) => {
       const onLine = (line) => {
+        onLineOpt?.(line, stream);
         tail.push(line);
         if (tail.length > tailLines) tail.shift();
         if (capture) out[stream].push(line);

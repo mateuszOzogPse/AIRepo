@@ -61,7 +61,7 @@ Akceptacja: brak każdego elementu → osobny komunikat z instrukcją naprawy; s
 Opis: zakres z `mendix_version.json`, najnowszy pasujący tag z GitHub Releases (cache, limity API), pobranie archiwum, rozpakowanie do `workDir`, zapis `.template_version` (bez nowej linii) i `.mx/releases_list.json`; opcjonalne `templateVersion` w konfiguracji.
 Akceptacja: testy 11.17.0→21.x, 11.13.0→20.x, 11.12.0→19.1.x, 11.10.0→19.0.x; integracyjnie: pobrane drzewo = tag `v21.0.1`.
 
-**T1.10 MxBuild + kopiowanie bundla** ⬜
+**T1.10 MxBuild + kopiowanie bundla** 🟡 (zrobione; test w chmurze ze `skipMxBuild` przechodzi; prawdziwy MxBuild – weryfikacja użytkownika)
 Opis: `mxbuild --java-home=… --java-exe-path=… --target=deploy --native-packager --loose-version-check <mpr>`; kopiowanie `deployment/native/bundle/android/assets/index.android.bundle` → `android/app/src/main/assets/`, `bundle/android/res/*` → `android/app/src/main/res/` (drawable-*, `raw/keep.xml`), `bundle/iOS/{index.ios.bundle,assets}` → `ios/Bundle/` (bez plików `.map`); `skipMxBuild: true` używa istniejącego `deployment/native/bundle`, błąd gdy brak.
 Akceptacja: na Windows z `AIAppMobile.mpr` powstaje bundle; lista skopiowanych plików = golden; błąd modelu MxBuild czytelnie pokazany. Test w chmurze: z `skipMxBuild` na `MendixProject/deployment`.
 

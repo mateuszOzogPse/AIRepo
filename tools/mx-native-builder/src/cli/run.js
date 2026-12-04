@@ -4,13 +4,18 @@ import { Logger } from '../core/logger.js';
 import { Pipeline, PipelineError } from '../core/pipeline.js';
 import { createPreflightStep, PreflightError } from '../core/preflight.js';
 import { createTemplateStep } from '../core/template.js';
+import { createMxBuildStep } from '../core/mxbuild.js';
 
 /**
  * Lista kroków budowania. Kolejne kroki (szablon, MxBuild, zależności, zasoby, configure, Gradle, podpis)
  * dochodzą w zadaniach T1.9–T2.6.
  */
 export function createSteps(config, deps = {}) {
-  return [createPreflightStep(config, deps.preflight), createTemplateStep(config, deps.template)];
+  return [
+    createPreflightStep(config, deps.preflight),
+    createTemplateStep(config, deps.template),
+    createMxBuildStep(config, deps.mxbuild),
+  ];
 }
 
 /**
