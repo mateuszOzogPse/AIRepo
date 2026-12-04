@@ -1,0 +1,98 @@
+import { readFile, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { runProcess } from './process.js';
+import { REQUIREMENTS } from './preflight.js';
+import { serializeTemplateConfig } from './template-config.js';
+import { compareVersions } from './versions.js';
+
+export const NPM_TIMEOUT_MS = 30 * 60 * 1000;
+export const TOOLKIT_PACKAGE = '@mendix/native-mobile-toolkit';
+
+export class ConfigureError extends Error {
+  constructor(message, opts) {
+    super(message, opts);
+    this.name = 'ConfigureError';
+  }
+}
+
+/**
+ * Wersja toolkitu przypięta dla danej wersji szablonu (`resources/requirements.json` → nativeTemplate),
+ * albo null, gdy dla tej wersji szablonu nie mamy przypięcia (wtedy zostaje wersja z package-lock.json).
+ */
+export function pinnedToolkitVersion(templateVersion, requirements = REQUIREMENTS) {
+  const nt = requirements.nativeTemplate;
+  const m = /^>=(\S+)\s+<(\S+)$/.exec(nt.range);
+  if (!templateVersion || !m) return null;
+  const inRange =
+    compareVersions(templateVersion, m[1]) >= 0 && compareVersions(templateVersion, m[2]) < 0;
+  return inRange ? nt.toolkit.split('@').pop() : null;
+}
+
+async function installedToolkitVersion(workDir) {
+  try {
+    const pkg = JSON.parse(
+      await readFile(
+        path.join(workDir, 'node_modules', ...TOOLKIT_PACKAGE.split('/'), 'package.json'),
+        'utf8',
+      ),
+    );
+    return pkg.version;
+  } catch {
+    return null;
+  }
+}
+
+/** Krok pipeline'u „configure”: `config.json`, `npm install`, `npm run configure` (D7). */
+export function createConfigureStep(config, deps = {}) {
+  const run = deps.run ?? runProcess;
+  return {
+    id: 'configure',
+    title: 'Konfiguracja projektu natywnego (npm install, native-mobile-toolkit)',
+    async run(ctx) {
+      const workDir = config.workDir;
+      const npmOpts = (extra = {}) => ({
+        cwd: workDir,
+        timeoutMs: NPM_TIMEOUT_MS,
+        signal: ctx.signal,
+        onLine: (l) => ctx.log(l, 'debug'),
+        ...extra,
+      });
+
+      await writeFile(path.join(workDir, 'config.json'), serializeTemplateConfig(config), 'utf8');
+      ctx.log('Zapisano config.json');
+
+      ctx.progress({ message: 'npm install (pierwszy raz może potrwać kilka minut)' });
+      await run('npm', ['install', '--no-audit', '--no-fund'], npmOpts());
+
+      const templateVersion = ctx.outputs.template?.templateVersion ?? null;
+      const pinned = pinnedToolkitVersion(templateVersion);
+      let toolkit = await installedToolkitVersion(workDir);
+      if (pinned && toolkit !== pinned) {
+        ctx.log(
+          `native-mobile-toolkit ${toolkit ?? '(brak)'} → przypięta wersja ${pinned}`,
+          'warn',
+        );
+        await run(
+          'npm',
+          ['install', '--no-save', '--no-audit', '--no-fund', `${TOOLKIT_PACKAGE}@${pinned}`],
+          npmOpts(),
+        );
+        toolkit = await installedToolkitVersion(workDir);
+      }
+      if (!toolkit) {
+        throw new ConfigureError(
+          `Po npm install brak pakietu ${TOOLKIT_PACKAGE} w ${path.join(workDir, 'node_modules')}.`,
+        );
+      }
+      if (!pinned)
+        ctx.log(
+          `Brak przypiętej wersji toolkitu dla szablonu ${templateVersion} – używam ${toolkit} z package-lock.json.`,
+          'warn',
+        );
+
+      ctx.progress({ message: `native-mobile-toolkit ${toolkit} configure` });
+      await run('npm', ['run', 'configure'], npmOpts({ onLine: (l) => ctx.log(l) }));
+      return { toolkitVersion: toolkit };
+    },
+  };
+}

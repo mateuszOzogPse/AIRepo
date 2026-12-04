@@ -1,12 +1,12 @@
 # Handoff – stan prac
 
-Ostatnia aktualizacja: 2026-12-04, M1 w toku (po T1.12).
+Ostatnia aktualizacja: 2026-12-04, M1 w toku (po T1.13).
 
 ## Gdzie jesteśmy
 
 - ✅ **M0 (rozpoznanie) zakończone** – wyniki w `docs/research.md`, `docs/requirements.md`, `resources/`.
 - 🔄 **M1 w toku** – postęp w sekcji „Dziennik M1” niżej.
-- ⏭️ **Następne:** T1.13 (`config.json` + `npm install` + `npm run configure`).
+- ⏭️ **Następne:** T1.14 (test referencyjny golden).
 - Gałąź robocza poprzedniej sesji: `claude/brave-allen-5w50hb` (wypchnięta, niezmergowana do `main`). Nowa sesja powinna zacząć od tej gałęzi albo od `main` po jej zmergowaniu.
 
 ## Dziennik M1
@@ -24,6 +24,7 @@ Ostatnia aktualizacja: 2026-12-04, M1 w toku (po T1.12).
 - **T1.10 (MxBuild)** – `src/core/mxbuild.js`: `mxbuild --java-home --java-exe-path --target=deploy --native-packager --loose-version-check --write-errors=<deployment\mxnb-mxbuild-errors.json> <mpr>` (cwd = katalog projektu, `JAVA_HOME`, timeout 30 min); przed uruchomieniem usuwa `deployment/native` (żeby nie skopiować nieaktualnego bundla). Błąd: kody 1/2/3 opisane (wg docs.mendix.com/refguide/mxbuild), lista błędów modelu z `--write-errors` (`problems[]: name, severity, message, locations[module, document, element]`), a gdy pliku brak – linie z „error” z wyjścia. Kopiowanie bez `.map`: `bundle/android/assets` → `android/app/src/main/assets`, `bundle/android/res` → `android/app/src/main/res`, `bundle/iOS` → `ios/Bundle`. Dla AIAppMobile 40 plików, bajtowo = golden (test). `skipMxBuild` → istniejący bundle, błąd gdy brak. `runProcess` dostał opcję `onLine`. `mxnb run` ma kroki `preflight`, `template`, `mxbuild`.
 - **T1.11 (zależności natywne)** – `src/core/native-deps.js`: `deployment/native/widgets/*.json` (bez `dependencies.json`, bez `node_modules`) + `javascript-actions/**/*.json` (założony format `{"nativeDependencies": {...}}` jak u widgetów – do potwierdzenia, pkt 1) + capabilities (`pushNotifications` → firebase app+messaging, `crashlytics` → firebase app+crashlytics, `maps` → react-native-maps, `localNotifications` → react-native-notify-kit; wersje z `.mx/known_dependencies.json`); konflikt wersji → błąd ze źródłami; `.native_dependencies` (wcięcie 4, `\n`), `.dependencies` = `{}\n`, `package.json` (wcięcie 2) z dopisanymi pakietami i posortowanym `dependencies` (zmiana wersji pakietu z szablonu → ostrzeżenie), usunięcie `.mx/known_dependencies.json`. Dla AIAppMobile wszystkie trzy pliki bajtowo = golden (obie zależności były już w szablonie – builder tylko sortuje). Fikstura `test/fixtures/template-v21.0.1/` (package.json + known_dependencies z tagu). **Ustalenie:** golden nie ma katalogu `.github` szablonu – builder go usuwa (do obsłużenia w T1.14).
 - **T1.12 (zasoby)** – `src/core/assets.js` (`jimp@1`, czysty JS): ikony z jednego źródła (kwadrat ≥ 1024) wg `resources/assets/spec.json`, skalowanie bicubic (średnia różnica względem buildera < 1/255), `_round` – maska koła z supersamplingiem 4×4 i RGB=0 poza kołem (jak builder), Android RGBA, iOS spłaszczone na białe tło i zapisane jako RGB (typ PNG 2); splash `cover` (przycięcie centrowane), RGB, źródło ≥ 1440×2562; tryb gotowych PNG (`iconsDir`/`splashDir`) z kontrolą kompletu i wymiarów; **brak `icon`/`splash` → domyślne PNG buildera** (`resources/assets/default/`, skopiowane z golden – ikona Mendix, niebieski splash); manifesty `assets/{icons,splashScreens}/{android,ios}.json` bajtowo z `resources/assets/`; czcionki → `assets/fonts` (toolkit czyta stamtąd `.ttf/.otf`). Dla AIAppMobile (domyślne zasoby) `assets/` = golden bajtowo. Krok `assets` w `mxnb run`.
+- **T1.13 (configure)** – `src/core/configure.js`: zapis `config.json` (`serializeTemplateConfig`, = golden), `npm install --no-audit --no-fund` w `workDir` (szablon ma `.npmrc` z `legacy-peer-deps`, `preinstall`/`postinstall` szablonu), kontrola wersji toolkitu w `node_modules` – dla szablonu 21.x przypięta `1.0.127` (`resources/requirements.json`); inna → `npm install --no-save @mendix/native-mobile-toolkit@1.0.127` (package.json/lock bez zmian, bo golden ma tam `"latest"`), potem `npm run configure` (D7). Skrypt szablonu ma `--config-path='./config.json'` z apostrofami – w `cmd.exe` apostrofy zostają, ale yargs w toolkicie je zdejmuje, więc działa. `package-lock.json` w golden = szablon (builder go nie zmienia).
 
 ## Najważniejsze ustalenia z M0 (skrót)
 

@@ -61,8 +61,11 @@ const passingPreflight = {
 test('mxnb run --dry-run pokazuje kroki i nic nie tworzy', async () => {
   const { out, io: o } = io();
   assert.equal(await main(['run', '-c', cfgPath, '--dry-run'], o), 0, out.stderr);
-  assert.match(out.stdout, /\[1\/5\] Sprawdzenie środowiska \(dry-run/);
-  assert.match(out.stdout, /zaplanowane kroki: preflight, template, mxbuild, native-deps, assets/);
+  assert.match(out.stdout, /\[1\/6\] Sprawdzenie środowiska \(dry-run/);
+  assert.match(
+    out.stdout,
+    /zaplanowane kroki: preflight, template, mxbuild, native-deps, assets, configure/,
+  );
   assert.equal(existsSync(path.join(tmp, 'work')), false);
   assert.equal(existsSync(path.join(tmp, 'dist')), false);
 });
@@ -85,7 +88,21 @@ async function fakeTemplateDeps() {
 }
 
 test('mxnb run: preflight OK → kod 0, build.log i stan zapisane', async () => {
-  const { out, io: o } = io({ preflight: passingPreflight, template: await fakeTemplateDeps() });
+  const calls = [];
+  const configure = {
+    run: async (cmd, args, opts) => {
+      calls.push([cmd, ...args].join(' '));
+      const dir = path.join(opts.cwd, 'node_modules', '@mendix', 'native-mobile-toolkit');
+      await mkdir(dir, { recursive: true });
+      await writeFile(path.join(dir, 'package.json'), '{"version":"1.0.127"}');
+      return { code: 0 };
+    },
+  };
+  const { out, io: o } = io({
+    preflight: passingPreflight,
+    template: await fakeTemplateDeps(),
+    configure,
+  });
   assert.equal(await main(['run', '-c', cfgPath], o), 0, out.stderr + out.stdout);
   assert.match(out.stdout, /✓ Sprawdzenie środowiska/);
   const log = await readFile(path.join(tmp, 'dist', 'build.log'), 'utf8');
@@ -97,6 +114,8 @@ test('mxnb run: preflight OK → kod 0, build.log i stan zapisane', async () => 
   assert.equal(state.outputs.preflight.mendixVersion, '11.17.0');
   assert.equal(state.outputs.template.templateVersion, 'v21.0.1');
   assert.equal(state.outputs.mxbuild.copied, 40);
+  assert.equal(state.outputs.configure.toolkitVersion, '1.0.127');
+  assert.deepEqual(calls, ['npm install --no-audit --no-fund', 'npm run configure']);
   assert.equal(
     await readFile(path.join(tmp, 'work', 'App', '.template_version'), 'utf8'),
     'v21.0.1',

@@ -7,6 +7,7 @@ import { createTemplateStep } from '../core/template.js';
 import { createMxBuildStep } from '../core/mxbuild.js';
 import { createNativeDepsStep } from '../core/native-deps.js';
 import { createAssetsStep } from '../core/assets.js';
+import { createConfigureStep } from '../core/configure.js';
 
 /**
  * Lista kroków budowania. Kolejne kroki (szablon, MxBuild, zależności, zasoby, configure, Gradle, podpis)
@@ -19,6 +20,7 @@ export function createSteps(config, deps = {}) {
     createMxBuildStep(config, deps.mxbuild),
     createNativeDepsStep(config),
     createAssetsStep(config),
+    createConfigureStep(config, deps.configure),
   ];
 }
 
