@@ -2,6 +2,7 @@ import { parseArgs } from 'node:util';
 import { toolVersion } from '../core/version.js';
 import { DEFAULT_CONFIG_FILE } from '../config/config.js';
 import { initCommand } from './init.js';
+import { runCommand } from './run.js';
 import { createReadlinePrompter, PromptAbortedError } from './prompter.js';
 
 /** Opis poleceń – źródło dla --help i routingu. */
@@ -109,6 +110,28 @@ export async function main(argv, io = {}) {
       throw err;
     } finally {
       prompter.close();
+    }
+  }
+  if (command === 'run') {
+    const ac = new AbortController();
+    const onSigint = () => {
+      stderr.write('\nPrzerywanie…\n');
+      ac.abort();
+    };
+    process.once('SIGINT', onSigint);
+    try {
+      return await runCommand({
+        configPath,
+        from: values.from,
+        dryRun: values['dry-run'],
+        clean: values.clean,
+        stdout,
+        stderr,
+        deps: io.deps,
+        signal: ac.signal,
+      });
+    } finally {
+      process.off('SIGINT', onSigint);
     }
   }
   stderr.write(`Polecenie „${command}” nie jest jeszcze zaimplementowane.\n`);

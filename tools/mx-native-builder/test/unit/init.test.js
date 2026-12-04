@@ -38,7 +38,7 @@ const AIAPP_ANSWERS = {
 };
 
 test('kreator z danymi AIAppMobile → config.json identyczny bajtowo z golden', async () => {
-  const configPath = path.join(tmp, 'build-config.json');
+  const configPath = path.join(tmp, 'nowy katalog', 'build-config.json');
   const out = sink();
   const prompter = createScriptedPrompter(AIAPP_ANSWERS);
   const code = await initCommand({ configPath, prompter, stdout: out, stderr: out });

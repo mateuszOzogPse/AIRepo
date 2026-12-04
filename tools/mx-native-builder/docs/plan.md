@@ -53,7 +53,7 @@ Akceptacja: błędy po polsku ze ścieżką pola; konfiguracja AIAppMobile przec
 Opis: `init` – kreator z pytaniami jak w builderze (App details, orientacja, urządzenia, wersja, build, runtime URL, capabilities, uprawnienia, ikona, splash, podpis), domyślne jak w builderze (`bundleName.dev = <nazwa>Dev`, domyślne uprawnienia, `hermesEnabled: true`).
 Akceptacja: dane ze zrzutów ekranu buildera → T1.13 generuje `config.json` identyczny z golden.
 
-**T1.8 Preflight (krok 0)** ⬜
+**T1.8 Preflight (krok 0)** 🟡 (zrobione i przetestowane na atrapach; wykrywanie na prawdziwym Windows – weryfikacja użytkownika; decyzja o podpisie dojdzie w T2.2)
 Opis: Node, JDK (osobno dla MxBuild i Gradle), `ANDROID_HOME` + komponenty z `resources/requirements.json`, licencje SDK, `mxbuild.exe` (autodetekcja `C:\Program Files\Mendix\<wersja>\modeler`), miejsce na dysku, długość ścieżki `workDir`, `LongPathsEnabled`. Tu zapada decyzja o podpisie (T2.2).
 Akceptacja: brak każdego elementu → osobny komunikat z instrukcją naprawy; sukces → tabela podsumowania; testy porównywania wersji.
 

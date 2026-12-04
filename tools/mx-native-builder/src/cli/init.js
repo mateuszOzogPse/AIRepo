@@ -1,5 +1,5 @@
 import { existsSync, readdirSync, statSync } from 'node:fs';
-import { writeFile } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DEFAULT_PERMISSIONS, DEFAULT_CAPABILITIES, validateConfig } from '../config/config.js';
@@ -350,6 +350,7 @@ export async function initCommand({
     );
     return 1;
   }
+  await mkdir(configDir, { recursive: true });
   await writeFile(file, JSON.stringify(raw, null, 2) + '\n', 'utf8');
   for (const w of warnings) stdout.write(`Ostrzeżenie: ${w.path}: ${w.message}\n`);
   stdout.write(`\nZapisano ${file}\nNastępny krok: mxnb run --config "${file}"\n`);

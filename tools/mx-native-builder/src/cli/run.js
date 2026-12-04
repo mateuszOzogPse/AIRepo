@@ -1,0 +1,85 @@
+import path from 'node:path';
+import { loadConfig, ConfigError } from '../config/config.js';
+import { Logger } from '../core/logger.js';
+import { Pipeline, PipelineError } from '../core/pipeline.js';
+import { createPreflightStep, PreflightError } from '../core/preflight.js';
+
+/**
+ * Lista kroków budowania. Kolejne kroki (szablon, MxBuild, zależności, zasoby, configure, Gradle, podpis)
+ * dochodzą w zadaniach T1.9–T2.6.
+ */
+export function createSteps(config, deps = {}) {
+  return [createPreflightStep(config, deps.preflight)];
+}
+
+/**
+ * Polecenie `mxnb run`.
+ * @param {{configPath: string, from?: string, dryRun?: boolean, clean?: boolean,
+ *   stdout: {write(s: string): void}, stderr: {write(s: string): void},
+ *   deps?: object, signal?: AbortSignal}} opts
+ * @returns {Promise<number>}
+ */
+export async function runCommand({
+  configPath,
+  from,
+  dryRun,
+  clean,
+  stdout,
+  stderr,
+  deps = {},
+  signal,
+}) {
+  let loaded;
+  try {
+    loaded = await loadConfig(configPath, deps.config);
+  } catch (err) {
+    if (err instanceof ConfigError) {
+      stderr.write(`Błąd: ${err.message}\n`);
+      return 1;
+    }
+    throw err;
+  }
+  const { config, warnings } = loaded;
+  const logger = new Logger({
+    console: { stdout, stderr },
+    logFile: dryRun ? undefined : path.join(config.outputDir, 'build.log'),
+  });
+  try {
+    for (const w of warnings) logger.warn(`${w.path}: ${w.message}`);
+    const pipeline = new Pipeline({ steps: createSteps(config, deps), workDir: config.workDir });
+    pipeline.on('step:start', (e) =>
+      logger.info(
+        `\n[${e.index + 1}/${e.total}] ${e.title}${e.dryRun ? ' (dry-run – pominięty)' : ''}`,
+      ),
+    );
+    pipeline.on('step:log', (e) => logger.log(e.level, e.message, { source: e.id }));
+    pipeline.on(
+      'step:progress',
+      (e) => e.message && logger.info(`  … ${e.message}`, { source: e.id }),
+    );
+    pipeline.on(
+      'step:end',
+      (e) => !e.dryRun && logger.info(`  ✓ ${e.title} (${(e.durationMs / 1000).toFixed(1)} s)`),
+    );
+    const res = await pipeline.run({ from, dryRun, clean, signal });
+    if (res.dryRun) logger.info(`\nDry-run: zaplanowane kroki: ${res.planned.join(', ')}`);
+    else logger.info('\nGotowe.');
+    return 0;
+  } catch (err) {
+    if (err instanceof PipelineError) {
+      if (err.cause instanceof PreflightError) {
+        const n = err.cause.results.filter((r) => r.status === 'error').length;
+        logger.error(`środowisko nie spełnia wymagań (${n}) – szczegóły i sposób naprawy powyżej.`);
+      } else {
+        logger.error(err.cause?.message ?? err.message);
+      }
+      if (err.stepId && err.stepId !== 'preflight') {
+        logger.info(`Po usunięciu przyczyny wznów: mxnb run --from ${err.stepId}`);
+      }
+      return 1;
+    }
+    throw err;
+  } finally {
+    logger.close();
+  }
+}
