@@ -1,12 +1,12 @@
 # Handoff – stan prac
 
-Ostatnia aktualizacja: 2026-12-04, M1 w toku (po T1.2).
+Ostatnia aktualizacja: 2026-12-04, M1 w toku (po T1.3).
 
 ## Gdzie jesteśmy
 
 - ✅ **M0 (rozpoznanie) zakończone** – wyniki w `docs/research.md`, `docs/requirements.md`, `resources/`.
 - 🔄 **M1 w toku** – postęp w sekcji „Dziennik M1” niżej.
-- ⏭️ **Następne:** T1.3 (pipeline).
+- ⏭️ **Następne:** T1.4 (logger + maskowanie sekretów).
 - Gałąź robocza poprzedniej sesji: `claude/brave-allen-5w50hb` (wypchnięta, niezmergowana do `main`). Nowa sesja powinna zacząć od tej gałęzi albo od `main` po jej zmergowaniu.
 
 ## Dziennik M1
@@ -14,6 +14,7 @@ Ostatnia aktualizacja: 2026-12-04, M1 w toku (po T1.2).
 - **T1.1 (szkielet)** – `package.json` (ESM, `engines.node >=24`, bin `mxnb`), `bin/mxnb.js` → `src/cli/main.js` (`main(argv, io)` zwraca kod wyjścia; `parseArgs`, komunikaty po polsku; `init`/`run` – zaślepki z kodem 1), `src/core/version.js`, ESLint 9 (flat config) + Prettier, testy `node:test` w `test/unit/**/*.test.js` (jawny glob – domyślne wzorce `node --test` łapałyby JS z `test/golden`). `npx mxnb --help` działa na Linux; Windows do sprawdzenia (pkt 5 listy weryfikacji).
 
 - **T1.2 (golden)** – `git mv` całego wyniku buildera (łącznie z jego `README.md`, `.gitignore`, `.npmrc`, ukrytymi plikami) do `tools/mx-native-builder/test/golden/AIAppMobile`; historia zachowana (`git log --follow`). W katalogu głównym: nowy `README.md` (mapa repozytorium), nowy `.gitignore` (`node_modules/`, `*.keystore`, `*.jks`), `CLAUDE.md`, `MendixProject/`, `tools/`. Test `test/unit/golden.test.js` pilnuje obecności kluczowych plików golden. ESLint/Prettier/`node --test` pomijają `test/golden`.
+- **T1.3 (pipeline)** – `src/core/pipeline.js`: klasa `Pipeline` (EventEmitter), kroki `{id, title, run(ctx)}`; zdarzenia `step:start|progress|log|end|error`; stan `<workDir>/.mxnb/state.json` (zapis atomowy przy starcie i końcu każdego kroku, także przy błędzie: `status: running|done|failed`, czasy, `error`); wynik `run()` kroku → `state.outputs[id]`, dostępny w `ctx.outputs` (również po wznowieniu). `--from` wymaga ukończonych wcześniejszych kroków; `--dry-run` nie uruchamia kroków i nie zapisuje stanu; `--clean` usuwa `workDir` tylko gdy jest pusty lub zawiera `.mxnb` (ochrona przed skasowaniem cudzego katalogu); `--from` + `--clean` → błąd; przerwanie przez `AbortSignal` (pod GUI). CLI `run` jeszcze nie spina pipeline'u (brak kroków – od T1.8).
 
 ## Najważniejsze ustalenia z M0 (skrót)
 

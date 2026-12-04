@@ -33,7 +33,7 @@ Akceptacja: `npm test` zielony; `npx mxnb --help` wypisuje polecenia na Windows 
 Opis: `git mv` golden z katalogu głównego do `tools/mx-native-builder/test/golden/AIAppMobile`.
 Akceptacja: `git log --follow` pokazuje historię; w katalogu głównym zostają `tools/`, `MendixProject/`, `CLAUDE.md`, `README.md`.
 
-**T1.3 Pipeline** ⬜
+**T1.3 Pipeline** ✅
 Opis: wykonywanie kroków ze zdarzeniami `step:start|progress|log|end|error`; `--from <krok>`, `--dry-run`, `--clean`; stan w `workDir/.mxnb/state.json`.
 Akceptacja: testy – kolejność, wznowienie od kroku, `--dry-run` nic nie uruchamia, stan zapisany po każdym kroku.
 
