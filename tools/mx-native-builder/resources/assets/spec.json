@@ -1,0 +1,44 @@
+{
+  "$comment": "Specyfikacja ikon i ekranów startowych odtworzona z wyniku Native Mobile Builder 1.0.147 (AIAppMobile). Źródło: MendixProject/nativemobile/.config + pomiar plików PNG. Wymiary w pikselach.",
+  "icons": {
+    "source": { "minSize": 1024, "square": true },
+    "files": [
+      { "file": "mipmap-mdpi-ic_launcher.png",          "platform": "android", "px": 48,   "shape": "square" },
+      { "file": "mipmap-hdpi-ic_launcher.png",          "platform": "android", "px": 72,   "shape": "square" },
+      { "file": "mipmap-xhdpi-ic_launcher.png",         "platform": "android", "px": 96,   "shape": "square" },
+      { "file": "mipmap-xxhdpi-ic_launcher.png",        "platform": "android", "px": 144,  "shape": "square" },
+      { "file": "mipmap-xxxhdpi-ic_launcher.png",       "platform": "android", "px": 192,  "shape": "square" },
+      { "file": "mipmap-mdpi-ic_launcher_round.png",    "platform": "android", "px": 48,   "shape": "circle" },
+      { "file": "mipmap-hdpi-ic_launcher_round.png",    "platform": "android", "px": 72,   "shape": "circle" },
+      { "file": "mipmap-xhdpi-ic_launcher_round.png",   "platform": "android", "px": 96,   "shape": "circle" },
+      { "file": "mipmap-xxhdpi-ic_launcher_round.png",  "platform": "android", "px": 144,  "shape": "circle" },
+      { "file": "mipmap-xxxhdpi-ic_launcher_round.png", "platform": "android", "px": 192,  "shape": "circle" },
+      { "file": "notification@1x.png", "platform": "ios", "px": 20,   "alpha": false },
+      { "file": "notification@2x.png", "platform": "ios", "px": 40,   "alpha": false },
+      { "file": "notification@3x.png", "platform": "ios", "px": 60,   "alpha": false },
+      { "file": "settings@1x.png",     "platform": "ios", "px": 29,   "alpha": false },
+      { "file": "settings@2x.png",     "platform": "ios", "px": 58,   "alpha": false },
+      { "file": "settings@3x.png",     "platform": "ios", "px": 87,   "alpha": false },
+      { "file": "spotlight@1x.png",    "platform": "ios", "px": 40,   "alpha": false },
+      { "file": "spotlight@2x.png",    "platform": "ios", "px": 80,   "alpha": false },
+      { "file": "spotlight@3x.png",    "platform": "ios", "px": 120,  "alpha": false },
+      { "file": "app@2x.png",          "platform": "ios", "px": 120,  "alpha": false },
+      { "file": "app@3x.png",          "platform": "ios", "px": 180,  "alpha": false },
+      { "file": "ipadapp@1x.png",      "platform": "ios", "px": 76,   "alpha": false },
+      { "file": "ipadapp@2x.png",      "platform": "ios", "px": 152,  "alpha": false },
+      { "file": "ipadproapp@2x.png",   "platform": "ios", "px": 167,  "alpha": false },
+      { "file": "appstore@1x.png",     "platform": "ios", "px": 1024, "alpha": false }
+    ]
+  },
+  "splashScreens": {
+    "source": { "minWidth": 1440, "minHeight": 2562, "fit": "cover", "verify": true },
+    "files": [
+      { "file": "drawable-hdpi-splash.png",   "platform": "android", "width": 720,  "height": 1281 },
+      { "file": "drawable-xhdpi-splash.png",  "platform": "android", "width": 960,  "height": 1708 },
+      { "file": "drawable-xxhdpi-splash.png", "platform": "android", "width": 1440, "height": 2562 },
+      { "file": "splash@1x.png", "platform": "ios", "width": 640,  "height": 960 },
+      { "file": "splash@2x.png", "platform": "ios", "width": 750,  "height": 1334 },
+      { "file": "splash@3x.png", "platform": "ios", "width": 1242, "height": 2208 }
+    ]
+  }
+}

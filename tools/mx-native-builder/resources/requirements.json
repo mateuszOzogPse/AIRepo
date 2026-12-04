@@ -1,0 +1,46 @@
+{
+  "$comment": "Wymagania środowiska dla Mendix 11.17 + native-template 21.x (Android). Źródło: native-template v21.0.1, MendixProject/deployment/variables.gradle. Pozycje z \"verify\": true wymagają potwierdzenia na Windows.",
+  "mendix": {
+    "studioPro": "11.17.0",
+    "mxbuild": "C:/Program Files/Mendix/11.17.0/modeler/mxbuild.exe",
+    "mxbuildArgs": ["--target=deploy", "--native-packager", "--loose-version-check"],
+    "javaVersion": 25
+  },
+  "nativeTemplate": {
+    "range": ">=21.0.0 <22.0.0",
+    "reference": "v21.0.1",
+    "toolkit": "@mendix/native-mobile-toolkit@1.0.127"
+  },
+  "node": { "nvmrc": "24", "engines": ">=18", "npmrc": "legacy-peer-deps=true" },
+  "android": {
+    "gradle": "9.4.1",
+    "gradleJdk": { "compileTarget": 17, "recommended": 17, "verify": true },
+    "compileSdk": 37,
+    "targetSdk": 36,
+    "minSdk": 29,
+    "buildTools": "37.0.0",
+    "ndk": "27.3.13750724",
+    "reactNative": "0.88.0",
+    "newArchEnabled": true,
+    "hermesEnabled": true,
+    "sdkPackages": [
+      "platforms;android-37",
+      "build-tools;37.0.0",
+      "ndk;27.3.13750724",
+      "platform-tools"
+    ],
+    "cmake": { "verify": true }
+  },
+  "network": [
+    "github.com",
+    "codeload.github.com",
+    "objects.githubusercontent.com",
+    "api.github.com",
+    "registry.npmjs.org",
+    "services.gradle.org",
+    "dl.google.com",
+    "maven.google.com",
+    "repo.maven.apache.org",
+    "packages.rnd.mendix.com"
+  ]
+}
