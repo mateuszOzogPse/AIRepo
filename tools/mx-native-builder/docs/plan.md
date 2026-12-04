@@ -49,7 +49,7 @@ Akceptacja: testy ze spacjami w ścieżce; niezerowy kod → błąd z poleceniem
 Opis: JSON Schema + domyślne wartości; reguły: identyfikator `a.b.c`, semver, `buildNumber` int ≥ 1, `runtimeUrl` URL (ostrzeżenie bez https), istnienie plików, `signing.mode ∈ sign|unsigned|ask` (`sign` wymaga `keystore` i `alias`), `javaHome.mxbuild` / `javaHome.gradle`. Przykład `examples/build-config.example.json`.
 Akceptacja: błędy po polsku ze ścieżką pola; konfiguracja AIAppMobile przechodzi; test na każdą regułę.
 
-**T1.7 `mxnb init`** ⬜ (`mxnb import` odrzucone – D14)
+**T1.7 `mxnb init`** 🟡 (zrobione; domyślne wartości do potwierdzenia ze zrzutami ekranu buildera – weryfikacja użytkownika; `mxnb import` odrzucone – D14)
 Opis: `init` – kreator z pytaniami jak w builderze (App details, orientacja, urządzenia, wersja, build, runtime URL, capabilities, uprawnienia, ikona, splash, podpis), domyślne jak w builderze (`bundleName.dev = <nazwa>Dev`, domyślne uprawnienia, `hermesEnabled: true`).
 Akceptacja: dane ze zrzutów ekranu buildera → T1.13 generuje `config.json` identyczny z golden.
 

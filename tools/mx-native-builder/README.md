@@ -3,7 +3,7 @@
 Narzędzie wiersza poleceń zastępujące Mendix Native Mobile Builder: z projektu Mendix generuje projekt
 natywny (native-template), buduje APK Androida przez Gradle i opcjonalnie go podpisuje.
 
-> Stan: wczesna wersja rozwojowa (M1). Polecenia `init` i `run` nie są jeszcze zaimplementowane.
+> Stan: wczesna wersja rozwojowa (M1). Działa `mxnb init`; `mxnb run` nie jest jeszcze zaimplementowane.
 > Plan prac: [`docs/plan.md`](docs/plan.md), stan: [`docs/handoff.md`](docs/handoff.md).
 
 ## Wymagania
@@ -28,6 +28,19 @@ npx mxnb --help
 | `mxnb run`       | Budowanie: projekt natywny → APK (opcjonalnie podpis).                      |
 | `mxnb --help`    | Pomoc.                                                                      |
 | `mxnb --version` | Wersja narzędzia.                                                           |
+
+## Pierwsza konfiguracja: `mxnb init`
+
+W katalogu projektu Mendix (tam, gdzie `.mpr`) albo z `--config <ścieżka>`:
+
+```bash
+npx mxnb init
+```
+
+Kreator zadaje pytania w kolejności ekranów Native Mobile Builder (projekt, dane aplikacji, wersja, urządzenia,
+orientacja, Hermes, capabilities, uprawnienia, ikona/splash/czcionki, podpis, katalog roboczy i JDK).
+Enter przyjmuje wartość domyślną w `[nawiasach]`. Hasła do keystore nie są zapisywane – podaje się je w
+zmiennych `MXNB_KEYSTORE_PASS` / `MXNB_KEY_PASS`.
 
 ## Konfiguracja (`build-config.json`)
 

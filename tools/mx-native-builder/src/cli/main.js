@@ -1,5 +1,8 @@
 import { parseArgs } from 'node:util';
 import { toolVersion } from '../core/version.js';
+import { DEFAULT_CONFIG_FILE } from '../config/config.js';
+import { initCommand } from './init.js';
+import { createReadlinePrompter, PromptAbortedError } from './prompter.js';
 
 /** Opis poleceń – źródło dla --help i routingu. */
 export const COMMANDS = {
@@ -49,7 +52,7 @@ export function helpText() {
 /**
  * Punkt wejścia CLI.
  * @param {string[]} argv argumenty bez `node` i ścieżki skryptu
- * @param {{stdout?: {write(s: string): void}, stderr?: {write(s: string): void}}} io
+ * @param {{stdout?: {write(s: string): void}, stderr?: {write(s: string): void}, stdin?: NodeJS.ReadableStream, prompter?: import('./prompter.js').Prompter}} io
  * @returns {Promise<number>} kod wyjścia
  */
 export async function main(argv, io = {}) {
@@ -91,6 +94,22 @@ export async function main(argv, io = {}) {
   if (values.help) {
     stdout.write(`${spec.usage}\n\n${spec.summary}\n`);
     return 0;
+  }
+  const configPath = values.config ?? DEFAULT_CONFIG_FILE;
+  if (command === 'init') {
+    const prompter =
+      io.prompter ?? createReadlinePrompter({ input: io.stdin ?? process.stdin, output: stdout });
+    try {
+      return await initCommand({ configPath, prompter, stdout, stderr });
+    } catch (err) {
+      if (err instanceof PromptAbortedError) {
+        stderr.write(`\n${err.message}\n`);
+        return 1;
+      }
+      throw err;
+    } finally {
+      prompter.close();
+    }
   }
   stderr.write(`Polecenie „${command}” nie jest jeszcze zaimplementowane.\n`);
   return 1;
