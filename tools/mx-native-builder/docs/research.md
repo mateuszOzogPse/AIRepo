@@ -3,7 +3,7 @@
 Materiał źródłowy:
 
 - `MendixProject/` – projekt Mendix **11.17.0** (`_MetaData` w `AIAppMobile.mpr`), z którego builder wygenerował projekt natywny,
-- katalog główny repozytorium – wynik buildera (native-template **v21.0.1**, „golden”),
+- `tools/mx-native-builder/test/golden/AIAppMobile` (do T1.2 w katalogu głównym repozytorium) – wynik buildera (native-template **v21.0.1**, „golden”),
 - `mendix/native-template` (tag `v21.0.1`), `@mendix/native-mobile-toolkit@1.0.127`, `mendix/widgets-tools`.
 
 ---
