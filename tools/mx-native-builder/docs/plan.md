@@ -41,7 +41,7 @@ Akceptacja: testy – kolejność, wznowienie od kroku, `--dry-run` nic nie uruc
 Opis: konsola + `build.log`; zarejestrowane sekrety → `***`, także w wyjściu procesów potomnych.
 Akceptacja: test z procesem wypisującym hasło – w logu i na konsoli tylko `***`.
 
-**T1.5 Uruchamianie procesów (Windows)** ⬜
+**T1.5 Uruchamianie procesów (Windows)** 🟡 (zrobione; test `.bat` uruchamia się tylko na Windows – weryfikacja użytkownika / CI T3.4)
 Opis: wrapper na `.exe/.bat/.cmd`, spacje w ścieżkach, strumień do loggera, env, timeout, kody wyjścia.
 Akceptacja: testy ze spacjami w ścieżce; niezerowy kod → błąd z poleceniem (bez sekretów) i ostatnimi 50 liniami wyjścia.
 

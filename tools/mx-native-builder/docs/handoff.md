@@ -1,12 +1,12 @@
 # Handoff – stan prac
 
-Ostatnia aktualizacja: 2026-12-04, M1 w toku (po T1.4).
+Ostatnia aktualizacja: 2026-12-04, M1 w toku (po T1.5).
 
 ## Gdzie jesteśmy
 
 - ✅ **M0 (rozpoznanie) zakończone** – wyniki w `docs/research.md`, `docs/requirements.md`, `resources/`.
 - 🔄 **M1 w toku** – postęp w sekcji „Dziennik M1” niżej.
-- ⏭️ **Następne:** T1.5 (uruchamianie procesów).
+- ⏭️ **Następne:** T1.6 (schemat `build-config.json`).
 - Gałąź robocza poprzedniej sesji: `claude/brave-allen-5w50hb` (wypchnięta, niezmergowana do `main`). Nowa sesja powinna zacząć od tej gałęzi albo od `main` po jej zmergowaniu.
 
 ## Dziennik M1
@@ -16,6 +16,7 @@ Ostatnia aktualizacja: 2026-12-04, M1 w toku (po T1.4).
 - **T1.2 (golden)** – `git mv` całego wyniku buildera (łącznie z jego `README.md`, `.gitignore`, `.npmrc`, ukrytymi plikami) do `tools/mx-native-builder/test/golden/AIAppMobile`; historia zachowana (`git log --follow`). W katalogu głównym: nowy `README.md` (mapa repozytorium), nowy `.gitignore` (`node_modules/`, `*.keystore`, `*.jks`), `CLAUDE.md`, `MendixProject/`, `tools/`. Test `test/unit/golden.test.js` pilnuje obecności kluczowych plików golden. ESLint/Prettier/`node --test` pomijają `test/golden`.
 - **T1.3 (pipeline)** – `src/core/pipeline.js`: klasa `Pipeline` (EventEmitter), kroki `{id, title, run(ctx)}`; zdarzenia `step:start|progress|log|end|error`; stan `<workDir>/.mxnb/state.json` (zapis atomowy przy starcie i końcu każdego kroku, także przy błędzie: `status: running|done|failed`, czasy, `error`); wynik `run()` kroku → `state.outputs[id]`, dostępny w `ctx.outputs` (również po wznowieniu). `--from` wymaga ukończonych wcześniejszych kroków; `--dry-run` nie uruchamia kroków i nie zapisuje stanu; `--clean` usuwa `workDir` tylko gdy jest pusty lub zawiera `.mxnb` (ochrona przed skasowaniem cudzego katalogu); `--from` + `--clean` → błąd; przerwanie przez `AbortSignal` (pod GUI). CLI `run` jeszcze nie spina pipeline'u (brak kroków – od T1.8).
 - **T1.4 (logger)** – `src/core/logger.js`: `SecretMasker` (sekrety + warianty JSON/URL-escape, najdłuższe najpierw), `Logger` (konsola z progiem poziomu, plik `build.log` z datą/poziomem/źródłem – zapis synchroniczny, wszystko maskowane przed zapisem), `lineSink()` – buforowanie do końca linii i dekodowanie UTF-8 dla wyjścia procesów (sekret rozcięty między porcjami danych też jest maskowany). Test z procesem potomnym wypisującym hasło.
+- **T1.5 (procesy)** – `src/core/process.js`: `runProcess(cmd, args, opts)` na `cross-spawn` (poprawne escapowanie dla `cmd.exe` przy `.bat/.cmd`, PATHEXT; od Node 18.20/20.12 `spawn` bez powłoki odrzuca `.bat`), wyjście → `logger.lineSink` (maskowanie), `env` jako nadpisania (`mergeEnv` – na Windows bez rozróżniania wielkości liter, `undefined` usuwa), `timeoutMs` i `AbortSignal` zabijają całe drzewo (`taskkill /T /F` na Windows, grupa procesów na POSIX), `capture`, `allowedExitCodes`, `displayArgs`. Błąd `ProcessError`: polecenie (zamaskowane) + ostatnie 50 linii; ENOENT → „Nie znaleziono programu…”. Zależność runtime: `cross-spawn@7`.
 
 ## Najważniejsze ustalenia z M0 (skrót)
 
@@ -36,7 +37,7 @@ Brak. (2026-12-04: T1.2 – TAK → D13; `mxnb import` – NIE → D14.)
 2. **JDK dla Gradle (T0.4):** czy `android\gradlew.bat assembleAppstoreRelease` w golden przechodzi na JDK 25, czy wymaga JDK 17.
 3. **CMake (T0.4):** czy Gradle sam pobiera CMake.
 4. **Splash (T0.2):** sposób dopasowania obrazka splash (przycięcie vs tło) – wymaga projektu z własnym obrazkiem splash; na razie przyjęte `cover`.
-5. **CLI (T1.1):** w PowerShell, w `tools\mx-native-builder`: `npm install`, potem `npx mxnb --help` i `npx mxnb --version` – oczekiwana pomoc z poleceniami `init`, `run` i wersja `0.1.0`; `npm test` zielony.
+5. **CLI (T1.1):** w PowerShell, w `tools\mx-native-builder`: `npm install`, potem `npx mxnb --help` i `npx mxnb --version` – oczekiwana pomoc z poleceniami `init`, `run` i wersja `0.1.0`; `npm test` zielony (na Windows uruchamia się też test pliku `.bat` ze spacją w ścieżce – T1.5; w podsumowaniu `# skipped 0`).
 
 ## Ograniczenia środowiska chmurowego
 
