@@ -1,12 +1,12 @@
 # Handoff – stan prac
 
-Ostatnia aktualizacja: 2026-12-04, M1 w toku (po T1.3).
+Ostatnia aktualizacja: 2026-12-04, M1 w toku (po T1.4).
 
 ## Gdzie jesteśmy
 
 - ✅ **M0 (rozpoznanie) zakończone** – wyniki w `docs/research.md`, `docs/requirements.md`, `resources/`.
 - 🔄 **M1 w toku** – postęp w sekcji „Dziennik M1” niżej.
-- ⏭️ **Następne:** T1.4 (logger + maskowanie sekretów).
+- ⏭️ **Następne:** T1.5 (uruchamianie procesów).
 - Gałąź robocza poprzedniej sesji: `claude/brave-allen-5w50hb` (wypchnięta, niezmergowana do `main`). Nowa sesja powinna zacząć od tej gałęzi albo od `main` po jej zmergowaniu.
 
 ## Dziennik M1
@@ -15,6 +15,7 @@ Ostatnia aktualizacja: 2026-12-04, M1 w toku (po T1.3).
 
 - **T1.2 (golden)** – `git mv` całego wyniku buildera (łącznie z jego `README.md`, `.gitignore`, `.npmrc`, ukrytymi plikami) do `tools/mx-native-builder/test/golden/AIAppMobile`; historia zachowana (`git log --follow`). W katalogu głównym: nowy `README.md` (mapa repozytorium), nowy `.gitignore` (`node_modules/`, `*.keystore`, `*.jks`), `CLAUDE.md`, `MendixProject/`, `tools/`. Test `test/unit/golden.test.js` pilnuje obecności kluczowych plików golden. ESLint/Prettier/`node --test` pomijają `test/golden`.
 - **T1.3 (pipeline)** – `src/core/pipeline.js`: klasa `Pipeline` (EventEmitter), kroki `{id, title, run(ctx)}`; zdarzenia `step:start|progress|log|end|error`; stan `<workDir>/.mxnb/state.json` (zapis atomowy przy starcie i końcu każdego kroku, także przy błędzie: `status: running|done|failed`, czasy, `error`); wynik `run()` kroku → `state.outputs[id]`, dostępny w `ctx.outputs` (również po wznowieniu). `--from` wymaga ukończonych wcześniejszych kroków; `--dry-run` nie uruchamia kroków i nie zapisuje stanu; `--clean` usuwa `workDir` tylko gdy jest pusty lub zawiera `.mxnb` (ochrona przed skasowaniem cudzego katalogu); `--from` + `--clean` → błąd; przerwanie przez `AbortSignal` (pod GUI). CLI `run` jeszcze nie spina pipeline'u (brak kroków – od T1.8).
+- **T1.4 (logger)** – `src/core/logger.js`: `SecretMasker` (sekrety + warianty JSON/URL-escape, najdłuższe najpierw), `Logger` (konsola z progiem poziomu, plik `build.log` z datą/poziomem/źródłem – zapis synchroniczny, wszystko maskowane przed zapisem), `lineSink()` – buforowanie do końca linii i dekodowanie UTF-8 dla wyjścia procesów (sekret rozcięty między porcjami danych też jest maskowany). Test z procesem potomnym wypisującym hasło.
 
 ## Najważniejsze ustalenia z M0 (skrót)
 

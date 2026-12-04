@@ -37,7 +37,7 @@ Akceptacja: `git log --follow` pokazuje historię; w katalogu głównym zostają
 Opis: wykonywanie kroków ze zdarzeniami `step:start|progress|log|end|error`; `--from <krok>`, `--dry-run`, `--clean`; stan w `workDir/.mxnb/state.json`.
 Akceptacja: testy – kolejność, wznowienie od kroku, `--dry-run` nic nie uruchamia, stan zapisany po każdym kroku.
 
-**T1.4 Logger + maskowanie sekretów** ⬜
+**T1.4 Logger + maskowanie sekretów** ✅
 Opis: konsola + `build.log`; zarejestrowane sekrety → `***`, także w wyjściu procesów potomnych.
 Akceptacja: test z procesem wypisującym hasło – w logu i na konsoli tylko `***`.
 
