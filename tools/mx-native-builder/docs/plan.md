@@ -73,11 +73,11 @@ Akceptacja: dla AIAppMobile = golden; test konfliktu; test „push włączony”
 Opis: z jednego źródła wg `resources/assets/spec.json` (`jimp`), maska koła dla `_round`, iOS bez alfy, splash `cover`; manifesty z `resources/assets/`; czcionki `.ttf/.otf` → `assets/fonts`; tryb „użyj gotowych PNG” (komplet plików wg spec).
 Akceptacja: wymiary = spec; manifesty identyczne bajtowo z golden; źródło niekwadratowe/za małe → komunikat z wymaganym rozmiarem.
 
-**T1.13 `config.json` + `npm install` + `npm run configure`** 🟡 (zrobione; `config.json` = golden; zgodność plików po configure – w T1.14)
+**T1.13 `config.json` + `npm install` + `npm run configure`** ✅ (zgodność z golden potwierdzona testem T1.14)
 Opis: mapowanie `build-config.json` → `config.json` (`configVersion: 2`, kolejność pól jak w golden); przypięcie wersji toolkitu; `npm install`; `npm run configure`.
 Akceptacja: `config.json` głęboko równy golden; po configure pliki zgodne z golden (T1.14).
 
-**T1.14 Test referencyjny (golden)** ⬜
+**T1.14 Test referencyjny (golden)** 🟡 (zielony na Linux z prawdziwym `npm install` + toolkit; `windows-latest` – weryfikacja użytkownika / CI T3.4)
 Opis: `npm run test:golden` – kroki 1–5 z `skipMxBuild` (bundle z `MendixProject/deployment/native/bundle`), porównanie z golden po normalizacji (XML/plist kanonicznie, końce linii, kolejność kluczy JSON, losowe ID w `project.pbxproj`); pomija `node_modules`, `build/`, `Pods/`. Znane różnice iOS (`HERMES_ENABLED`, escapowanie `RUNTIME_URL`, klucze Firebase w `Info.plist`, `Podfile`) – lista wyjątków lub implementacja.
 Akceptacja: test zielony; przy różnicy raport „plik → różnica”; działa też na `windows-latest`.
 

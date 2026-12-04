@@ -222,6 +222,8 @@ async function makeTarball(tag) {
   await mkdir(path.join(src, top, 'android'), { recursive: true });
   await writeFile(path.join(src, top, 'android', 'gradlew.bat'), '@echo off\r\nrem CRLF\r\n');
   await writeFile(path.join(src, top, 'package.json'), '{"name":"native-template"}\n');
+  await mkdir(path.join(src, top, '.github', 'workflows'), { recursive: true });
+  await writeFile(path.join(src, top, '.github', 'workflows', 'ci.yml'), 'x');
   await writeFile(path.join(src, top, 'mendix_version.json'), JSON.stringify(MAP));
   const file = path.join(tmp, `${tag}.tar.gz`);
   await tar.c({ gzip: true, file, cwd: src, portable: true }, [top]);
@@ -264,6 +266,7 @@ test('pobranie (z cache przy drugim razie) i rozpakowanie: CRLF, długie ścież
   assert.ok(existsSync(path.join(work, 'node_modules', 'x')));
   assert.ok(existsSync(path.join(work, '.mxnb')));
   assert.equal(existsSync(path.join(work, 'stary-plik.txt')), false);
+  assert.equal(existsSync(path.join(work, '.github')), false, 'builder usuwa .github szablonu');
   assert.ok((await readdir(work)).includes('package.json'));
 
   await assert.rejects(

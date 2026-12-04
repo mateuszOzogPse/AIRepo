@@ -3,7 +3,7 @@
 Narzędzie wiersza poleceń zastępujące Mendix Native Mobile Builder: z projektu Mendix generuje projekt
 natywny (native-template), buduje APK Androida przez Gradle i opcjonalnie go podpisuje.
 
-> Stan: wczesna wersja rozwojowa (M1). Działa `mxnb init`; `mxnb run` wykonuje na razie tylko sprawdzenie środowiska (krok 0).
+> Stan: M1 gotowe – `mxnb run` generuje skonfigurowany projekt natywny (bez buildu Gradle i podpisu – M2).
 > Plan prac: [`docs/plan.md`](docs/plan.md), stan: [`docs/handoff.md`](docs/handoff.md).
 
 ## Wymagania
@@ -48,8 +48,11 @@ zmiennych `MXNB_KEYSTORE_PASS` / `MXNB_KEY_PASS`.
 npx mxnb run --config build-config.json
 ```
 
-Krok 0 sprawdza środowisko (Node, MxBuild, JDK dla MxBuild i Gradle, Android SDK i licencje, miejsce na dysku,
-katalog roboczy, długie ścieżki Windows) i dla każdego braku podaje sposób naprawy. Log: `<outputDir>/build.log`.
+Kroki: `preflight` (Node, MxBuild, JDK dla MxBuild i Gradle, Android SDK i licencje, miejsce na dysku, katalog
+roboczy, długie ścieżki – dla każdego braku sposób naprawy) → `template` (najnowszy zgodny native-template z GitHuba)
+→ `mxbuild` (MxBuild i kopiowanie bundla) → `native-deps` → `assets` (ikony, splash, czcionki) → `configure`
+(`config.json`, `npm install`, `npm run configure`). Log: `<outputDir>/build.log`. Za firmowym proxy ustaw
+`HTTPS_PROXY` i `NODE_USE_ENV_PROXY=1`.
 Opcje: `--dry-run` (pokaż kroki), `--from <krok>` (wznów), `--clean` (od zera).
 
 ## Konfiguracja (`build-config.json`)
@@ -71,6 +74,8 @@ w edytorze przez pole `$schema`): [`src/config/build-config.schema.json`](src/co
 
 ```bash
 npm test              # testy jednostkowe (node:test)
+npm run test:golden   # test referencyjny: wynik dla AIAppMobile = test/golden (sieć, npm install)
+npm run test:network  # opcjonalny: pobranie szablonu z GitHuba (MXNB_NETWORK_TESTS=1)
 npm run lint          # ESLint
 npm run format:check  # Prettier
 ```

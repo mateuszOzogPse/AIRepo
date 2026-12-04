@@ -103,7 +103,10 @@ export class Logger {
     if (this.fd !== null) {
       const ts = this.now().toISOString();
       const tag = `${level.toUpperCase().padEnd(5)}${meta.source ? ` [${this.mask(meta.source)}]` : ''}`;
-      writeSync(this.fd, lines.map((l) => `${ts} ${tag} ${l}\n`).join(''));
+      // kody kolorów ANSI (np. z toolkitu) nie trafiają do pliku
+      // eslint-disable-next-line no-control-regex
+      const plain = lines.map((l) => l.replace(/\x1b\[[0-9;]*m/g, ''));
+      writeSync(this.fd, plain.map((l) => `${ts} ${tag} ${l}\n`).join(''));
     }
     if (this.console && meta.console !== false && LEVELS[level] >= LEVELS[this.level]) {
       const prefix = level === 'error' ? 'Błąd: ' : level === 'warn' ? 'Ostrzeżenie: ' : '';

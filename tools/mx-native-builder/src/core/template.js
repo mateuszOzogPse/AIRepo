@@ -40,6 +40,8 @@ const CACHE_TTL_MS = 60 * 60 * 1000;
 const USER_AGENT = 'mx-native-builder';
 /** Katalogi zachowywane przy ponownym rozpakowaniu szablonu do workDir. */
 export const PRESERVED_ENTRIES = ['.mxnb', 'node_modules'];
+/** Elementy szablonu usuwane po rozpakowaniu (jak Native Mobile Builder – brak ich w wyniku buildera). */
+export const REMOVED_TEMPLATE_ENTRIES = ['.github'];
 
 export class TemplateError extends Error {
   constructor(message, opts) {
@@ -115,6 +117,7 @@ export function selectTemplateVersion(mendixVersion, mendixVersionMap, releases)
 // ---------------------------------------------------------------- sieć + cache
 
 export function defaultCacheDir({ platform = process.platform, env = process.env } = {}) {
+  if (env.MXNB_CACHE_DIR) return env.MXNB_CACHE_DIR;
   if (platform === 'win32') {
     return path.win32.join(
       env.LOCALAPPDATA ?? path.win32.join(os.homedir(), 'AppData', 'Local'),
@@ -301,6 +304,9 @@ export async function extractTemplate(archive, workDir) {
   } catch (err) {
     await rm(archive, { force: true }); // uszkodzony plik w cache – przy następnym uruchomieniu pobierz ponownie
     throw new TemplateError(`Nie można rozpakować ${archive}: ${err.message}`, { cause: err });
+  }
+  for (const entry of REMOVED_TEMPLATE_ENTRIES) {
+    await rm(path.join(workDir, entry), { recursive: true, force: true });
   }
 }
 

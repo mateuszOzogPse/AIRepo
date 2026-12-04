@@ -51,13 +51,15 @@ test('logger: plik i konsola dostają tekst z zamaskowanymi sekretami, poziomy',
     log.warn('uwaga');
     log.error(new Error(`zły ${SECRET}`));
     log.debug('szczegół');
+    log.info('\x1b[32mzielony\x1b[39m');
     log.close();
     const file = await readFile(logFile, 'utf8');
     assert.equal(file.includes(SECRET), false);
     assert.equal(out.stdout.includes(SECRET) || out.stderr.includes(SECRET), false);
     assert.match(file, /^2026-12-04T10:00:00.000Z INFO {2}\[krok\] hasło=\*\*\*$/m);
     assert.match(file, /DEBUG szczegół/);
-    assert.equal(out.stdout, 'hasło=***\n');
+    assert.match(file, /INFO {2}zielony$/m);
+    assert.equal(out.stdout, 'hasło=***\n\x1b[32mzielony\x1b[39m\n');
     assert.equal(out.stderr, 'Ostrzeżenie: uwaga\nBłąd: zły ***\n');
   });
 });
