@@ -1,0 +1,139 @@
+# Plan zadań – mx-native-builder
+
+Status: ✅ zrobione · 🟡 częściowo / czeka na weryfikację · ⏳ czeka na decyzję · ⬜ do zrobienia
+
+**Definicja ukończenia (każde zadanie):** kod ma testy, `npm test` zielony, logi bez sekretów, README zaktualizowane gdy zmienia się użycie, status tutaj + wpis w `handoff.md`, commit i push.
+
+Kolejność:
+
+```
+M0 ✅ → T1.1 → T1.2 → T1.3 → T1.4 → T1.5 → T1.6 → T1.7
+                                       └→ T1.8 → T1.9 → T1.10 → T1.11 → T1.12 → T1.13 → T1.14
+T1.14 → T2.2 → T2.3 → T2.1 → T2.4 → T2.5 → T2.6 → T2.7 → T2.8 → M3 → v2
+```
+
+---
+
+## M0 – rozpoznanie
+
+| ID | Zadanie | Status | Kryterium akceptacji |
+|---|---|---|---|
+| T0.1 | Źródło natywnych zależności | 🟡 | Algorytm opisany w `research.md` i daje dla AIAppMobile dokładnie `.native_dependencies` z golden ✅. **Pozostaje:** format `deployment/native/javascript-actions/` przy użytej akcji JS (weryfikacja na Windows). |
+| T0.2 | Specyfikacja ikon i splash | 🟡 | Tabela wymiarów + manifesty w `resources/assets/` ✅. **Pozostaje:** sposób dopasowania splash (cover/contain) na projekcie z własnym splashem. |
+| T0.3 | Podział builder vs toolkit | ✅ | Lista plików, które zapisuje narzędzie, w `research.md`. |
+| T0.4 | Wymagania środowiska | 🟡 | `requirements.md` + `resources/requirements.json` ✅. **Pozostaje:** JDK dla Gradle (17 vs 25), CMake – weryfikacja na Windows. |
+
+## M1 – szkielet i konfiguracja projektu natywnego
+
+**T1.1 Szkielet narzędzia** ⬜
+Opis: `tools/mx-native-builder` – `package.json` (Node ≥ 24, ESM), testy `node:test`, ESLint + Prettier, CLI `bin/mxnb.js` (`init | import | run | --help | --version`), zalążek README.
+Akceptacja: `npm test` zielony; `npx mxnb --help` wypisuje polecenia na Windows i Linux.
+
+**T1.2 Przeniesienie projektu referencyjnego** ⏳ (zgoda użytkownika – P1)
+Opis: `git mv` golden z katalogu głównego do `tools/mx-native-builder/test/golden/AIAppMobile`.
+Akceptacja: `git log --follow` pokazuje historię; w katalogu głównym zostają `tools/`, `MendixProject/`, `CLAUDE.md`, `README.md`.
+
+**T1.3 Pipeline** ⬜
+Opis: wykonywanie kroków ze zdarzeniami `step:start|progress|log|end|error`; `--from <krok>`, `--dry-run`, `--clean`; stan w `workDir/.mxnb/state.json`.
+Akceptacja: testy – kolejność, wznowienie od kroku, `--dry-run` nic nie uruchamia, stan zapisany po każdym kroku.
+
+**T1.4 Logger + maskowanie sekretów** ⬜
+Opis: konsola + `build.log`; zarejestrowane sekrety → `***`, także w wyjściu procesów potomnych.
+Akceptacja: test z procesem wypisującym hasło – w logu i na konsoli tylko `***`.
+
+**T1.5 Uruchamianie procesów (Windows)** ⬜
+Opis: wrapper na `.exe/.bat/.cmd`, spacje w ścieżkach, strumień do loggera, env, timeout, kody wyjścia.
+Akceptacja: testy ze spacjami w ścieżce; niezerowy kod → błąd z poleceniem (bez sekretów) i ostatnimi 50 liniami wyjścia.
+
+**T1.6 Schemat i walidacja `build-config.json`** ⬜
+Opis: JSON Schema + domyślne wartości; reguły: identyfikator `a.b.c`, semver, `buildNumber` int ≥ 1, `runtimeUrl` URL (ostrzeżenie bez https), istnienie plików, `signing.mode ∈ sign|unsigned|ask` (`sign` wymaga `keystore` i `alias`), `javaHome.mxbuild` / `javaHome.gradle`. Przykład `examples/build-config.example.json`.
+Akceptacja: błędy po polsku ze ścieżką pola; konfiguracja AIAppMobile przechodzi; test na każdą regułę.
+
+**T1.7 `mxnb init` i `mxnb import`** ⬜ (`import` czeka na zgodę – P2)
+Opis: `init` – kreator z pytaniami jak w builderze (App details, orientacja, urządzenia, wersja, build, runtime URL, capabilities, uprawnienia, ikona, splash, podpis), domyślne jak w builderze (`bundleName.dev = <nazwa>Dev`, domyślne uprawnienia, `hermesEnabled: true`). `import` – odczyt `MendixProject/nativemobile/.config` (+ PNG z `nativemobile/assets`), dopytanie o `appVersion`.
+Akceptacja: dane ze zrzutów / `import` z `MendixProject` → T1.13 generuje `config.json` identyczny z golden.
+
+**T1.8 Preflight (krok 0)** ⬜
+Opis: Node, JDK (osobno dla MxBuild i Gradle), `ANDROID_HOME` + komponenty z `resources/requirements.json`, licencje SDK, `mxbuild.exe` (autodetekcja `C:\Program Files\Mendix\<wersja>\modeler`), miejsce na dysku, długość ścieżki `workDir`, `LongPathsEnabled`. Tu zapada decyzja o podpisie (T2.2).
+Akceptacja: brak każdego elementu → osobny komunikat z instrukcją naprawy; sukces → tabela podsumowania; testy porównywania wersji.
+
+**T1.9 Wybór i pobranie szablonu** ⬜
+Opis: zakres z `mendix_version.json`, najnowszy pasujący tag z GitHub Releases (cache, limity API), pobranie archiwum, rozpakowanie do `workDir`, zapis `.template_version` (bez nowej linii) i `.mx/releases_list.json`; opcjonalne `templateVersion` w konfiguracji.
+Akceptacja: testy 11.17.0→21.x, 11.13.0→20.x, 11.12.0→19.1.x, 11.10.0→19.0.x; integracyjnie: pobrane drzewo = tag `v21.0.1`.
+
+**T1.10 MxBuild + kopiowanie bundla** ⬜
+Opis: `mxbuild --java-home=… --java-exe-path=… --target=deploy --native-packager --loose-version-check <mpr>`; kopiowanie `deployment/native/bundle/android/assets/index.android.bundle` → `android/app/src/main/assets/`, `bundle/android/res/*` → `android/app/src/main/res/` (drawable-*, `raw/keep.xml`), `bundle/iOS/{index.ios.bundle,assets}` → `ios/Bundle/` (bez plików `.map`); `skipMxBuild: true` używa istniejącego `deployment/native/bundle`, błąd gdy brak.
+Akceptacja: na Windows z `AIAppMobile.mpr` powstaje bundle; lista skopiowanych plików = golden; błąd modelu MxBuild czytelnie pokazany. Test w chmurze: z `skipMxBuild` na `MendixProject/deployment`.
+
+**T1.11 Natywne zależności** ⬜
+Opis: algorytm z `research.md` (T0.1): `deployment/native/widgets/*.json` (bez `dependencies.json`) + `javascript-actions` + capabilities z `.mx/known_dependencies.json`; konflikty wersji → błąd ze źródłami; zapis `.native_dependencies` (wcięcie 4), `.dependencies` (`{}`), dopisanie do `package.json` z sortowaniem `dependencies`; usunięcie `.mx/known_dependencies.json`. Kopie `native_dependencies.json` dla Android/iOS robi toolkit.
+Akceptacja: dla AIAppMobile = golden; test konfliktu; test „push włączony” dodaje pakiety Firebase w wersjach z `known_dependencies.json`.
+
+**T1.12 Ikony, splash, czcionki** ⬜
+Opis: z jednego źródła wg `resources/assets/spec.json` (`jimp`), maska koła dla `_round`, iOS bez alfy, splash `cover`; manifesty z `resources/assets/`; czcionki `.ttf/.otf` → `assets/fonts`; tryb „użyj gotowych PNG” (np. z `nativemobile/assets`).
+Akceptacja: wymiary = spec; manifesty identyczne bajtowo z golden; źródło niekwadratowe/za małe → komunikat z wymaganym rozmiarem.
+
+**T1.13 `config.json` + `npm install` + `npm run configure`** ⬜
+Opis: mapowanie `build-config.json` → `config.json` (`configVersion: 2`, kolejność pól jak w golden); przypięcie wersji toolkitu; `npm install`; `npm run configure`.
+Akceptacja: `config.json` głęboko równy golden; po configure pliki zgodne z golden (T1.14).
+
+**T1.14 Test referencyjny (golden)** ⬜
+Opis: `npm run test:golden` – kroki 1–5 z `skipMxBuild` (bundle z `MendixProject/deployment/native/bundle`), porównanie z golden po normalizacji (XML/plist kanonicznie, końce linii, kolejność kluczy JSON, losowe ID w `project.pbxproj`); pomija `node_modules`, `build/`, `Pods/`. Znane różnice iOS (`HERMES_ENABLED`, escapowanie `RUNTIME_URL`, klucze Firebase w `Info.plist`, `Podfile`) – lista wyjątków lub implementacja.
+Akceptacja: test zielony; przy różnicy raport „plik → różnica”; działa też na `windows-latest`.
+
+## M2 – build i podpis
+
+**T2.1 Build Gradle** ⬜
+Opis: `android\gradlew.bat assembleAppstoreRelease assembleAppstoreDebug --no-daemon` z `JAVA_HOME` (gradle) i `ANDROID_HOME`; `--aab` dodaje `bundleAppstoreRelease`; wykrycie plików wynikowych.
+Akceptacja: na Windows powstają `apk\appstore\release\app-appstore-release-unsigned.apk` i `apk\appstore\debug\app-appstore-debug.apk`; błąd Gradle → streszczenie (`What went wrong`).
+
+**T2.2 Decyzja o podpisie** ⬜
+Opis: wg D9/D10 w `decisions.md`.
+Akceptacja: macierz testów tryb (3) × zmienne (2) × TTY (2) = 12 przypadków z oczekiwanym wynikiem.
+
+**T2.3 Wczesna weryfikacja keystore** ⬜
+Opis: przed MxBuild `keytool -list -storepass:env` (hasło + alias) i testowy `jarsigner -keypass:env` na pliku tymczasowym (hasło klucza).
+Akceptacja: brak pliku / złe hasło keystore / zły alias / złe hasło klucza → 4 różne komunikaty przed MxBuild.
+
+**T2.4 Podpis APK** ⬜
+Opis: najnowsze build-tools; `zipalign -c -p 4` (wyrównanie tylko gdy trzeba); `apksigner sign --ks-pass env: --key-pass env:`; `apksigner verify --print-certs`.
+Akceptacja: `release-signed.apk` przechodzi verify (v2+v3), odcisk SHA-256 = certyfikat keystore, hasła niewidoczne w linii poleceń.
+
+**T2.5 Podpis AAB (`--aab`)** ⬜
+Opis: `jarsigner -storepass:env -keypass:env` + `jarsigner -verify`.
+Akceptacja: `jar verified`; `bundletool validate` OK.
+
+**T2.6 Katalog wynikowy i raport** ⬜
+Opis: `dist\<app>\<wersja>-b<build>\` z `release-unsigned.apk`, opcj. `release-signed.apk` / `.aab`, `debug.apk`, `checksums.sha256`, `build-report.json` (wersje narzędzia/Mendix/szablonu/toolkitu, zależności natywne, versionName/Code, `signed`, odcisk, czasy kroków), `build.log`.
+Akceptacja: raport zgodny ze schematem; sumy zgodne z `certutil -hashfile … SHA256`; zestaw plików zgodny w trybie z podpisem i bez.
+
+**T2.7 Numer builda** ⬜
+Opis: pamięć ostatniego `buildNumber` per `appIdentifier`; `--bump` zwiększa i zapisuje do konfiguracji; numer ≤ poprzedniego → ostrzeżenie (`--strict-version` → błąd).
+Akceptacja: testy bump i wykrycia powtórzonego numeru.
+
+**T2.8 Test na urządzeniu** ⬜
+Opis: `adb install` podpisanego i debug APK na Androidzie 10+, start, połączenie z runtime.
+Akceptacja: przechodzi `docs/e2e-checklist.md` (instalacja, ikona, nazwa, splash, logowanie, kamera i lokalizacja), zrzuty ekranu.
+
+## M3 – dopracowanie
+
+**T3.1 Katalog znanych błędów** ⬜ – licencje SDK, długie ścieżki, zła wersja JDK, `npm ERESOLVE`, błędy modelu MxBuild, brak NDK/CMake, brak miejsca. Akceptacja: każdy błąd ma przykładowy log w testach → właściwa podpowiedź.
+
+**T3.2 Szybsze kolejne buildy** ⬜ – pominięcie `npm install`, gdy hash `package.json` + lockfile bez zmian; `--clean`. Akceptacja: drugi build bez zmian pomija `npm install` (widać w raporcie); `--clean` robi pełny build.
+
+**T3.3 README i dokumentacja** ⬜ – instalacja wymagań na Windows, przykładowa konfiguracja, zmienne `MXNB_*` (`setx` = jawny tekst w rejestrze vs zmienna tylko w sesji PowerShell), kroki i opcje CLI, rozwiązywanie problemów, uwaga: Google Play wymaga AAB. Akceptacja: osoba spoza projektu buduje APK na czystym Windows według README.
+
+**T3.4 CI narzędzia** ⬜ – GitHub Actions: lint, testy, test golden na `ubuntu-latest` i `windows-latest`. Akceptacja: workflow zielony na PR; złamanie golden blokuje PR.
+
+**T3.5 Wydanie 1.0** ⬜ – `mxnb --version`, `CHANGELOG.md`, tag `mx-native-builder-v1.0.0`, paczka zip. Akceptacja: instalacja z zip + pełny build AIAppMobile.
+
+## v2 – GUI (do rozpisania po v1)
+
+- **T4.1** Electron + IPC do rdzenia – build z GUI daje te same pliki co CLI.
+- **T4.2** Ekrany jak w builderze (App details, Build type/General, Capabilities, Permissions, Icon/Splash/Fonts, Signing z hasłami tylko w pamięci) – zapis/odczyt `build-config.json` zgodny z CLI.
+- **T4.3** Ekran budowania: postęp, log na żywo, anulowanie (bez osieroconych procesów Gradle/MxBuild), otwarcie `dist`, dialog podpisu.
+- **T4.4** Instalator Windows (`electron-builder`, wersja przenośna + instalator) – instalacja i pełny build na czystym Windows.
+
+## Później
+
+iOS (macOS, Xcode, podpis .p12 + provisioning), automatyczny upload do Google Play (Play Developer API), CI dla aplikacji.

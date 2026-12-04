@@ -1,0 +1,25 @@
+# Decyzje projektowe
+
+Decyzje podjęte z użytkownikiem. Zmiana którejkolwiek wymaga jego zgody.
+
+| # | Data | Decyzja | Uzasadnienie / uwagi |
+|---|---|---|---|
+| D1 | 2026-12-04 | Pierwsza wersja: **tylko Android**. iOS w kolejnych wersjach. | Decyzja użytkownika |
+| D2 | 2026-12-04 | Docelowo **Windows** (stacja deweloperska), uruchamiane jako skrypt/CLI. | Decyzja użytkownika |
+| D3 | 2026-12-04 | Wersja Mendix na start: **11.17** → native-template **21.x** (wybór wersji szablonu automatycznie z `mendix_version.json`, nie na sztywno). | Projekt AIAppMobile jest w 11.17.0 |
+| D4 | 2026-12-04 | Technologia: **Node.js** (≥ 24, ESM), nie Bash. | Node i tak wymagany przez szablon; działa natywnie na Windows; rdzeń da się użyć w GUI |
+| D5 | 2026-12-04 | Lokalizacja: **`tools/mx-native-builder`** w tym repozytorium. | Decyzja użytkownika |
+| D6 | 2026-12-04 | Architektura: rdzeń (`src/core`) emitujący zdarzenia postępu + cienkie CLI; w **v2 GUI (Electron)** na tym samym rdzeniu. | Użytkownik chce GUI w kolejnej wersji |
+| D7 | 2026-12-04 | Konfiguracja projektu natywnego przez **gotowe narzędzia Mendixa**: `npm install` + `npm run configure` (`@mendix/native-mobile-toolkit`, wersja przypięta). Nie odtwarzamy logiki toolkitu. | Potwierdzone w T0.3: toolkit odtwarza 100% zmian Androida |
+| D8 | 2026-12-04 | Build: `gradlew.bat assembleAppstoreRelease assembleAppstoreDebug`. Wynik jak przy ręcznym buildzie: `android\app\build\outputs\apk\appstore\release\` (niepodpisany, gotowy do podpisu) i `...\debug\` (debug). Opcja `--aab` dodatkowo `bundleAppstoreRelease`. | Decyzja użytkownika |
+| D9 | 2026-12-04 | Podpis: hasła **wyłącznie ze zmiennych środowiskowych `MXNB_KEYSTORE_PASS` / `MXNB_KEY_PASS`** (brak `MXNB_KEY_PASS` → użyj hasła keystore). Bez Menedżera poświadczeń Windows. Ścieżka keystore i alias w `build-config.json` (nie są tajne). | Decyzja użytkownika |
+| D10 | 2026-12-04 | `signing.mode` w konfiguracji: `sign` / `unsigned` / `ask` (domyślnie `ask`), nadpisywane `--sign` / `--unsigned`. Brak zmiennych → menu: [1] podaj hasła (nie zapisywane) / [2] bez podpisu / [3] przerwij. Tryb nieinteraktywny → błąd, nigdy cichy fallback do niepodpisanej. Decyzja i weryfikacja haseł (keytool/jarsigner) w kroku 0, przed MxBuild. | Decyzja użytkownika (opcja budowania bez podpisu) |
+| D11 | 2026-12-04 | Podpis APK: `zipalign` + `apksigner` z `--ks-pass env:` (hasła nie w linii poleceń); weryfikacja `apksigner verify --print-certs`. Pliki w `android\app\build\outputs` nietknięte, kopie do `dist\<app>\<wersja>-b<build>\`. | Plan zaakceptowany |
+| D12 | 2026-12-04 | Natywne zależności z **wyniku MxBuild** (`deployment/native/widgets/*.json`, `javascript-actions/`), nie z `.mpk`. | Wynik T0.1 |
+
+## Propozycje oczekujące na akceptację
+
+| # | Propozycja |
+|---|---|
+| P1 | Przeniesienie projektu golden z katalogu głównego do `tools/mx-native-builder/test/golden/AIAppMobile` (`git mv`) – zadanie T1.2. |
+| P2 | Polecenie `mxnb import` – utworzenie `build-config.json` z `MendixProject/nativemobile/.config` (konfiguracja zapisana przez buildera Mendixa). |
