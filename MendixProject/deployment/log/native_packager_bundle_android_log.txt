@@ -1,0 +1,40 @@
+C:\Program Files\Mendix\11.17.0\modeler\tools\node\win-x64\node.exe C:\Program Files\Mendix\11.17.0\modeler\tools\node\node_modules\@react-native-community\cli\build\bin.js bundle --config "C:\DEV\mendix\AIAppMobile\deployment\native\metro.config.js" --dev "false" --entry-file "C:\DEV\mendix\AIAppMobile\deployment\native\index.js" --platform "android" --bundle-output "C:\DEV\mendix\AIAppMobile\deployment\native\bundle\android\assets\index.android.bundle" --assets-dest "C:\DEV\mendix\AIAppMobile\deployment\native\bundle\android\res"
+
+[Output]                         ÔľĺÔľĺÔľôÔľôÔľôÔľôÔľĺÔľĺ
+[Output]                      ÔľĺÔľôÔľôÔľôÔľĺÔľĺÔľĹÔľĹÔľĺÔľĺÔľôÔľôÔľôÔľĺ
+[Output]                   ÔľĺÔľôÔľôÔľôÔľôÔľĹÔľĹÔľĹÔľĺÔľĺÔľĺÔľĺÔľĹÔľĹÔľĹÔľôÔľôÔľôÔľôÔľĺ
+[Output]                  ÔľôÔľôÔľĺÔľĺÔľĺÔľôÔľôÔľôÔľôÔľôÔľôÔľôÔľôÔľôÔľôÔľôÔľôÔľĺÔľĺÔľĺÔľôÔľô
+[Output]                  ÔľôÔľôÔľĹÔľĹÔľĹÔľĹÔľĹÔľĺÔľôÔľôÔľôÔľôÔľôÔľôÔľĺÔľĹÔľĹÔľĹÔľĹÔľĹÔľôÔľô
+[Output]                  ÔľôÔľôÔľĹÔľĹÔľôÔľôÔľĺÔľĹÔľĹÔľĹÔľĺÔľĺÔľĹÔľĹÔľĹÔľĺÔľôÔľĺÔľĹÔľĹÔľôÔľô
+[Output]                  ÔľôÔľôÔľĹÔľĹÔľôÔľôÔľôÔľôÔľôÔľĺÔľĺÔľĺÔľĺÔľôÔľôÔľôÔľôÔľĺÔľĹÔľĹÔľôÔľô
+[Output]                  ÔľôÔľôÔľĹÔľĹÔľôÔľôÔľôÔľôÔľôÔľôÔľôÔľôÔľôÔľôÔľôÔľôÔľôÔľĺÔľĹÔľĹÔľôÔľô
+[Output]                  ÔľôÔľôÔľĺÔľĹÔľĹÔľĺÔľĺÔľôÔľôÔľôÔľôÔľôÔľôÔľôÔľôÔľĺÔľĹÔľĹÔľĹÔľĺÔľôÔľô
+[Output]                   ÔľĺÔľôÔľôÔľôÔľĺÔľĹÔľĹÔľĹÔľĺÔľôÔľôÔľĺÔľĹÔľĹÔľĹÔľĺÔľôÔľôÔľôÔľĺ
+[Output]                      ÔľĺÔľôÔľôÔľôÔľĺÔľĹÔľĹÔľĹÔľĹÔľĺÔľôÔľôÔľôÔľĺ
+[Output]                         ÔľĺÔľĺÔľôÔľôÔľôÔľôÔľĺÔľĺ
+
+
+[Output]                 Welcome to Metro v0.87.1
+[Output]               Fast - Scalable - Integrated
+
+
+[Output] Failed to write cache to disk at  C:\DEV\mendix\AIAppMobile\deployment\tmp\native\android\metro-file-map-bec3be1e95fb38cdf0b2ff99b97f5824-ebe63a831084f706d559dce312b7bcc9
+[Output] transform[stderr]: (node:7352) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[Output] transform[stderr]: (Use `node --trace-warnings ...` to show where the warning was created)
+[Output] transform[stderr]: (node:32420) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[Output] transform[stderr]: (Use `node --trace-warnings ...` to show where the warning was created)
+[Output] transform[stderr]: (node:33468) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[Output] transform[stderr]: (Use `node --trace-warnings ...` to show where the warning was created)
+[Output] transform[stderr]: (node:33236) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[Output] transform[stderr]: (Use `node --trace-warnings ...` to show where the warning was created)
+[Output] transform[stderr]: (node:33316) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[Output] transform[stderr]: (Use `node --trace-warnings ...` to show where the warning was created)
+[Output] transform[stderr]: (node:32952) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[Output] transform[stderr]: (Use `node --trace-warnings ...` to show where the warning was created)
+[Output] LOG:Writing bundle output to: C:\DEV\mendix\AIAppMobile\deployment\native\bundle\android\assets\index.android.bundle
+[Output] LOG:Done writing bundle output
+[Output] Copying 23 asset files
+[Output] Done copying assets
+
+
+C:\Program Files\Mendix\11.17.0\modeler\tools\node\node_modules\hermes-compiler\hermesc\win64-bin\hermesc.exe --emit-binary --out C:\DEV\mendix\AIAppMobile\deployment\native\bundle\android\assets\index.android.bundle C:\DEV\mendix\AIAppMobile\deployment\native\bundle\android\assets\index.android.bundle --output-source-map --w

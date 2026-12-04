@@ -1,0 +1,1 @@
+{"dependencies":[],"output":[{"data":{"code":"__d(function(g,r,i,a,m,e,d){Object.defineProperty(e,\"__esModule\",{value:!0}),e.default=function(n,t){}});","functionMap":{"names":["<global>","warnForStyleProps"],"mappings":"AAA;eCY"},"lineCount":1,"map":{"mappings":"uFAYe,SACbA,EACAC,GAkBF,CAAC,G","names":["props","validAttributes"]}},"type":"js/module"}]}

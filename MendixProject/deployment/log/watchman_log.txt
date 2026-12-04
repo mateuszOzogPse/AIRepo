@@ -1,0 +1,6 @@
+2026-12-04T12:28:36,283: [10200] Failed to acquire mutex named: Global\Watchman-C:/Users/ca523/AppData/Local/Temp/ca523-state/pid; watchman is already running for this context
+2026-12-04T12:29:56,926: [12592] Failed to acquire mutex named: Global\Watchman-C:/Users/ca523/AppData/Local/Temp/ca523-state/pid; watchman is already running for this context
+2026-12-04T12:31:31,098: [13504] Failed to acquire mutex named: Global\Watchman-C:/Users/ca523/AppData/Local/Temp/ca523-state/pid; watchman is already running for this context
+2026-12-04T12:32:37,187: [31872] Failed to acquire mutex named: Global\Watchman-C:/Users/ca523/AppData/Local/Temp/ca523-state/pid; watchman is already running for this context
+2026-12-04T12:34:33,218: [33384] Failed to acquire mutex named: Global\Watchman-C:/Users/ca523/AppData/Local/Temp/ca523-state/pid; watchman is already running for this context
+2026-12-04T12:36:04,855: [32792] Failed to acquire mutex named: Global\Watchman-C:/Users/ca523/AppData/Local/Temp/ca523-state/pid; watchman is already running for this context
