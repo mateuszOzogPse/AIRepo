@@ -13,7 +13,8 @@ export const COMMANDS = {
   },
   run: {
     summary: 'Buduje aplikację: projekt natywny → APK (opcjonalnie podpis).',
-    usage: 'mxnb run [--config <plik>] [--from <krok>] [--dry-run] [--clean] [--sign | --unsigned]',
+    usage:
+      'mxnb run [--config <plik>] [--from <krok>] [--dry-run] [--clean] [--sign | --unsigned] [--aab]',
   },
 };
 
@@ -26,6 +27,7 @@ const GLOBAL_OPTIONS = {
   clean: { type: 'boolean' },
   sign: { type: 'boolean' },
   unsigned: { type: 'boolean' },
+  aab: { type: 'boolean' },
 };
 
 export function helpText() {
@@ -46,6 +48,7 @@ export function helpText() {
     '      --clean          Zacznij od czystego katalogu roboczego',
     '      --sign           Podpisz (nadpisuje signing.mode; hasła z MXNB_KEYSTORE_PASS / MXNB_KEY_PASS)',
     '      --unsigned       Nie podpisuj (nadpisuje signing.mode)',
+    '      --aab            Zbuduj także Android App Bundle (.aab) – nadpisuje „aab” w konfiguracji',
     '  -h, --help           Pomoc',
     '  -v, --version        Wersja narzędzia',
     '',
@@ -140,6 +143,7 @@ export async function main(argv, io = {}) {
         dryRun: values['dry-run'],
         clean: values.clean,
         signingMode: values.sign ? 'sign' : values.unsigned ? 'unsigned' : undefined,
+        aab: values.aab,
         interactive,
         getPrompter,
         stdout,

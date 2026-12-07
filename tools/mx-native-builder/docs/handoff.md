@@ -1,13 +1,13 @@
 # Handoff – stan prac
 
-Ostatnia aktualizacja: 2026-12-07, M2 w toku – T2.2, T2.3 zrobione.
+Ostatnia aktualizacja: 2026-12-07, M2 w toku – T2.2, T2.3, T2.1 zrobione (T2.1 czeka na weryfikację na Windows).
 
 ## Gdzie jesteśmy
 
 - ✅ **M0 (rozpoznanie) zakończone** – wyniki w `docs/research.md`, `docs/requirements.md`, `resources/`.
 - ✅ **M1 zrobione** – szczegóły w „Dziennik M1” niżej. `mxnb run` wykonuje kroki: `preflight` → `template` → `mxbuild` → `native-deps` → `assets` → `configure`; wynik dla AIAppMobile = golden (`npm run test:golden`).
-- 🟡 **M2 w toku** – szczegóły w „Dziennik M2” niżej. Zrobione: T2.2, T2.3.
-- ⏭️ **Następne:** T2.1 (Gradle) → T2.4 … Przed T2.1 przydadzą się wyniki weryfikacji 2, 3, 7 i 9 z listy niżej.
+- 🟡 **M2 w toku** – szczegóły w „Dziennik M2” niżej. Zrobione: T2.2, T2.3, T2.1 (🟡 – build na Windows do weryfikacji, pkt 14).
+- ⏭️ **Następne:** T2.4 (podpis APK) → T2.5 → T2.6 → T2.7 → T2.8. Przed T2.1 przydadzą się wyniki weryfikacji 2, 3, 7 i 9 z listy niżej.
 - Gałąź robocza poprzedniej sesji: `claude/brave-allen-5w50hb` (wypchnięta, niezmergowana do `main`). Nowa sesja powinna zacząć od tej gałęzi albo od `main` po jej zmergowaniu.
 
 ## Dziennik M1
@@ -36,6 +36,8 @@ Ostatnia aktualizacja: 2026-12-07, M2 w toku – T2.2, T2.3 zrobione.
   - **Interpretacje D10 do potwierdzenia (pytanie 1 niżej):** (a) menu przy braku zmiennej pokazuje się w trybie `sign` i `ask` (D10 nie rozróżnia); (b) `ask` **bez** `signing.keystore`/`alias` w konfiguracji → budowanie bez podpisu z widocznym ostrzeżeniem (nie ma czym podpisać), a `--sign` bez keystore → błąd.
 
 - **T2.3 (weryfikacja keystore)** – `src/core/keystore.js`: `verifyKeystore` w kroku `signing` (gdy decyzja = podpis), czyli przed szablonem i MxBuild. (1) istnienie pliku; (2) `keytool -J-Duser.language=en -list -keystore … -alias … -storepass:env MXNB_KEYSTORE_PASS` – hasło keystore, alias, typ wpisu (`PrivateKeyEntry`), odcisk SHA-256 certyfikatu (zapisany w `state.outputs.signing.certSha256` – do porównania w T2.4); (3) próbny `jarsigner -storepass:env … -keypass:env MXNB_KEY_PASS -signedjar …` na minimalnym JAR-ze tworzonym w Node (`minimalJar`, `zlib.crc32`) w katalogu tymczasowym (usuwany). Hasła tylko w zmiennych środowiskowych procesu potomnego. `-J-Duser.language=en` – komunikaty JDK rozpoznawalne niezależnie od języka Windows. Narzędzia z JDK dla Gradle (`outputs.preflight.javaHomeGradle` → `javaHome.gradle` → `JAVA_HOME` → PATH). Kody błędów: `NO_FILE`, `BAD_STOREPASS` (JKS: „Keystore was tampered with, or password was incorrect”, PKCS12: „keystore password was incorrect”), `BAD_ALIAS`, `BAD_KEYPASS` (JDK 21: „key associated with app not a private key”; starsze: `UnrecoverableKeyException`/„Cannot recover key”/„Get Key failed”), `NOT_PRIVATE_KEY` (alias to certyfikat), `NOT_KEYSTORE`. Testy: atrapy + 7 przypadków na **prawdziwym** keytool/jarsigner (JDK 21 w chmurze; pomijane, gdy brak JDK w PATH), test CLI: złe hasło → stop przed `[3/7]`, hasło nie wycieka.
+
+- **T2.1 (Gradle)** – `src/core/gradle.js`: krok `gradle` (8. krok, po `configure`): `android\gradlew.bat assembleAppstoreRelease assembleAppstoreDebug [bundleAppstoreRelease] --no-daemon --console=plain` (`cwd` = `android`, na POSIX `gradlew` z `chmod 755`), `JAVA_HOME` = JDK dla Gradle z preflight (→ `javaHome.gradle` → `JAVA_HOME`), `ANDROID_HOME` i `ANDROID_SDK_ROOT` = SDK z preflight; `MXNB_KEYSTORE_PASS`/`MXNB_KEY_PASS` usuwane ze środowiska Gradle; limit 90 min; przerwanie Ctrl+C zabija drzewo procesów (T1.5). Pełne wyjście Gradle → `build.log` (poziom debug), na konsoli postęp co 15 s („Gradle: N zadań, teraz :app:…”) i linia `BUILD SUCCESSFUL/FAILED`. Błąd → `GradleError` ze streszczeniem wszystkich sekcji `* What went wrong:` (numerowane, gdy kilka) i `* Where:`. Pliki wynikowe: `output-metadata.json` AGP, a gdy brak – znane nazwy (`app-appstore-release-unsigned.apk`, `app-appstore-debug.apk`, `bundle/appstoreRelease/app-appstore-release.aab`); brak któregoś → błąd. Wynik kroku: `releaseApk`, `debugApk`, opcjonalnie `releaseAab`, `tasks`, `durationMs`. CLI: `--aab` (nadpisuje `aab` z konfiguracji). W chmurze brak Android SDK – build tylko na atrapach.
 
 ## Najważniejsze ustalenia z M0 (skrót)
 
@@ -69,6 +71,12 @@ Wcześniejsze (zamknięte): (2026-12-04: T1.2 – TAK → D13; `mxnb import` –
 12. **Menu podpisu (T2.2):** w konfiguracji z pkt 7 ustawić `signing` na `{"mode": "ask", "keystore": "<dowolny istniejący plik>", "alias": "test"}`, w nowej sesji PowerShell (bez `MXNB_KEYSTORE_PASS`) uruchomić `npx mxnb run -c C:\mxnb\test\build-config.json` i w menu wybrać 1. Oczekiwane: przy wpisywaniu hasła **nic się nie wyświetla**, po Enter krok „Decyzja o podpisie” kończy się „Podpis: TAK (hasła podane w terminalu)”. Potem `npx mxnb run -c … | Out-Host` (wyjście nie jest terminalem) – oczekiwany błąd „brak hasła do keystore… tryb jest nieinteraktywny” bez pytań. Na koniec `$env:MXNB_KEYSTORE_PASS = Read-Host 'Hasło'` i ponowne uruchomienie – bez menu, „hasła ze zmiennych”; w `dist\build.log` i `C:\mxnb\AIAppMobile\.mxnb\state.json` hasła nie ma (`Select-String -Path … -Pattern '<hasło>'` → brak wyników).
 
 13. **Weryfikacja keystore (T2.3):** w PowerShell w `tools\mx-native-builder` (z JDK w PATH): `npm test` – testy „keytool/jarsigner (prawdziwy JDK)” mają być `ok`, nie `# SKIP`. Potem z własnym keystore (konfiguracja z pkt 12, prawdziwy `keystore` i `alias`): kolejno (a) poprawne hasło w `$env:MXNB_KEYSTORE_PASS` → „Keystore OK: alias …, hasła poprawne, certyfikat SHA-256 …” (odcisk ma być równy `keytool -list -keystore <plik>`); (b) złe hasło keystore; (c) zły `alias` w konfiguracji; (d) dla keystore z innym hasłem klucza: `$env:MXNB_KEY_PASS = 'zle'`. Oczekiwane trzy różne komunikaty „Błąd: keystore: …” i brak kroku `[3/7]` (MxBuild nie rusza).
+
+14. **Build Gradle (T2.1)** – po pkt 2/3 (JDK, CMake). Konfiguracja z pkt 7 (`skipMxBuild: true` wystarczy, `signing.mode: "unsigned"` dla szybkości), w PowerShell w `tools\mx-native-builder`:
+    ```powershell
+    npx mxnb run -c C:\mxnb\test\build-config.json --aab
+    ```
+    Oczekiwane: kroki `[1/8]`…`[8/8]`, w kroku 8 co ~15 s „Gradle: N zadań, teraz :…”, na końcu `BUILD SUCCESSFUL in …` i trzy linie `releaseApk: …\app-appstore-release-unsigned.apk`, `debugApk: …\app-appstore-debug.apk`, `releaseAab: …\app-appstore-release.aab`. Sprawdzić: `Get-ChildItem C:\mxnb\AIAppMobile\android\app\build\outputs -Recurse -Include *.apk,*.aab`. Czas pierwszego buildu i drugiego (`npx mxnb run -c … --from gradle`) proszę podać. Test błędu: w tej samej sesji `$env:ANDROID_HOME='C:\brak'` nie wystarczy (preflight to wyłapie przy pełnym uruchomieniu) – zamiast tego w `C:\mxnb\AIAppMobile\android\app\build.gradle` dopisać na końcu linię `foo()` i `npx mxnb run -c … --from gradle`. Oczekiwane: „Błąd: build Gradle nie powiódł się:” + „A problem occurred evaluating project ':app'.” + „Miejsce: Build file '…build.gradle' line: …” i podpowiedź `mxnb run --from gradle`. Po teście usunąć `foo()`. Ctrl+C w trakcie buildu: po przerwaniu w Menedżerze zadań nie powinno zostać procesów `java.exe` Gradle.
 
 ## Ograniczenia środowiska chmurowego
 

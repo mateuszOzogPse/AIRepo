@@ -62,10 +62,10 @@ const passingPreflight = {
 test('mxnb run --dry-run pokazuje kroki i nic nie tworzy', async () => {
   const { out, io: o } = io();
   assert.equal(await main(['run', '-c', cfgPath, '--dry-run'], o), 0, out.stderr);
-  assert.match(out.stdout, /\[1\/7\] Sprawdzenie środowiska \(dry-run/);
+  assert.match(out.stdout, /\[1\/8\] Sprawdzenie środowiska \(dry-run/);
   assert.match(
     out.stdout,
-    /zaplanowane kroki: preflight, signing, template, mxbuild, native-deps, assets, configure/,
+    /zaplanowane kroki: preflight, signing, template, mxbuild, native-deps, assets, configure, gradle/,
   );
   assert.equal(existsSync(path.join(tmp, 'work')), false);
   assert.equal(existsSync(path.join(tmp, 'dist')), false);
@@ -75,6 +75,9 @@ async function fakeTemplateDeps() {
   const src = path.join(tmp, 'tpl');
   await mkdir(path.join(src, 'native-template-21.0.1'), { recursive: true });
   await writeFile(path.join(src, 'native-template-21.0.1', 'package.json'), '{}');
+  await mkdir(path.join(src, 'native-template-21.0.1', 'android'));
+  for (const f of ['gradlew', 'gradlew.bat'])
+    await writeFile(path.join(src, 'native-template-21.0.1', 'android', f), '');
   const file = path.join(tmp, 't.tgz');
   await tar.c({ gzip: true, file, cwd: src }, ['native-template-21.0.1']);
   const fetch = async (url) => {
@@ -99,12 +102,29 @@ test('mxnb run: preflight OK → kod 0, build.log i stan zapisane', async () => 
       return { code: 0 };
     },
   };
+  const gradle = {
+    run: async (cmd, args, opts) => {
+      calls.push(`gradlew ${args.join(' ')}`);
+      const outs = path.join(opts.cwd, 'app', 'build', 'outputs');
+      for (const [dir, f] of [
+        ['apk/appstore/release', 'app-appstore-release-unsigned.apk'],
+        ['apk/appstore/debug', 'app-appstore-debug.apk'],
+        ['bundle/appstoreRelease', 'app-appstore-release.aab'],
+      ]) {
+        await mkdir(path.join(outs, dir), { recursive: true });
+        await writeFile(path.join(outs, dir, f), 'apk');
+      }
+      opts.onLine('BUILD SUCCESSFUL in 1s');
+      return { code: 0 };
+    },
+  };
   const { out, io: o } = io({
     preflight: passingPreflight,
     template: await fakeTemplateDeps(),
     configure,
+    gradle,
   });
-  assert.equal(await main(['run', '-c', cfgPath], o), 0, out.stderr + out.stdout);
+  assert.equal(await main(['run', '-c', cfgPath, '--aab'], o), 0, out.stderr + out.stdout);
   assert.match(out.stdout, /✓ Sprawdzenie środowiska/);
   const log = await readFile(path.join(tmp, 'dist', 'build.log'), 'utf8');
   assert.match(log, /\[preflight\] Sprawdzenie środowiska:/);
@@ -116,7 +136,14 @@ test('mxnb run: preflight OK → kod 0, build.log i stan zapisane', async () => 
   assert.equal(state.outputs.template.templateVersion, 'v21.0.1');
   assert.equal(state.outputs.mxbuild.copied, 40);
   assert.equal(state.outputs.configure.toolkitVersion, '1.0.127');
-  assert.deepEqual(calls, ['npm install --no-audit --no-fund', 'npm run configure']);
+  assert.deepEqual(calls, [
+    'npm install --no-audit --no-fund',
+    'npm run configure',
+    'gradlew assembleAppstoreRelease assembleAppstoreDebug bundleAppstoreRelease --no-daemon --console=plain',
+  ]);
+  assert.match(state.outputs.gradle.releaseApk, /app-appstore-release-unsigned\.apk$/);
+  assert.match(state.outputs.gradle.releaseAab, /app-appstore-release\.aab$/);
+  assert.match(out.stdout, /BUILD SUCCESSFUL/);
   assert.equal(
     await readFile(path.join(tmp, 'work', 'App', '.template_version'), 'utf8'),
     'v21.0.1',
@@ -162,8 +189,8 @@ test('mxnb run: ask bez haseł w trybie nieinteraktywnym → błąd przed MxBuil
     o.interactive = false;
     assert.equal(await main(['run', '-c', cfgPath], o), 1);
     assert.match(out.stderr, /Błąd: podpis: brak hasła do keystore.*nieinteraktywny/s);
-    assert.match(out.stdout, /\[2\/7\] Decyzja o podpisie/);
-    assert.equal(out.stdout.includes('[3/7]'), false, 'szablon/MxBuild nie mogą ruszyć');
+    assert.match(out.stdout, /\[2\/8\] Decyzja o podpisie/);
+    assert.equal(out.stdout.includes('[3/8]'), false, 'szablon/MxBuild nie mogą ruszyć');
     assert.equal(out.stdout.includes('--from'), false);
   } finally {
     if (saved !== undefined) process.env.MXNB_KEYSTORE_PASS = saved;
@@ -230,6 +257,6 @@ test('mxnb run: złe hasło keystore → komunikat i stop przed szablonem/MxBuil
   o.interactive = false;
   assert.equal(await main(['run', '-c', cfgPath], o), 1);
   assert.match(out.stderr, /Błąd: keystore: nieprawidłowe hasło keystore .*MXNB_KEYSTORE_PASS/);
-  assert.equal(out.stdout.includes('[3/7]'), false);
+  assert.equal(out.stdout.includes('[3/8]'), false);
   assert.equal((out.stdout + out.stderr).includes('zle-haslo-123'), false);
 });

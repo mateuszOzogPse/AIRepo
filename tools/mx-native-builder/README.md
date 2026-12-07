@@ -51,10 +51,12 @@ npx mxnb run --config build-config.json
 Kroki: `preflight` (Node, MxBuild, JDK dla MxBuild i Gradle, Android SDK i licencje, miejsce na dysku, katalog
 roboczy, długie ścieżki – dla każdego braku sposób naprawy) → `signing` (decyzja o podpisie) → `template` (najnowszy zgodny native-template z GitHuba)
 → `mxbuild` (MxBuild i kopiowanie bundla) → `native-deps` → `assets` (ikony, splash, czcionki) → `configure`
-(`config.json`, `npm install`, `npm run configure`). Log: `<outputDir>/build.log`. Za firmowym proxy ustaw
+(`config.json`, `npm install`, `npm run configure`) → `gradle` (`gradlew.bat assembleAppstoreRelease
+assembleAppstoreDebug`, z `--aab` także `bundleAppstoreRelease`; wyniki w `android\app\build\outputs`, pełne
+wyjście Gradle w `build.log`, przy błędzie streszczenie „What went wrong”). Log: `<outputDir>/build.log`. Za firmowym proxy ustaw
 `HTTPS_PROXY` i `NODE_USE_ENV_PROXY=1`.
 Opcje: `--dry-run` (pokaż kroki), `--from <krok>` (wznów), `--clean` (od zera), `--sign` / `--unsigned`
-(nadpisują `signing.mode`).
+(nadpisują `signing.mode`), `--aab` (także Android App Bundle).
 
 ### Podpis
 

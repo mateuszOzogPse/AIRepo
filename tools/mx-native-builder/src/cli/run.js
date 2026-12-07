@@ -10,6 +10,7 @@ import { createAssetsStep } from '../core/assets.js';
 import { createConfigureStep } from '../core/configure.js';
 import { createSigningStep, SigningError } from '../core/signing.js';
 import { createKeystoreVerifier, KeystoreError } from '../core/keystore.js';
+import { createGradleStep } from '../core/gradle.js';
 
 /**
  * Lista kroków budowania (kolejność jak w planie: krok 0 = preflight + decyzja o podpisie, przed MxBuild).
@@ -26,6 +27,7 @@ export function createSteps(config, deps = {}) {
     createNativeDepsStep(config),
     createAssetsStep(config),
     createConfigureStep(config, deps.configure),
+    createGradleStep(config, deps.gradle),
   ];
 }
 
@@ -42,6 +44,7 @@ export async function runCommand({
   dryRun,
   clean,
   signingMode,
+  aab,
   interactive = false,
   getPrompter,
   stdout,
@@ -60,6 +63,7 @@ export async function runCommand({
     throw err;
   }
   const { config, warnings } = loaded;
+  if (aab) config.aab = true;
   const logger = new Logger({
     console: { stdout, stderr },
     logFile: dryRun ? undefined : path.join(config.outputDir, 'build.log'),

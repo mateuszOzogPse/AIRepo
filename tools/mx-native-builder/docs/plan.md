@@ -83,7 +83,7 @@ Akceptacja: test zielony; przy różnicy raport „plik → różnica”; dział
 
 ## M2 – build i podpis
 
-**T2.1 Build Gradle** ⬜
+**T2.1 Build Gradle** 🟡 (zrobione i przetestowane na atrapach; prawdziwy build na Windows – weryfikacja użytkownika, pkt 14)
 Opis: `android\gradlew.bat assembleAppstoreRelease assembleAppstoreDebug --no-daemon` z `JAVA_HOME` (gradle) i `ANDROID_HOME`; `--aab` dodaje `bundleAppstoreRelease`; wykrycie plików wynikowych.
 Akceptacja: na Windows powstają `apk\appstore\release\app-appstore-release-unsigned.apk` i `apk\appstore\debug\app-appstore-debug.apk`; błąd Gradle → streszczenie (`What went wrong`).
 
