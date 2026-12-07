@@ -72,6 +72,11 @@
       "type": "boolean",
       "default": false
     },
+    "debugApk": {
+      "description": "Buduj także wersję debug (debug.apk) – jedyna łącząca się z runtime po http://. Domyślnie tylko release (D8).",
+      "type": "boolean",
+      "default": false
+    },
     "app": {
       "type": "object",
       "additionalProperties": false,

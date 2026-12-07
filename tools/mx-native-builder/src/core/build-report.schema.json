@@ -78,6 +78,7 @@
       "properties": {
         "gradleTasks": { "type": "array", "items": { "type": "string" } },
         "aab": { "type": "boolean" },
+        "debug": { "type": "boolean" },
         "buildTools": { "type": "string" }
       }
     },

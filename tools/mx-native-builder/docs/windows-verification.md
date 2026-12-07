@@ -259,7 +259,7 @@ Get-CimInstance Win32_Process -Filter "Name='java.exe'" | Select-Object ProcessI
 **Oczekiwane:**
 
 - 6a: kroki `[1/10]`…`[10/10]`; w `[8/10]` co ~15 s „Gradle: N zadań, teraz :…”, `BUILD SUCCESSFUL`, linie
-  `releaseApk: …app-appstore-release-unsigned.apk`, `debugApk: …app-appstore-debug.apk`,
+  `releaseApk: …app-appstore-release-unsigned.apk` (bez `debugApk` – debug tylko z `--debug`, D8),
   `releaseAab: …app-appstore-release.aab`; `[9/10]` „Podpis pominięty (signing.mode = unsigned)”; na końcu
   „Gotowe. Wyniki: …\test\dist\AIAppMobile\1.1.1-b1”.
 - 6b: wyraźnie szybciej niż 6a.
@@ -335,7 +335,7 @@ przesyłania aplikacji, nie z `test.jks`.
 Get-ChildItem $d | Select-Object Name, Length
 Get-Content "$d\checksums.sha256"
 certutil -hashfile "$d\release-unsigned.apk" SHA256
-Get-FileHash "$d\release-signed.apk", "$d\debug.apk" -Algorithm SHA256 | Select-Object Hash, Path
+Get-FileHash "$d\release-signed.apk", "$d\release-unsigned.apk" -Algorithm SHA256 | Select-Object Hash, Path
 $r = Get-Content "$d\build-report.json" -Raw | ConvertFrom-Json
 $r.app; $r.template; $r.toolkit; $r.signing; $r.steps | Format-Table id, status, durationMs
 Select-String -Path "$d\build.log" -Pattern '\[1/10\]' | Measure-Object
@@ -362,12 +362,12 @@ Get-Content "$env:LOCALAPPDATA\mxnb\build-numbers.json"
 
 **Oczekiwane:**
 
-- 9a: `build-report.json`, `build.log`, `checksums.sha256`, `debug.apk`, `release-signed.aab`, `release-signed.apk`,
+- 9a: `build-report.json`, `build.log`, `checksums.sha256`, `release-signed.aab`, `release-signed.apk`,
   `release-unsigned.aab`, `release-unsigned.apk`; sumy z `certutil` (małe litery) i `Get-FileHash` (wielkie) równe
   wpisom w `checksums.sha256` (porównanie bez wielkości liter); w raporcie `versionName 1.1.1`, `versionCode 1`,
   szablon `v21.0.1`, toolkit `1.0.127`, `signing.signed True`, `certSha256` = odcisk; `[1/10]` w `build.log` co
   najwyżej raz (log tylko z ostatniego uruchomienia).
-- 9b: zostają tylko `build-report.json`, `build.log`, `checksums.sha256`, `debug.apk`, `release-unsigned.apk`.
+- 9b: zostają tylko `build-report.json`, `build.log`, `checksums.sha256`, `release-unsigned.apk`.
 - 9c: plik pamięci zawiera `myapp.aiappmobile` (lub Twój identyfikator) z `buildNumber 1`; `--strict-version` →
   błąd „numer builda 1 nie jest większy od ostatnio zbudowanego … (--strict-version)” przed `[1/10]`; `--bump` z
   `--from` → błąd „--bump wymaga pełnego buildu”; `--bump` → „Numer builda: 1 → 2 (zapisano w …)”, w konfiguracji
@@ -381,7 +381,7 @@ Get-Content "$env:LOCALAPPDATA\mxnb\build-numbers.json"
 
 Według [`e2e-checklist.md`](e2e-checklist.md), sekcje A i B (C opcjonalnie). Uwaga: podpisany (release) APK nie
 połączy się z `http://localhost:8080/` – do sekcji A potrzebny runtime **https** (zmień `app.runtimeUrl`, zbuduj z
-`--bump --sign`); `debug.apk` z lokalnym runtime + `adb reverse tcp:8080 tcp:8080`.
+`--bump --sign`); `debug.apk` (zbuduj z `--debug`) z lokalnym runtime + `adb reverse tcp:8080 tcp:8080`.
 
 **Odeślij:** tabelę punktów ✅/❌, model urządzenia i wersję Androida, zrzuty A3 (ikona), A5 (splash), A6 (strona
 startowa).

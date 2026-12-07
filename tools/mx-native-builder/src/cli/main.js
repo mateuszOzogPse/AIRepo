@@ -14,7 +14,7 @@ export const COMMANDS = {
   run: {
     summary: 'Buduje aplikację: projekt natywny → APK (opcjonalnie podpis).',
     usage:
-      'mxnb run [--config <plik>] [--from <krok>] [--dry-run] [--clean] [--sign | --unsigned] [--aab] [--bump] [--strict-version]',
+      'mxnb run [--config <plik>] [--from <krok>] [--dry-run] [--clean] [--sign | --unsigned] [--aab] [--debug] [--bump] [--strict-version]',
   },
 };
 
@@ -28,6 +28,7 @@ const GLOBAL_OPTIONS = {
   sign: { type: 'boolean' },
   unsigned: { type: 'boolean' },
   aab: { type: 'boolean' },
+  debug: { type: 'boolean' },
   bump: { type: 'boolean' },
   'strict-version': { type: 'boolean' },
 };
@@ -51,6 +52,7 @@ export function helpText() {
     '      --sign           Podpisz (nadpisuje signing.mode; hasła z MXNB_KEYSTORE_PASS / MXNB_KEY_PASS)',
     '      --unsigned       Nie podpisuj (nadpisuje signing.mode)',
     '      --aab            Zbuduj także Android App Bundle (.aab) – nadpisuje „aab” w konfiguracji',
+    '      --debug          Zbuduj także debug.apk (łączy się z runtime po http://) – nadpisuje „debugApk”',
     '      --bump           Zwiększ app.buildNumber (i zapisz w konfiguracji) przed buildem',
     '      --strict-version Błąd zamiast ostrzeżenia, gdy numer builda ≤ ostatnio zbudowanego',
     '  -h, --help           Pomoc',
@@ -148,6 +150,7 @@ export async function main(argv, io = {}) {
         clean: values.clean,
         signingMode: values.sign ? 'sign' : values.unsigned ? 'unsigned' : undefined,
         aab: values.aab,
+        debug: values.debug,
         bump: values.bump,
         strictVersion: values['strict-version'],
         interactive,

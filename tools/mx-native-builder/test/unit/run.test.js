@@ -125,7 +125,11 @@ test('mxnb run: preflight OK → kod 0, build.log i stan zapisane', async () => 
     configure,
     gradle,
   });
-  assert.equal(await main(['run', '-c', cfgPath, '--aab'], o), 0, out.stderr + out.stdout);
+  assert.equal(
+    await main(['run', '-c', cfgPath, '--aab', '--debug'], o),
+    0,
+    out.stderr + out.stdout,
+  );
   assert.match(out.stdout, /✓ Sprawdzenie środowiska/);
   const log = await readFile(path.join(tmp, 'dist', 'build.log'), 'utf8');
   assert.match(log, /\[preflight\] Sprawdzenie środowiska:/);
@@ -161,6 +165,7 @@ test('mxnb run: preflight OK → kod 0, build.log i stan zapisane', async () => 
   assert.equal(report.template.version, 'v21.0.1');
   assert.equal(report.toolkit.version, '1.0.127');
   assert.equal(report.signing.signed, false);
+  assert.equal(report.build.debug, true);
   assert.deepEqual(
     report.steps.map((x) => x.id),
     [

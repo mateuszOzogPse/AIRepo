@@ -129,6 +129,11 @@ ostrzeżenie < 25 GB; (2) streszczenie błędu Gradle skracane (`compactBlock`: 
 maks. 25 linii po 300 znaków – wcześniej setki KB wierszy clang++ na konsoli), podpowiedź przy braku miejsca
 (`failureHint`); (3) pytanie do użytkownika o D8 (budowanie debug domyślnie/opcjonalnie) – oszczędność czasu i miejsca.
 
+**Zmiana D8 (2026-12-07):** domyślnie budowana tylko wersja release (`assembleAppstoreRelease`); debug
+(`assembleAppstoreDebug` → `debug.apk`) tylko z `--debug` albo `"debugApk": true`. `gradleTasks/locateOutputs({debug})`,
+pole `debugApk` w schemacie konfiguracji, `build.debug` w `build-report.json`, ostrzeżenie o `http://` wskazuje
+`--debug`; README, plan, windows-verification (S6, S9, S10), e2e-checklist, przykład konfiguracji.
+
 ## Weryfikacje do wykonania przez użytkownika na Windows
 
 **Przygotowanie stacji: [`windows-setup.md`](windows-setup.md). Pełne scenariusze krok po kroku (polecenia PowerShell, oczekiwane wyniki, co odesłać): [`windows-verification.md`](windows-verification.md), S0–S11.** Poniżej – skrót; mapowanie: H1, H4, H10 → S11; H2, H3, H14 → S6; H5, H8, H11 → S1; H6 → S2; H7 → S3; H9 → S5; H12, H13 → S4; H15 → S7; H16 → S8; H17 → S9; H18 → S10.

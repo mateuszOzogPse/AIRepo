@@ -54,8 +54,8 @@ npx mxnb run --config build-config.json
 Kroki: `preflight` (Node, MxBuild, JDK dla MxBuild i Gradle, Android SDK i licencje, miejsce na dysku, katalog
 roboczy, długie ścieżki – dla każdego braku sposób naprawy) → `signing` (decyzja o podpisie) → `template` (najnowszy zgodny native-template z GitHuba)
 → `mxbuild` (MxBuild i kopiowanie bundla) → `native-deps` → `assets` (ikony, splash, czcionki) → `configure`
-(`config.json`, `npm install`, `npm run configure`) → `gradle` (`gradlew.bat assembleAppstoreRelease
-assembleAppstoreDebug`, z `--aab` także `bundleAppstoreRelease`; wyniki w `android\app\build\outputs`, pełne
+(`config.json`, `npm install`, `npm run configure`) → `gradle` (`gradlew.bat assembleAppstoreRelease`, z
+`--debug` / `debugApk` także `assembleAppstoreDebug`, z `--aab` także `bundleAppstoreRelease`; wyniki w `android\app\build\outputs`, pełne
 wyjście Gradle w `build.log`, przy błędzie streszczenie „What went wrong”) → `sign` (gdy podpis: `zipalign` +
 `apksigner` z najnowszych build-tools, weryfikacja v2+v3 i odcisku certyfikatu →
 `<outputDir>\<appName>\<wersja>-b<build>\release-signed.apk`; z `--aab` także `jarsigner` →
@@ -65,14 +65,15 @@ wyjście Gradle w `build.log`, przy błędzie streszczenie „What went wrong”
 
 `<outputDir>\<appName>\<appVersion>-b<buildNumber>\` (np. `dist\AIAppMobile\1.1.1-b1\`):
 
-| Plik                                         | Kiedy                                                                                   |
-| -------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `release-unsigned.apk`, `debug.apk`          | zawsze                                                                                  |
-| `release-signed.apk`                         | z podpisem                                                                              |
-| `release-unsigned.aab`, `release-signed.aab` | z `--aab` (podpisany – z podpisem)                                                      |
-| `checksums.sha256`                           | sumy SHA-256 (format `sha256sum`)                                                       |
-| `build-report.json`                          | raport: wersje (narzędzie, Mendix, szablon, toolkit), zależności natywne, podpis, czasy |
-| `build.log`                                  | dziennik tego uruchomienia                                                              |
+| Plik                                         | Kiedy                                                                                      |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `release-unsigned.apk`                       | zawsze                                                                                     |
+| `debug.apk`                                  | z `--debug` lub `"debugApk": true` (D8) – jedyna wersja łącząca się z runtime po `http://` |
+| `release-signed.apk`                         | z podpisem                                                                                 |
+| `release-unsigned.aab`, `release-signed.aab` | z `--aab` (podpisany – z podpisem)                                                         |
+| `checksums.sha256`                           | sumy SHA-256 (format `sha256sum`)                                                          |
+| `build-report.json`                          | raport: wersje (narzędzie, Mendix, szablon, toolkit), zależności natywne, podpis, czasy    |
+| `build.log`                                  | dziennik tego uruchomienia                                                                 |
 
 Pliki w `android\app\build\outputs` katalogu roboczego zostają bez zmian. Log: `<outputDir>/build.log`. Za firmowym proxy ustaw
 `HTTPS_PROXY` i `NODE_USE_ENV_PROXY=1`.

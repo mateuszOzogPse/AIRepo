@@ -54,15 +54,18 @@ function ctx(extra = {}) {
   };
 }
 
-test('gradleArgs: zadania wg D8, --aab dodaje bundleAppstoreRelease', () => {
+test('gradleArgs: zadania wg D8 (domyślnie tylko release), --debug i --aab dodają zadania', () => {
   assert.deepEqual(gradleArgs(), [
     'assembleAppstoreRelease',
-    'assembleAppstoreDebug',
     '--no-daemon',
     '--no-configure-on-demand',
     '--console=plain',
   ]);
   assert.ok(gradleArgs({ aab: true }).includes('bundleAppstoreRelease'));
+  assert.deepEqual(gradleArgs({ debug: true }).slice(0, 2), [
+    'assembleAppstoreRelease',
+    'assembleAppstoreDebug',
+  ]);
 });
 
 const FAILURE_ONE = `
@@ -125,9 +128,10 @@ test('summarizeGradleFailure: jedna i wiele sekcji „What went wrong”', () =>
 });
 
 test('locateOutputs: znane nazwy i output-metadata.json', async () => {
-  assert.deepEqual(await locateOutputs(tmp), { releaseApk: null, debugApk: null });
+  assert.deepEqual(await locateOutputs(tmp), { releaseApk: null });
+  assert.deepEqual(await locateOutputs(tmp, { debug: true }), { releaseApk: null, debugApk: null });
   await makeOutputs(['release', 'debug', 'aab']);
-  const res = await locateOutputs(tmp, { aab: true });
+  const res = await locateOutputs(tmp, { aab: true, debug: true });
   assert.match(res.releaseApk, /release[\\/]app-appstore-release-unsigned\.apk$/);
   assert.match(res.debugApk, /debug[\\/]app-appstore-debug\.apk$/);
   assert.match(res.releaseAab, /appstoreRelease[\\/]app-appstore-release\.aab$/);
@@ -144,7 +148,7 @@ test('locateOutputs: znane nazwy i output-metadata.json', async () => {
 test('krok gradle (Windows): gradlew.bat, JAVA_HOME/ANDROID_HOME z preflight, wyniki', async () => {
   const calls = [];
   const step = createGradleStep(
-    { javaHome: { gradle: 'C:\\z-konfiguracji' } },
+    { javaHome: { gradle: 'C:\\z-konfiguracji' }, debugApk: true },
     {
       platform: 'win32',
       env: {},

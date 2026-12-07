@@ -84,8 +84,8 @@ Akceptacja: test zielony; przy różnicy raport „plik → różnica”; dział
 ## M2 – build i podpis
 
 **T2.1 Build Gradle** 🟡 (zrobione i przetestowane na atrapach; prawdziwy build na Windows – weryfikacja użytkownika, pkt 14)
-Opis: `android\gradlew.bat assembleAppstoreRelease assembleAppstoreDebug --no-daemon` z `JAVA_HOME` (gradle) i `ANDROID_HOME`; `--aab` dodaje `bundleAppstoreRelease`; wykrycie plików wynikowych.
-Akceptacja: na Windows powstają `apk\appstore\release\app-appstore-release-unsigned.apk` i `apk\appstore\debug\app-appstore-debug.apk`; błąd Gradle → streszczenie (`What went wrong`).
+Opis: `android\gradlew.bat assembleAppstoreRelease --no-daemon --no-configure-on-demand` z `JAVA_HOME` (gradle) i `ANDROID_HOME`; `--debug`/`debugApk` dodaje `assembleAppstoreDebug` (D8 zm. 2026-12-07), `--aab` dodaje `bundleAppstoreRelease`; wykrycie plików wynikowych.
+Akceptacja: na Windows powstaje `apk\appstore\release\app-appstore-release-unsigned.apk` (z `--debug` także `apk\appstore\debug\app-appstore-debug.apk`); błąd Gradle → streszczenie (`What went wrong`).
 
 **T2.2 Decyzja o podpisie** ✅
 Opis: wg D9/D10 w `decisions.md`. Krok `signing` (po `preflight`, przed MxBuild; `always` – wykonywany także przy `--from`), opcje `--sign` / `--unsigned`, hasła tylko w pamięci.
@@ -104,7 +104,7 @@ Opis: `jarsigner -storepass:env -keypass:env` + `jarsigner -verify`.
 Akceptacja: `jar verified`; `bundletool validate` OK.
 
 **T2.6 Katalog wynikowy i raport** 🟡 (zrobione; schemat `src/core/build-report.schema.json`; zgodność sum z `certutil` na Windows – pkt 17)
-Opis: `dist\<app>\<wersja>-b<build>\` z `release-unsigned.apk`, opcj. `release-signed.apk` / `.aab`, `debug.apk`, `checksums.sha256`, `build-report.json` (wersje narzędzia/Mendix/szablonu/toolkitu, zależności natywne, versionName/Code, `signed`, odcisk, czasy kroków), `build.log`.
+Opis: `dist\<app>\<wersja>-b<build>\` z `release-unsigned.apk`, opcj. `release-signed.apk` / `.aab`, `debug.apk` (z `--debug`), `checksums.sha256`, `build-report.json` (wersje narzędzia/Mendix/szablonu/toolkitu, zależności natywne, versionName/Code, `signed`, odcisk, czasy kroków), `build.log`.
 Akceptacja: raport zgodny ze schematem; sumy zgodne z `certutil -hashfile … SHA256`; zestaw plików zgodny w trybie z podpisem i bez.
 
 **T2.7 Numer builda** ✅

@@ -1,6 +1,6 @@
 /**
- * Build Gradle (T2.1, D8): `android\gradlew.bat assembleAppstoreRelease assembleAppstoreDebug --no-daemon`
- * (+ `bundleAppstoreRelease` przy `aab`). Wyniki zostają w `android/app/build/outputs` (D11) – krok tylko je
+ * Build Gradle (T2.1, D8): `android\gradlew.bat assembleAppstoreRelease --no-daemon` (+ `assembleAppstoreDebug` przy
+ * `debugApk`, `bundleAppstoreRelease` przy `aab`). Wyniki zostają w `android/app/build/outputs` (D11) – krok tylko je
  * odnajduje i zwraca ścieżki.
  */
 import { chmod, readFile, stat } from 'node:fs/promises';
@@ -22,10 +22,10 @@ export class GradleError extends Error {
 }
 
 /** Zadania Gradle wg D8. */
-export function gradleTasks({ aab = false } = {}) {
+export function gradleTasks({ aab = false, debug = false } = {}) {
   return [
     'assembleAppstoreRelease',
-    'assembleAppstoreDebug',
+    ...(debug ? ['assembleAppstoreDebug'] : []),
     ...(aab ? ['bundleAppstoreRelease'] : []),
   ];
 }
@@ -148,19 +148,21 @@ async function findOutput(dir, candidates) {
 /**
  * Ścieżki plików wynikowych w projekcie natywnym (D8).
  * @param {string} workDir
- * @param {{aab?: boolean}} opts
+ * @param {{aab?: boolean, debug?: boolean}} opts
  */
-export async function locateOutputs(workDir, { aab = false } = {}) {
+export async function locateOutputs(workDir, { aab = false, debug = false } = {}) {
   const outputs = path.join(workDir, 'android', 'app', 'build', 'outputs');
   const res = {
     releaseApk: await findOutput(path.join(outputs, 'apk', 'appstore', 'release'), [
       'app-appstore-release-unsigned.apk',
       'app-appstore-release.apk',
     ]),
-    debugApk: await findOutput(path.join(outputs, 'apk', 'appstore', 'debug'), [
-      'app-appstore-debug.apk',
-    ]),
   };
+  if (debug) {
+    res.debugApk = await findOutput(path.join(outputs, 'apk', 'appstore', 'debug'), [
+      'app-appstore-debug.apk',
+    ]);
+  }
   if (aab) {
     res.releaseAab = await findOutput(path.join(outputs, 'bundle', 'appstoreRelease'), [
       'app-appstore-release.aab',
@@ -184,6 +186,7 @@ export function createGradleStep(config, deps = {}) {
     title: 'Build Gradle (APK)',
     async run(ctx) {
       const aab = deps.aab ?? Boolean(config.aab);
+      const debug = deps.debug ?? Boolean(config.debugApk);
       const env = deps.env ?? process.env;
       const androidDir = path.join(ctx.workDir, 'android');
       const isWin = platform === 'win32';
@@ -206,7 +209,7 @@ export function createGradleStep(config, deps = {}) {
         childEnv.ANDROID_HOME = androidHome;
         childEnv.ANDROID_SDK_ROOT = androidHome;
       }
-      const args = gradleArgs({ aab });
+      const args = gradleArgs({ aab, debug });
       ctx.log(
         `JAVA_HOME=${javaHome ?? '(z systemu)'}, ANDROID_HOME=${androidHome ?? '(z systemu)'}`,
       );
@@ -259,7 +262,7 @@ export function createGradleStep(config, deps = {}) {
         );
       }
 
-      const outputs = await locateOutputs(ctx.workDir, { aab });
+      const outputs = await locateOutputs(ctx.workDir, { aab, debug });
       const missing = Object.entries(outputs)
         .filter(([, v]) => !v)
         .map(([k]) => k);
@@ -270,7 +273,7 @@ export function createGradleStep(config, deps = {}) {
         );
       }
       for (const [k, v] of Object.entries(outputs)) ctx.log(`${k}: ${v}`);
-      return { tasks: gradleTasks({ aab }), durationMs: now() - started, ...outputs };
+      return { tasks: gradleTasks({ aab, debug }), durationMs: now() - started, ...outputs };
     },
   };
 }

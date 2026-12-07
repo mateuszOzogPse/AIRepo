@@ -12,6 +12,7 @@
   "workDir": "C:/mxnb/AIAppMobile",
   "outputDir": "dist",
   "aab": false,
+  "debugApk": false,
   "app": {
     "appName": "AIAppMobile",
     "appIdentifier": "myapp.aiappmobile",

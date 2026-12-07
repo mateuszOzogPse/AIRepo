@@ -102,6 +102,7 @@ export function buildReport({ config, outputs, artifacts, steps, now = new Date(
   const build = {
     gradleTasks: outputs.gradle?.tasks ?? [],
     aab: Boolean(outputs.gradle?.releaseAab),
+    debug: Boolean(outputs.gradle?.debugApk),
   };
   if (sign.buildTools) build.buildTools = sign.buildTools;
   return {

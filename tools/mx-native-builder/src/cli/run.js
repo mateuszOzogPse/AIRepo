@@ -57,6 +57,7 @@ export async function runCommand({
   clean,
   signingMode,
   aab,
+  debug,
   bump,
   strictVersion,
   interactive = false,
@@ -78,6 +79,7 @@ export async function runCommand({
   }
   const { config, warnings } = loaded;
   if (aab) config.aab = true;
+  if (debug) config.debugApk = true;
   const logFile = dryRun ? undefined : path.join(config.outputDir, LOG_FILE);
   // dziennik jest dopisywany – zapamiętaj początek bieżącego uruchomienia (kopia do katalogu wersji)
   const logStart = logFile ? (statSync(logFile, { throwIfNoEntry: false })?.size ?? 0) : 0;

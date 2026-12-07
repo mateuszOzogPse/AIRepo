@@ -1,6 +1,6 @@
 # Checklista testu na urządzeniu (T2.8)
 
-Cel: APK zbudowane przez `mxnb` (podpisane `release-signed.apk` i `debug.apk`) instalują się i działają na
+Cel: APK zbudowane przez `mxnb` (podpisane `release-signed.apk` i `debug.apk` – ten z `--debug`) instalują się i działają na
 Androidzie 10+ tak samo jak aplikacja z Native Mobile Builder. Wykonuje użytkownik na Windows (PowerShell),
 wyniki i zrzuty ekranu → `handoff.md` (sekcja „Dziennik M2”, T2.8).
 
@@ -32,7 +32,7 @@ wyniki i zrzuty ekranu → `handoff.md` (sekcja „Dziennik M2”, T2.8).
 | A10 | Obrót urządzenia                                                                                                           | Zgodnie z `app.orientation` (tylko pion / pion i poziom)                                                                                       |
 | A11 | `& $adb logcat -d -s ReactNativeJS:V AndroidRuntime:E \| Select-Object -Last 50`                                           | Brak `FATAL EXCEPTION`; ostrzeżenia JS opisać                                                                                                  |
 
-## B. Debug APK (`debug.apk`)
+## B. Debug APK (`debug.apk`, build z `--debug`)
 
 | #   | Krok                                                                                                       | Oczekiwane                                                                                                         |
 | --- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
