@@ -17,6 +17,7 @@ import { compareTrees, formatReport } from '../support/golden-compare.js';
 const here = (rel) => fileURLToPath(new URL(rel, import.meta.url));
 const GOLDEN = here('../golden/AIAppMobile');
 const MPR = here('../../../../MendixProject/AIAppMobile.mpr');
+const GENERATE_STEPS = ['template', 'mxbuild', 'native-deps', 'assets', 'configure'];
 
 test(
   'AIAppMobile: wygenerowany projekt natywny = golden',
@@ -43,7 +44,12 @@ test(
         { configDir: here('.') },
       );
       assert.deepEqual(errors, []);
-      const steps = createSteps(config).filter((s) => s.id !== 'preflight');
+      // tylko generowanie projektu (bez preflight, podpisu, Gradle i dist – od M2 są w createSteps)
+      const steps = createSteps(config).filter((s) => GENERATE_STEPS.includes(s.id));
+      assert.deepEqual(
+        steps.map((s) => s.id),
+        GENERATE_STEPS,
+      );
       const pipeline = new Pipeline({ steps, workDir });
       pipeline.on('step:start', (e) => console.log(`# ${e.title}`));
       pipeline.on('step:log', (e) => e.level !== 'debug' && console.log(`#   ${e.message}`));

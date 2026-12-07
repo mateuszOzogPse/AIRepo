@@ -87,6 +87,16 @@ Wcześniejsze (zamknięte): (2026-12-07: interpretacja D10 w T2.2 – (a) TAK, (
 ostrzeżenia; 22.13 – pierwsza 22.x z `node:sqlite` bez flagi): `MIN_NODE` w `preflight.js`, `engines` w
 `package.json`, testy, README, `requirements.md`, `windows-setup.md`. Za proxy `NODE_USE_ENV_PROXY` wymaga 22.21+.
 
+**`test:golden` na Windows (2026-12-07):** test od M2 uruchamiał cały pipeline (`createSteps` bez `preflight`), więc
+po wygenerowaniu projektu odpalił Gradle – poprawione (tylko `template → configure`, w chmurze „Zgodne z golden (210
+plików)”). Przy okazji pierwszy **prawdziwy build Gradle** u użytkownika (JDK 21, Node 22, `%TEMP%\mxnb-golden-…`):
+po 18 min `BUILD FAILED` w `:react-native-reanimated:buildCMakeRelWithDebInfo[arm64-v8a]` – CMake 3.22.1 z SDK
+(`C:\DEV\Sdk\cmake\3.22.1`) w pętli „Re-checking globbed directories… Re-running CMake”, potem
+`ninja: error: manifest 'build.ninja' still dirty after 100 tries`. Hipotezy (do sprawdzenia w S6): ścieżka `%TEMP%`
+w formie 8.3 (`MAJSTE~1.PSE` – kropka w nazwie profilu) vs długa – glob `CONFIGURE_DEPENDS` widzi różne ścieżki;
+pliki z datą w przyszłości; stara CMake 3.22.1 (nowsza przez `cmake.dir` w `local.properties`). Kropka/spacje w
+`workDir` → ewentualne ostrzeżenie w preflight.
+
 ## Weryfikacje do wykonania przez użytkownika na Windows
 
 **Przygotowanie stacji: [`windows-setup.md`](windows-setup.md). Pełne scenariusze krok po kroku (polecenia PowerShell, oczekiwane wyniki, co odesłać): [`windows-verification.md`](windows-verification.md), S0–S11.** Poniżej – skrót; mapowanie: H1, H4, H10 → S11; H2, H3, H14 → S6; H5, H8, H11 → S1; H6 → S2; H7 → S3; H9 → S5; H12, H13 → S4; H15 → S7; H16 → S8; H17 → S9; H18 → S10.
