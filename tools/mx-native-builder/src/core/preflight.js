@@ -13,8 +13,9 @@ export const REQUIREMENTS = JSON.parse(
 );
 
 const GB = 1024 ** 3;
-export const DISK_ERROR_BYTES = 5 * GB;
-export const DISK_WARN_BYTES = 15 * GB;
+// Zmierzone na Windows (2026-12-07): release + debug, 4 architektury – > 11,7 GB w workDir i cache Gradle.
+export const DISK_ERROR_BYTES = 10 * GB;
+export const DISK_WARN_BYTES = 25 * GB;
 export const WORKDIR_MAX_LENGTH = 40;
 
 /** Błąd preflight – lista nieudanych sprawdzeń z instrukcją naprawy. */

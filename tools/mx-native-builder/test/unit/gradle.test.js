@@ -8,6 +8,8 @@ import {
   gradleArgs,
   locateOutputs,
   summarizeGradleFailure,
+  compactBlock,
+  failureHint,
   GradleError,
 } from '../../src/core/gradle.js';
 
@@ -233,4 +235,34 @@ test('krok gradle: brak gradlew → czytelny błąd', async () => {
     step.run(ctx().ctx),
     /brak .*gradlew\.bat – projekt natywny nie został wygenerowany/,
   );
+});
+
+test('compactBlock: długie wyjście ninja skrócone do linii z błędami; failureHint: brak miejsca', () => {
+  const cmd = `C:\\ndk\\clang++.exe ${'-Ifoo '.repeat(200)}`;
+  const block = [
+    "Execution failed for task ':react-native-reanimated:buildCMakeDebug[x86][reanimated]'.",
+    '> com.android.ide.common.process.ProcessException: ninja: Entering directory `C:\\x`',
+    '  [0/2] Re-checking globbed directories...',
+  ];
+  for (let i = 0; i < 40; i++) {
+    block.push(`  [${i}/113] Building CXX object a${i}.o`, `  FAILED: a${i}.o`, `  ${cmd}`);
+    block.push(
+      '  fatal error: error in backend: IO failure on output stream: No space left on device',
+    );
+  }
+  block.push("  ninja: error: manifest 'build.ninja' still dirty after 100 tries");
+  const out = compactBlock(block);
+  assert.ok(out.length <= 26, String(out.length));
+  assert.equal(out[0], block[0]);
+  assert.equal(
+    out.filter((l) => /No space left on device/.test(l)).length,
+    1,
+    'powtórzenia usunięte',
+  );
+  assert.ok(out.some((l) => /still dirty/.test(l)));
+  assert.ok(out.every((l) => l.length <= 302));
+  assert.match(out.at(-1), /pominięto \d+ linii – pełne wyjście w build.log/);
+  assert.deepEqual(compactBlock(['krótki', 'błąd']), ['krótki', 'błąd']);
+  assert.match(failureHint(block), /Brak miejsca na dysku/);
+  assert.equal(failureHint(['BUILD FAILED']), null);
 });

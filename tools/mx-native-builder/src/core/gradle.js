@@ -61,9 +61,53 @@ export function summarizeGradleFailure(lines) {
       block.push(l.replace(/\s+$/, ''));
     }
     while (block.length && block[block.length - 1] === '') block.pop();
-    if (block.length) out.push(block.join('\n'));
+    if (block.length) out.push(compactBlock(block).join('\n'));
   }
   return out;
+}
+
+const MAX_BLOCK_LINES = 25;
+const MAX_LINE_CHARS = 300;
+const KEY_LINE =
+  /(fatal error|error:|FAILED:|No space left on device|not enough space|not found|ninja: error|What went wrong)/i;
+
+/**
+ * Skraca długą sekcję błędu (np. wyjście ninja z pełnymi wierszami poleceń clang++ – setki KB): pierwsze linie,
+ * potem tylko unikalne linie z błędami, każda przycięta. Całość zostaje w build.log.
+ */
+export function compactBlock(block) {
+  const cut = (l) => (l.length > MAX_LINE_CHARS ? `${l.slice(0, MAX_LINE_CHARS)} …` : l);
+  if (block.length <= MAX_BLOCK_LINES && block.every((l) => l.length <= MAX_LINE_CHARS))
+    return block;
+  const head = block.slice(0, 3).map(cut);
+  const seen = new Set();
+  const keys = [];
+  for (const l of block.slice(3)) {
+    const t = l.trim();
+    if (!KEY_LINE.test(t) || /^(FAILED: |C:\\|\/)/.test(t) || t.length > 600) continue;
+    const norm = t.replace(/\s+/g, ' ');
+    if (seen.has(norm)) continue;
+    seen.add(norm);
+    keys.push(cut(l));
+  }
+  const shown = keys.slice(0, MAX_BLOCK_LINES - head.length);
+  const omitted = block.length - head.length - shown.length;
+  return [
+    ...head,
+    ...shown,
+    ...(omitted > 0 ? [`  … (pominięto ${omitted} linii – pełne wyjście w build.log)`] : []),
+  ];
+}
+
+/** Podpowiedź do znanych przyczyn błędu. */
+export function failureHint(lines) {
+  if (lines.some((l) => /No space left on device|There is not enough space on the disk/i.test(l))) {
+    return (
+      'Brak miejsca na dysku w trakcie builda (kompilacja C++ wersji debug i release dla 4 architektur zajmuje ' +
+      'kilkanaście GB). Zwolnij miejsce albo wskaż workDir na innym dysku, potem wznów: mxnb run --from gradle.'
+    );
+  }
+  return null;
 }
 
 /** Linie „Where” (plik:linia) – pomocne przy błędach skryptów. */
@@ -204,12 +248,13 @@ export function createGradleStep(config, deps = {}) {
         if (ctx.signal?.aborted) throw err;
         const summary = summarizeGradleFailure(all);
         const where = whereLines(all);
+        const hint = failureHint(all);
         const text = summary.length
           ? summary.map((s, i) => (summary.length > 1 ? `${i + 1}) ${s}` : s)).join('\n')
           : (err.message ?? String(err));
         throw new GradleError(
           `build Gradle nie powiódł się:\n${text}${where.length ? `\nMiejsce: ${where.join('; ')}` : ''}` +
-            `\nPełne wyjście Gradle: build.log.`,
+            `${hint ? `\n${hint}` : ''}\nPełne wyjście Gradle: build.log.`,
           { summary, tail: err.tail ?? all.slice(-50) },
         );
       }
