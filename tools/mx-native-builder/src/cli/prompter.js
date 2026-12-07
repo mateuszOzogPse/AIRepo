@@ -46,7 +46,11 @@ export function createReadlinePrompter({ input = process.stdin, output = process
   }
 
   async function readLine(prompt, { secret = false } = {}) {
-    write(prompt);
+    // prompt przez readline (nie output.write): przy odświeżaniu linii w terminalu (Windows – np. przy
+    // poprawianiu tekstu) readline przerysowuje własny prompt; bez setPrompt byłby to domyślny „> ”
+    // zamiast treści pytania.
+    rl.setPrompt(prompt);
+    rl.prompt();
     muted = secret;
     let res;
     try {

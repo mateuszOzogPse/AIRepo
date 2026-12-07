@@ -248,3 +248,26 @@ test('readline prompter: password w terminalu bez echa, puste odrzucone (chyba �
   assert.equal(output.text.includes('Tajne'), false, output.text);
   assert.match(output.text, /Wartość wymagana/);
 });
+
+test('readline prompter w terminalu: odświeżenie linii pokazuje treść pytania, nie „> ”', async () => {
+  const input = new PassThrough();
+  input.isTTY = true;
+  input.setRawMode = () => {};
+  const output = sink();
+  output.isTTY = true;
+  output.columns = 80;
+  output.on = () => output;
+  output.removeListener = () => output;
+  const p = createReadlinePrompter({ input, output });
+  const pending = p.text({ id: 'appName', message: 'Nazwa aplikacji', default: 'AIAppMobile' });
+  input.write('AIMobx');
+  input.write('\x7f'); // Backspace → readline przerysowuje linię
+  input.write('ile\r');
+  assert.equal(await pending, 'AIMobile');
+  p.close();
+  assert.equal(output.text.includes('> '), false, JSON.stringify(output.text));
+  assert.ok(
+    output.text.split('Nazwa aplikacji [AIAppMobile]: ').length >= 3,
+    JSON.stringify(output.text),
+  );
+});
