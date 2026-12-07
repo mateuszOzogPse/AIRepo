@@ -139,8 +139,11 @@ roboczy wyczyszczony przy zwalnianiu miejsca), okno administratora, JDK 21, `ski
 29,5 GB wolnego przed buildem. Kroki 1–7 ok. 70 s (szablon z cache, `npm install` + toolkit 67 s), Gradle 2710 s, 1280
 zadań. Powstał `app-appstore-release-unsigned.apk`. Krok `dist` padł: schemat `build-report.json` wymagał
 `artifacts` `minItems: 2` (pozostałość po starym D8 – release + debug). Poprawione na `minItems: 1` + test „tylko
-release” (jeden artefakt, raport zgodny ze schematem, stary `debug.apk` usunięty). Do potwierdzenia u użytkownika:
-`mxnb run --from dist` i zawartość katalogu wynikowego.
+release” (jeden artefakt, raport zgodny ze schematem, stary `debug.apk` usunięty). Potwierdzone u
+użytkownika: `mxnb run --from dist` → `C:\dev\mxnbtest\dist\AIAppMobile\1.1.1-b1` z `build-report.json`,
+`build.log`, `checksums.sha256`, `release-unsigned.apk` (140,1 MB, 4 ABI). Build zużył ok. 3,6 GB (29,5 → 25,9 GB
+wolnego). `build.log` w katalogu wersji zawiera tylko sekcję ostatniego uruchomienia (tu: `--from dist`); pełny log
+buildu Gradle – w `<outputDir>\build.log`. **S6 (bez podpisu, release) – ✅.**
 
 ## Weryfikacje do wykonania przez użytkownika na Windows
 
