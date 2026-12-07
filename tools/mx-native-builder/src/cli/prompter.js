@@ -40,8 +40,12 @@ export function createReadlinePrompter({ input = process.stdin, output = process
   const origWrite = rl._writeToOutput?.bind(rl);
   if (origWrite) {
     rl._writeToOutput = (s) => {
-      if (!muted) origWrite(s);
-      else if (/[\r\n]/.test(s)) origWrite('\n');
+      if (!muted) return origWrite(s);
+      // przy przerysowaniu linii (konsola Windows) readline czyści ją i wypisuje „prompt + tekst” –
+      // pytanie zostaje, wpisane znaki nie
+      const prompt = rl.getPrompt();
+      if (prompt && s.startsWith(prompt)) origWrite(prompt);
+      if (/[\r\n]/.test(s)) origWrite('\n');
     };
   }
 

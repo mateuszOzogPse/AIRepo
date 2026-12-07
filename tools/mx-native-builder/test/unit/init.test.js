@@ -271,3 +271,23 @@ test('readline prompter w terminalu: odświeżenie linii pokazuje treść pytani
     JSON.stringify(output.text),
   );
 });
+
+test('readline prompter w terminalu: hasło – po przerysowaniu linii pytanie zostaje, znaki nie', async () => {
+  const input = new PassThrough();
+  input.isTTY = true;
+  input.setRawMode = () => {};
+  const output = sink();
+  output.isTTY = true;
+  output.columns = 80;
+  output.on = () => output;
+  output.removeListener = () => output;
+  const p = createReadlinePrompter({ input, output });
+  const pending = p.password({ id: 'pw', message: 'Hasło keystore' });
+  input.write('Tajnx');
+  input.write('\x7f'); // Backspace → readline przerysowuje linię
+  input.write('e1\r');
+  assert.equal(await pending, 'Tajne1');
+  p.close();
+  assert.equal(output.text.includes('Taj'), false, JSON.stringify(output.text));
+  assert.ok(output.text.split('Hasło keystore: ').length >= 3, JSON.stringify(output.text));
+});
