@@ -268,7 +268,7 @@ export async function runInitWizard(
   });
   const javaGradle = await p.text({
     id: 'javaHomeGradle',
-    message: 'JDK dla Gradle (JAVA_HOME, zalecany JDK 17)',
+    message: 'JDK dla Gradle (JAVA_HOME, JDK 17 lub 21)',
     optional: true,
     validate: dirExists,
   });
