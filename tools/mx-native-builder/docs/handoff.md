@@ -97,6 +97,11 @@ w formie 8.3 (`MAJSTE~1.PSE` – kropka w nazwie profilu) vs długa – glob `CO
 pliki z datą w przyszłości; stara CMake 3.22.1 (nowsza przez `cmake.dir` w `local.properties`). Kropka/spacje w
 `workDir` → ewentualne ostrzeżenie w preflight.
 
+**S1 na Windows – ✅ komplet (2026-12-07):** `npm test` 209/209 (0 skipped), lint, format, `test:network` (pass 1),
+`test:golden` (pass 1, „Zgodne z golden (porównano 210 plików)”, 3 min). Uwaga: okno cmd użytkownika działa jako
+konto `Majster.PSE` (cache `C:\Users\Majster.PSE\AppData\Local\mxnb`), a `%TEMP%` z innego okna to
+`C:\Users\ca523\…` – do wyjaśnienia przy S6 (różne konta = różne `%TEMP%`, `%LOCALAPPDATA%`, cache Gradle).
+
 ## Weryfikacje do wykonania przez użytkownika na Windows
 
 **Przygotowanie stacji: [`windows-setup.md`](windows-setup.md). Pełne scenariusze krok po kroku (polecenia PowerShell, oczekiwane wyniki, co odesłać): [`windows-verification.md`](windows-verification.md), S0–S11.** Poniżej – skrót; mapowanie: H1, H4, H10 → S11; H2, H3, H14 → S6; H5, H8, H11 → S1; H6 → S2; H7 → S3; H9 → S5; H12, H13 → S4; H15 → S7; H16 → S8; H17 → S9; H18 → S10.
