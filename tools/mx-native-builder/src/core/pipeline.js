@@ -19,6 +19,8 @@ export class PipelineError extends Error {
  * @typedef {object} Step
  * @property {string} id      identyfikator (używany w --from i w stanie)
  * @property {string} title   opis dla użytkownika
+ * @property {boolean} [always]  wykonywany także przy `--from` od późniejszego kroku (np. decyzja o podpisie –
+ *   hasła żyją tylko w pamięci bieżącego uruchomienia)
  * @property {(ctx: StepContext) => Promise<unknown> | unknown} run
  *   zwracana wartość (JSON) trafia do `state.outputs[id]` i jest dostępna dla kolejnych kroków
  */
@@ -96,7 +98,7 @@ export class Pipeline extends EventEmitter {
     if (startIndex > 0) {
       const missing = this.steps
         .slice(0, startIndex)
-        .filter((s) => state?.steps?.[s.id]?.status !== 'done')
+        .filter((s) => !s.always && state?.steps?.[s.id]?.status !== 'done')
         .map((s) => s.id);
       if (missing.length > 0) {
         throw new PipelineError(
@@ -105,13 +107,16 @@ export class Pipeline extends EventEmitter {
       }
     }
 
-    const skipped = this.steps.slice(0, startIndex).map((s) => s.id);
-    const toRun = this.steps.slice(startIndex);
+    const runIndexes = this.steps
+      .map((s, i) => i)
+      .filter((i) => i >= startIndex || this.steps[i].always);
+    const skipped = this.steps.filter((s, i) => !runIndexes.includes(i)).map((s) => s.id);
+    const toRun = runIndexes.map((i) => this.steps[i]);
     const total = this.steps.length;
 
     if (dryRun) {
       for (const [i, step] of toRun.entries()) {
-        const info = { id: step.id, title: step.title, index: startIndex + i, total, dryRun: true };
+        const info = { id: step.id, title: step.title, index: runIndexes[i], total, dryRun: true };
         this.emit('step:start', info);
         this.emit('step:end', { ...info, durationMs: 0 });
       }
@@ -123,7 +128,7 @@ export class Pipeline extends EventEmitter {
 
     const executed = [];
     for (const [i, step] of toRun.entries()) {
-      const index = startIndex + i;
+      const index = runIndexes[i];
       if (signal?.aborted) {
         throw new PipelineError('Przerwano przez użytkownika.', { stepId: step.id });
       }

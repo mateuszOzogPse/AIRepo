@@ -13,6 +13,7 @@ export class PromptAbortedError extends Error {
  * @typedef {object} Prompter
  * @property {(q: {id: string, message: string, default?: string, validate?: (v: string) => string|null, optional?: boolean}) => Promise<string>} text
  * @property {(q: {id: string, message: string, default?: boolean}) => Promise<boolean>} confirm
+ * @property {(q: {id: string, message: string, optional?: boolean}) => Promise<string>} password  bez echa w terminalu
  * @property {(q: {id: string, message: string, choices: {value: string, label: string}[], default?: string}) => Promise<string>} select
  * @property {(q: {id: string, message: string, choices: {value: string, label: string}[], default?: string[]}) => Promise<string[]>} multiselect
  * @property {(text: string) => void} say
@@ -34,18 +35,34 @@ export function createReadlinePrompter({ input = process.stdin, output = process
   });
   const lines = rl[Symbol.asyncIterator]();
   const write = (s) => output.write(s);
-
-  async function readLine(prompt) {
-    write(prompt);
-    const { value, done } = await lines.next();
-    if (done) throw new PromptAbortedError();
-    if (!input.isTTY) write('\n');
-    return value.trim();
+  // wyciszenie echa przy wpisywaniu hasła (readline wypisuje znaki przez _writeToOutput)
+  let muted = false;
+  const origWrite = rl._writeToOutput?.bind(rl);
+  if (origWrite) {
+    rl._writeToOutput = (s) => {
+      if (!muted) origWrite(s);
+      else if (/[\r\n]/.test(s)) origWrite('\n');
+    };
   }
 
-  async function ask(prompt, parse) {
+  async function readLine(prompt, { secret = false } = {}) {
+    write(prompt);
+    muted = secret;
+    let res;
+    try {
+      res = await lines.next();
+    } finally {
+      muted = false;
+    }
+    const { value, done } = res;
+    if (done) throw new PromptAbortedError();
+    if (!input.isTTY) write('\n');
+    return secret ? value : value.trim();
+  }
+
+  async function ask(prompt, parse, opts) {
     for (;;) {
-      const answer = await readLine(prompt);
+      const answer = await readLine(prompt, opts);
       const res = parse(answer);
       if (res.error) write(`  ✗ ${res.error}\n`);
       else return res.value;
@@ -73,6 +90,13 @@ export function createReadlinePrompter({ input = process.stdin, output = process
         if (NO.includes(v)) return { value: false };
         return { error: 'Odpowiedz t (tak) lub n (nie).' };
       });
+    },
+    async password({ message, optional }) {
+      return ask(
+        `${message}: `,
+        (raw) => (raw === '' && !optional ? { error: 'Wartość wymagana.' } : { value: raw }),
+        { secret: true },
+      );
     },
     async select({ message, choices, default: def }) {
       write(`${message}\n`);
@@ -133,6 +157,11 @@ export function createScriptedPrompter(answers = {}) {
     },
     async confirm(q) {
       return pick(q, q.default ?? false);
+    },
+    async password(q) {
+      const v = pick(q, '');
+      if (v === '' && !q.optional) throw new Error(`Brak odpowiedzi na wymagane pytanie ${q.id}`);
+      return v;
     },
     async select(q) {
       const v = pick(q, q.default);

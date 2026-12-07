@@ -62,10 +62,10 @@ const passingPreflight = {
 test('mxnb run --dry-run pokazuje kroki i nic nie tworzy', async () => {
   const { out, io: o } = io();
   assert.equal(await main(['run', '-c', cfgPath, '--dry-run'], o), 0, out.stderr);
-  assert.match(out.stdout, /\[1\/6\] Sprawdzenie środowiska \(dry-run/);
+  assert.match(out.stdout, /\[1\/7\] Sprawdzenie środowiska \(dry-run/);
   assert.match(
     out.stdout,
-    /zaplanowane kroki: preflight, template, mxbuild, native-deps, assets, configure/,
+    /zaplanowane kroki: preflight, signing, template, mxbuild, native-deps, assets, configure/,
   );
   assert.equal(existsSync(path.join(tmp, 'work')), false);
   assert.equal(existsSync(path.join(tmp, 'dist')), false);
@@ -138,4 +138,77 @@ test('mxnb run: błędna konfiguracja → komunikat po polsku, kod 1', async () 
   const { out, io: o } = io();
   assert.equal(await main(['run', '-c', cfgPath], o), 1);
   assert.match(out.stderr, /mendix: pole wymagane/);
+});
+
+async function withKeystore(mode) {
+  const cfg = JSON.parse(await readFile(cfgPath, 'utf8'));
+  await writeFile(path.join(tmp, 'app.jks'), 'atrapa');
+  cfg.signing = { mode, keystore: 'app.jks', alias: 'app' };
+  await writeFile(cfgPath, JSON.stringify(cfg));
+}
+
+test('mxnb run: --sign i --unsigned razem → błąd użycia', async () => {
+  const { out, io: o } = io();
+  assert.equal(await main(['run', '-c', cfgPath, '--sign', '--unsigned'], o), 2);
+  assert.match(out.stderr, /nie można używać razem/);
+});
+
+test('mxnb run: ask bez haseł w trybie nieinteraktywnym → błąd przed MxBuild, bez --from', async () => {
+  await withKeystore('ask');
+  const saved = process.env.MXNB_KEYSTORE_PASS;
+  delete process.env.MXNB_KEYSTORE_PASS;
+  try {
+    const { out, io: o } = io({ preflight: passingPreflight, signing: { env: {} } });
+    o.interactive = false;
+    assert.equal(await main(['run', '-c', cfgPath], o), 1);
+    assert.match(out.stderr, /Błąd: podpis: brak hasła do keystore.*nieinteraktywny/s);
+    assert.match(out.stdout, /\[2\/7\] Decyzja o podpisie/);
+    assert.equal(out.stdout.includes('[3/7]'), false, 'szablon/MxBuild nie mogą ruszyć');
+    assert.equal(out.stdout.includes('--from'), false);
+  } finally {
+    if (saved !== undefined) process.env.MXNB_KEYSTORE_PASS = saved;
+  }
+});
+
+test('mxnb run: menu podpisu w terminalu – wybór „przerwij” → kod 1', async () => {
+  await withKeystore('sign');
+  const { createScriptedPrompter } = await import('../../src/cli/prompter.js');
+  const { out, io: o } = io({ preflight: passingPreflight, signing: { env: {} } });
+  o.interactive = true;
+  o.prompter = createScriptedPrompter({ signingChoice: 'abort' });
+  assert.equal(await main(['run', '-c', cfgPath], o), 1);
+  assert.match(out.stderr, /przerwano na życzenie użytkownika/);
+});
+
+test('mxnb run: hasło ze zmiennej nie trafia do konsoli, build.log ani state.json', async () => {
+  await withKeystore('ask');
+  const secret = 'Sup3r-Tajne!';
+  const { out, io: o } = io({
+    preflight: passingPreflight,
+    signing: {
+      env: { MXNB_KEYSTORE_PASS: secret },
+      verify: async (d, ctx) => {
+        ctx.log(`keytool -storepass ${d.secrets.storePass}`);
+        return { verified: true };
+      },
+    },
+    template: {
+      fetch: async () => new Response('', { status: 500 }),
+      gitLsRemote: async () => {
+        throw new Error('offline');
+      },
+      cacheDir: path.join(tmp, 'cache'),
+      env: {},
+    },
+  });
+  o.interactive = false;
+  await main(['run', '-c', cfgPath], o);
+  assert.match(out.stdout, /Podpis: TAK/);
+  const log = await readFile(path.join(tmp, 'dist', 'build.log'), 'utf8');
+  const state = await readFile(path.join(tmp, 'work', 'App', '.mxnb', 'state.json'), 'utf8');
+  for (const text of [out.stdout, out.stderr, log, state]) {
+    assert.equal(text.includes(secret), false);
+  }
+  assert.match(log, /keytool -storepass \*\*\*/);
+  assert.equal(JSON.parse(state).outputs.signing.verified, true);
 });

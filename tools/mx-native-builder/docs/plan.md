@@ -87,8 +87,8 @@ Akceptacja: test zielony; przy różnicy raport „plik → różnica”; dział
 Opis: `android\gradlew.bat assembleAppstoreRelease assembleAppstoreDebug --no-daemon` z `JAVA_HOME` (gradle) i `ANDROID_HOME`; `--aab` dodaje `bundleAppstoreRelease`; wykrycie plików wynikowych.
 Akceptacja: na Windows powstają `apk\appstore\release\app-appstore-release-unsigned.apk` i `apk\appstore\debug\app-appstore-debug.apk`; błąd Gradle → streszczenie (`What went wrong`).
 
-**T2.2 Decyzja o podpisie** ⬜
-Opis: wg D9/D10 w `decisions.md`.
+**T2.2 Decyzja o podpisie** ✅
+Opis: wg D9/D10 w `decisions.md`. Krok `signing` (po `preflight`, przed MxBuild; `always` – wykonywany także przy `--from`), opcje `--sign` / `--unsigned`, hasła tylko w pamięci.
 Akceptacja: macierz testów tryb (3) × zmienne (2) × TTY (2) = 12 przypadków z oczekiwanym wynikiem.
 
 **T2.3 Wczesna weryfikacja keystore** ⬜

@@ -188,3 +188,30 @@ test('walidacja definicji kroków', () => {
   const s = { id: 'a', title: 'A', run() {} };
   assert.throws(() => new Pipeline({ steps: [s, s], workDir: tmp }), /Zduplikowany/);
 });
+
+test('krok z always: true wykonuje się także przy --from od późniejszego kroku', async () => {
+  const calls = [];
+  const steps = makeSteps(calls);
+  steps[1].always = true;
+  await new Pipeline({ steps, workDir: tmp }).run();
+  calls.length = 0;
+  const p = new Pipeline({ steps, workDir: tmp });
+  const starts = [];
+  p.on('step:start', (e) => starts.push(`${e.id}:${e.index}`));
+  const res = await p.run({ from: 'c' });
+  assert.deepEqual(calls, ['b', 'c']);
+  assert.deepEqual(res.skipped, ['a']);
+  assert.deepEqual(starts, ['b:1', 'c:2']);
+  const dry = await new Pipeline({ steps, workDir: tmp }).run({ from: 'c', dryRun: true });
+  assert.deepEqual(dry.planned, ['b', 'c']);
+});
+
+test('krok always nie blokuje wznowienia, gdy wcześniej nie został ukończony', async () => {
+  const calls = [];
+  const steps = makeSteps(calls, { b: async () => (calls.push('b'), undefined) });
+  steps[1].always = true;
+  await new Pipeline({ steps: [steps[0]], workDir: tmp }).run();
+  calls.length = 0;
+  await new Pipeline({ steps, workDir: tmp }).run({ from: 'c' });
+  assert.deepEqual(calls, ['b', 'c']);
+});

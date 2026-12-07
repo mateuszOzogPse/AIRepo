@@ -13,7 +13,7 @@ export const COMMANDS = {
   },
   run: {
     summary: 'Buduje aplikację: projekt natywny → APK (opcjonalnie podpis).',
-    usage: 'mxnb run [--config <plik>] [--from <krok>] [--dry-run] [--clean]',
+    usage: 'mxnb run [--config <plik>] [--from <krok>] [--dry-run] [--clean] [--sign | --unsigned]',
   },
 };
 
@@ -24,6 +24,8 @@ const GLOBAL_OPTIONS = {
   from: { type: 'string' },
   'dry-run': { type: 'boolean' },
   clean: { type: 'boolean' },
+  sign: { type: 'boolean' },
+  unsigned: { type: 'boolean' },
 };
 
 export function helpText() {
@@ -42,6 +44,8 @@ export function helpText() {
     '      --from <krok>    Wznów od wskazanego kroku',
     '      --dry-run        Pokaż kroki bez ich wykonywania',
     '      --clean          Zacznij od czystego katalogu roboczego',
+    '      --sign           Podpisz (nadpisuje signing.mode; hasła z MXNB_KEYSTORE_PASS / MXNB_KEY_PASS)',
+    '      --unsigned       Nie podpisuj (nadpisuje signing.mode)',
     '  -h, --help           Pomoc',
     '  -v, --version        Wersja narzędzia',
     '',
@@ -113,6 +117,16 @@ export async function main(argv, io = {}) {
     }
   }
   if (command === 'run') {
+    if (values.sign && values.unsigned) {
+      stderr.write('Błąd: opcji --sign i --unsigned nie można używać razem.\n');
+      return 2;
+    }
+    const stdin = io.stdin ?? process.stdin;
+    const interactive =
+      io.interactive ?? Boolean(stdin.isTTY && (io.stdout ? false : process.stdout.isTTY));
+    let prompter;
+    const getPrompter = () =>
+      (prompter ??= io.prompter ?? createReadlinePrompter({ input: stdin, output: stdout }));
     const ac = new AbortController();
     const onSigint = () => {
       stderr.write('\nPrzerywanie…\n');
@@ -125,13 +139,23 @@ export async function main(argv, io = {}) {
         from: values.from,
         dryRun: values['dry-run'],
         clean: values.clean,
+        signingMode: values.sign ? 'sign' : values.unsigned ? 'unsigned' : undefined,
+        interactive,
+        getPrompter,
         stdout,
         stderr,
         deps: io.deps,
         signal: ac.signal,
       });
+    } catch (err) {
+      if (err instanceof PromptAbortedError) {
+        stderr.write(`\n${err.message}\n`);
+        return 1;
+      }
+      throw err;
     } finally {
       process.off('SIGINT', onSigint);
+      prompter?.close();
     }
   }
   stderr.write(`Polecenie „${command}” nie jest jeszcze zaimplementowane.\n`);

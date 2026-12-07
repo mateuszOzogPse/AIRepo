@@ -226,3 +226,25 @@ test('readline prompter: confirm, select i multiselect z walidacją', async () =
   assert.match(output.text, /Podaj liczbę od 1 do 2/);
   assert.match(output.text, /Podaj numery od 1 do 2/);
 });
+
+test('readline prompter: password w terminalu bez echa, puste odrzucone (chyba że optional)', async () => {
+  const input = new PassThrough();
+  input.isTTY = true;
+  input.setRawMode = () => {};
+  const output = sink();
+  output.isTTY = true;
+  output.columns = 80;
+  output.on = () => output;
+  output.removeListener = () => output;
+  const p = createReadlinePrompter({ input, output });
+  const pending = p.password({ id: 'pw', message: 'Hasło' });
+  input.write('\r');
+  input.write('Tajne Haslo1\r');
+  assert.equal(await pending, 'Tajne Haslo1');
+  const opt = p.password({ id: 'pw2', message: 'Hasło 2', optional: true });
+  input.write('\r');
+  assert.equal(await opt, '');
+  p.close();
+  assert.equal(output.text.includes('Tajne'), false, output.text);
+  assert.match(output.text, /Wartość wymagana/);
+});

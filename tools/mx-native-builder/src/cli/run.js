@@ -8,14 +8,15 @@ import { createMxBuildStep } from '../core/mxbuild.js';
 import { createNativeDepsStep } from '../core/native-deps.js';
 import { createAssetsStep } from '../core/assets.js';
 import { createConfigureStep } from '../core/configure.js';
+import { createSigningStep, SigningError } from '../core/signing.js';
 
 /**
- * Lista kroków budowania. Kolejne kroki (szablon, MxBuild, zależności, zasoby, configure, Gradle, podpis)
- * dochodzą w zadaniach T1.9–T2.6.
+ * Lista kroków budowania (kolejność jak w planie: krok 0 = preflight + decyzja o podpisie, przed MxBuild).
  */
 export function createSteps(config, deps = {}) {
   return [
     createPreflightStep(config, deps.preflight),
+    createSigningStep(config, deps.signing),
     createTemplateStep(config, deps.template),
     createMxBuildStep(config, deps.mxbuild),
     createNativeDepsStep(config),
@@ -36,6 +37,9 @@ export async function runCommand({
   from,
   dryRun,
   clean,
+  signingMode,
+  interactive = false,
+  getPrompter,
   stdout,
   stderr,
   deps = {},
@@ -61,7 +65,16 @@ export async function runCommand({
     for (const name of ['MXNB_KEYSTORE_PASS', 'MXNB_KEY_PASS', 'GITHUB_TOKEN'])
       logger.addSecret(process.env[name]);
     for (const w of warnings) logger.warn(`${w.path}: ${w.message}`);
-    const pipeline = new Pipeline({ steps: createSteps(config, deps), workDir: config.workDir });
+    const stepDeps = {
+      ...deps,
+      signing: { cliMode: signingMode, interactive, getPrompter, ...deps.signing },
+    };
+    // dane jednego uruchomienia współdzielone przez kroki – tylko w pamięci (hasła!), nie w state.json
+    const session = { addSecret: (s) => logger.addSecret(s) };
+    const pipeline = new Pipeline({
+      steps: createSteps(config, stepDeps),
+      workDir: config.workDir,
+    });
     pipeline.on('step:start', (e) =>
       logger.info(
         `\n[${e.index + 1}/${e.total}] ${e.title}${e.dryRun ? ' (dry-run – pominięty)' : ''}`,
@@ -76,7 +89,7 @@ export async function runCommand({
       'step:end',
       (e) => !e.dryRun && logger.info(`  ✓ ${e.title} (${(e.durationMs / 1000).toFixed(1)} s)`),
     );
-    const res = await pipeline.run({ from, dryRun, clean, signal });
+    const res = await pipeline.run({ from, dryRun, clean, signal, options: session });
     if (res.dryRun) logger.info(`\nDry-run: zaplanowane kroki: ${res.planned.join(', ')}`);
     else logger.info('\nGotowe.');
     return 0;
@@ -85,10 +98,12 @@ export async function runCommand({
       if (err.cause instanceof PreflightError) {
         const n = err.cause.results.filter((r) => r.status === 'error').length;
         logger.error(`środowisko nie spełnia wymagań (${n}) – szczegóły i sposób naprawy powyżej.`);
+      } else if (err.cause instanceof SigningError) {
+        logger.error(`podpis: ${err.cause.message}`);
       } else {
         logger.error(err.cause?.message ?? err.message);
       }
-      if (err.stepId && err.stepId !== 'preflight') {
+      if (err.stepId && !['preflight', 'signing'].includes(err.stepId)) {
         logger.info(`Po usunięciu przyczyny wznów: mxnb run --from ${err.stepId}`);
       }
       return 1;

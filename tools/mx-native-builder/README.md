@@ -3,7 +3,7 @@
 Narzędzie wiersza poleceń zastępujące Mendix Native Mobile Builder: z projektu Mendix generuje projekt
 natywny (native-template), buduje APK Androida przez Gradle i opcjonalnie go podpisuje.
 
-> Stan: M1 gotowe – `mxnb run` generuje skonfigurowany projekt natywny (bez buildu Gradle i podpisu – M2).
+> Stan: M1 gotowe – `mxnb run` generuje skonfigurowany projekt natywny; M2 (build Gradle i podpis) w toku.
 > Plan prac: [`docs/plan.md`](docs/plan.md), stan: [`docs/handoff.md`](docs/handoff.md).
 
 ## Wymagania
@@ -49,11 +49,27 @@ npx mxnb run --config build-config.json
 ```
 
 Kroki: `preflight` (Node, MxBuild, JDK dla MxBuild i Gradle, Android SDK i licencje, miejsce na dysku, katalog
-roboczy, długie ścieżki – dla każdego braku sposób naprawy) → `template` (najnowszy zgodny native-template z GitHuba)
+roboczy, długie ścieżki – dla każdego braku sposób naprawy) → `signing` (decyzja o podpisie) → `template` (najnowszy zgodny native-template z GitHuba)
 → `mxbuild` (MxBuild i kopiowanie bundla) → `native-deps` → `assets` (ikony, splash, czcionki) → `configure`
 (`config.json`, `npm install`, `npm run configure`). Log: `<outputDir>/build.log`. Za firmowym proxy ustaw
 `HTTPS_PROXY` i `NODE_USE_ENV_PROXY=1`.
-Opcje: `--dry-run` (pokaż kroki), `--from <krok>` (wznów), `--clean` (od zera).
+Opcje: `--dry-run` (pokaż kroki), `--from <krok>` (wznów), `--clean` (od zera), `--sign` / `--unsigned`
+(nadpisują `signing.mode`).
+
+### Podpis
+
+Decyzja zapada w kroku `signing`, zaraz po sprawdzeniu środowiska – przed długimi krokami (MxBuild, Gradle):
+
+| `signing.mode` | `MXNB_KEYSTORE_PASS` ustawione | terminal | wynik                                                                      |
+| -------------- | ------------------------------ | -------- | -------------------------------------------------------------------------- |
+| `unsigned`     | –                              | –        | bez podpisu                                                                |
+| `sign`, `ask`  | tak                            | –        | podpis (`MXNB_KEY_PASS` lub, gdy brak, hasło keystore)                     |
+| `sign`, `ask`  | nie                            | tak      | menu: [1] podaj hasła (nie są zapisywane) / [2] bez podpisu / [3] przerwij |
+| `sign`, `ask`  | nie                            | nie      | błąd (nigdy cichy fallback do wersji niepodpisanej)                        |
+
+`ask` bez `signing.keystore`/`alias` → bez podpisu z ostrzeżeniem. Hasło ustawiaj tylko w bieżącej sesji
+PowerShell, np. `$env:MXNB_KEYSTORE_PASS = Read-Host 'Hasło keystore'` – nie przez `setx` (zapisuje jawny tekst
+w rejestrze). Hasła są maskowane (`***`) w konsoli i `build.log` i nie trafiają do `.mxnb/state.json`.
 
 ## Konfiguracja (`build-config.json`)
 

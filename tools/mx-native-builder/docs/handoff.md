@@ -1,12 +1,13 @@
 # Handoff – stan prac
 
-Ostatnia aktualizacja: 2026-12-07, M1 zrobione (T1.1–T1.14); `npm test` zielony na Windows (137/137), pozostałe punkty listy weryfikacji czekają.
+Ostatnia aktualizacja: 2026-12-07, M2 w toku – T2.2 zrobione.
 
 ## Gdzie jesteśmy
 
 - ✅ **M0 (rozpoznanie) zakończone** – wyniki w `docs/research.md`, `docs/requirements.md`, `resources/`.
 - ✅ **M1 zrobione** – szczegóły w „Dziennik M1” niżej. `mxnb run` wykonuje kroki: `preflight` → `template` → `mxbuild` → `native-deps` → `assets` → `configure`; wynik dla AIAppMobile = golden (`npm run test:golden`).
-- ⏭️ **Następne:** M2 wg kolejności z planu: T2.2 (decyzja o podpisie) → T2.3 → T2.1 (Gradle) → T2.4 … Przed T2.1 przydadzą się wyniki weryfikacji 2, 3, 7 i 9 z listy niżej.
+- 🟡 **M2 w toku** – szczegóły w „Dziennik M2” niżej. Zrobione: T2.2.
+- ⏭️ **Następne:** T2.3 (wczesna weryfikacja keystore) → T2.1 (Gradle) → T2.4 … Przed T2.1 przydadzą się wyniki weryfikacji 2, 3, 7 i 9 z listy niżej.
 - Gałąź robocza poprzedniej sesji: `claude/brave-allen-5w50hb` (wypchnięta, niezmergowana do `main`). Nowa sesja powinna zacząć od tej gałęzi albo od `main` po jej zmergowaniu.
 
 ## Dziennik M1
@@ -29,6 +30,11 @@ Ostatnia aktualizacja: 2026-12-07, M1 zrobione (T1.1–T1.14); `npm test` zielon
 - **Poprawki po pierwszym uruchomieniu na Windows (10 testów czerwonych):** (1) `core.autocrlf=true` zamieniał LF→CRLF w golden/fiksturach/zasobach → `.gitattributes` (`-text` dla `test/golden`, `test/fixtures`, `resources`, `MendixProject`; kod `eol=lf`); (2) `C:\mxnb` niezapisywalny bez uprawnień administratora (EPERM) → domyślny `workDir` = `%USERPROFILE%\mxnb\<appName>`, czytelny komunikat przy EPERM/EACCES; (3) `init` sprawdzał pliki modułem path wg parametru `platform` (testy) zamiast prawdziwego; (4) `defaultCacheDir` poza Windows → `path.posix`; (5) test `.bat` rozdzielony na dwa, z pełnym wyjściem w komunikacie (pierwotnie kod 1 zamiast 3 – przyczyna do ustalenia), dodatkowo test `npm --version` przez `npm.cmd`.
 - **Weryfikacja na Windows (2026-12-07):** `npm test` – 137 pass, 0 fail, 0 skipped (oba testy `.bat` przechodzą; pierwotny błąd `&` wynikał ze skryptu testowego: `echo %~1` zdejmuje cudzysłowy). Uwaga: po zmianie `.gitattributes` w istniejącym klonie `git reset --hard` nie przepisał plików – trzeba było usunąć `test/golden`, `test/fixtures`, `resources` i zrobić `git checkout --` (świeży `git clone` działa od razu).
 
+## Dziennik M2
+
+- **T2.2 (decyzja o podpisie)** – `src/core/signing.js`: `decideSigning`, `SigningSecrets` (hasła tylko w pamięci; `toJSON()` → `***`), `createSigningStep`. Nowy krok pipeline'u `signing` (`[2/7] Decyzja o podpisie`) zaraz po `preflight`, przed szablonem i MxBuild. Krok ma flagę `always` (nowość w `Pipeline`): wykonuje się także przy `--from <późniejszy krok>`, bo hasła żyją tylko w pamięci bieżącego uruchomienia. Hasła trafiają do `session.signing` (obiekt przekazany jako `options` do kroków, nie do `state.json`) i są rejestrowane jako sekrety loggera; w `state.outputs.signing` jest tylko decyzja (`sign`, `source`, `reason`, `keystore`, `alias`). CLI: `--sign` / `--unsigned` (razem → błąd użycia, kod 2). Macierz: `unsigned` → bez podpisu; `sign`/`ask` + `MXNB_KEYSTORE_PASS` → podpis (brak `MXNB_KEY_PASS` → hasło keystore); `sign`/`ask` bez zmiennej w terminalu → menu [1] podaj hasła (bez echa, Enter przy haśle klucza = hasło keystore) / [2] bez podpisu / [3] przerwij; bez terminala → błąd z instrukcją (`$env:MXNB_KEYSTORE_PASS = Read-Host …`, nie `setx`) – nigdy cichy fallback. Prompter dostał `password()` (wyciszenie echa readline). Testy: 12 przypadków macierzy + menu, `--sign`/`--unsigned`, brak keystore, brak haseł w konsoli/`build.log`/`state.json`, `always` w pipeline, brak echa hasła w terminalu.
+  - **Interpretacje D10 do potwierdzenia (pytanie 1 niżej):** (a) menu przy braku zmiennej pokazuje się w trybie `sign` i `ask` (D10 nie rozróżnia); (b) `ask` **bez** `signing.keystore`/`alias` w konfiguracji → budowanie bez podpisu z widocznym ostrzeżeniem (nie ma czym podpisać), a `--sign` bez keystore → błąd.
+
 ## Najważniejsze ustalenia z M0 (skrót)
 
 - MxBuild (`--native-packager`) sam zapisuje natywne zależności używanych widgetów w `deployment/native/widgets/<Widget>.json`. Dla AIAppMobile: `async-storage 2.2.0`, `react-native-device-info 15.0.2` = `.native_dependencies` w golden.
@@ -40,7 +46,9 @@ Ostatnia aktualizacja: 2026-12-07, M1 zrobione (T1.1–T1.14); `npm test` zielon
 
 ## Otwarte pytania do użytkownika
 
-Brak. (2026-12-04: T1.2 – TAK → D13; `mxnb import` – NIE → D14. 2026-12-07: zależności cross-spawn, ajv, tar@8, jimp – zatwierdzone → D15.)
+1. **T2.2 – interpretacja D10:** czy zostawić (a) menu podpisu także dla `signing.mode = sign` (gdy brak zmiennej, w terminalu) oraz (b) `ask` bez skonfigurowanego keystore = bez podpisu z ostrzeżeniem? Alternatywa dla (b): błąd jak przy braku haseł. Na razie zaimplementowane (a) i (b) jak opisano.
+
+Wcześniejsze (zamknięte): (2026-12-04: T1.2 – TAK → D13; `mxnb import` – NIE → D14. 2026-12-07: zależności cross-spawn, ajv, tar@8, jimp – zatwierdzone → D15.)
 
 ## Weryfikacje do wykonania przez użytkownika na Windows
 
@@ -55,6 +63,8 @@ Brak. (2026-12-04: T1.2 – TAK → D13; `mxnb import` – NIE → D14. 2026-12-
 9. **MxBuild (T1.10):** **na kopii** projektu (MxBuild przebudowuje `deployment\`, a `MendixProject\` w repo ma zostać nietknięty): skopiować `MendixProject` np. do `C:\mxnb\src\AIAppMobile`, w konfiguracji z pkt 7 ustawić `mendix.projectFile` na `C:\mxnb\src\AIAppMobile\AIAppMobile.mpr`, `skipMxBuild: false`, i uruchomić `npx mxnb run -c C:\mxnb\test\build-config.json`. Oczekiwane: kroki 1–3 zielone, „Skopiowano 40 plików bundla” (liczba może się różnić tylko jeśli zmienił się model). Następnie celowo wprowadzić błąd w modelu (np. pusta mikroflowa użyta na stronie natywnej / niepoprawne wyrażenie), uruchomić ponownie i przysłać komunikat – sprawdzamy czytelność listy błędów (`[CExxxx] … (moduł → dokument → element)`).
 10. **Capabilities a `.native_dependencies` (T1.11):** w Native Mobile Builder na kopii projektu włączyć „Push notifications”, zrobić „Configure locally” i przysłać zawartość wygenerowanego `.native_dependencies` i sekcji `dependencies` w `package.json` – czy pakiety `@react-native-firebase/*` są w obu plikach, czy tylko w `package.json`.
 11. **Golden na Windows (T1.14):** w `tools\mx-native-builder`: `npm run test:golden` – oczekiwane `# pass 1` i „Zgodne z golden (porównano 210 plików)”. Przy różnicach wkleić raport „plik → różnica” (jest w wyjściu testu). Pierwsze uruchomienie pobiera szablon i pakiety npm (kilka minut).
+
+12. **Menu podpisu (T2.2):** w konfiguracji z pkt 7 ustawić `signing` na `{"mode": "ask", "keystore": "<dowolny istniejący plik>", "alias": "test"}`, w nowej sesji PowerShell (bez `MXNB_KEYSTORE_PASS`) uruchomić `npx mxnb run -c C:\mxnb\test\build-config.json` i w menu wybrać 1. Oczekiwane: przy wpisywaniu hasła **nic się nie wyświetla**, po Enter krok „Decyzja o podpisie” kończy się „Podpis: TAK (hasła podane w terminalu)”. Potem `npx mxnb run -c … | Out-Host` (wyjście nie jest terminalem) – oczekiwany błąd „brak hasła do keystore… tryb jest nieinteraktywny” bez pytań. Na koniec `$env:MXNB_KEYSTORE_PASS = Read-Host 'Hasło'` i ponowne uruchomienie – bez menu, „hasła ze zmiennych”; w `dist\build.log` i `C:\mxnb\AIAppMobile\.mxnb\state.json` hasła nie ma (`Select-String -Path … -Pattern '<hasło>'` → brak wyników).
 
 ## Ograniczenia środowiska chmurowego
 
