@@ -140,7 +140,7 @@ test('mxnb run: preflight OK → kod 0, build.log i stan zapisane', async () => 
   assert.deepEqual(calls, [
     'npm install --no-audit --no-fund',
     'npm run configure',
-    'gradlew assembleAppstoreRelease assembleAppstoreDebug bundleAppstoreRelease --no-daemon --console=plain',
+    'gradlew assembleAppstoreRelease assembleAppstoreDebug bundleAppstoreRelease --no-daemon --no-configure-on-demand --console=plain',
   ]);
   assert.match(state.outputs.gradle.releaseApk, /app-appstore-release-unsigned\.apk$/);
   assert.match(state.outputs.gradle.releaseAab, /app-appstore-release\.aab$/);

@@ -30,9 +30,15 @@ export function gradleTasks({ aab = false } = {}) {
   ];
 }
 
-/** Argumenty `gradlew`. `--console=plain` – wyjście bez sekwencji sterujących, łatwe do analizy. */
+/**
+ * Argumenty `gradlew`. `--console=plain` – wyjście bez sekwencji sterujących, łatwe do analizy.
+ * `--no-configure-on-demand` – szablon ma `org.gradle.configureondemand=true`, a wtyczka React Native
+ * (`ReactRootProjectPlugin`) w `projectsEvaluated` uzależnia `:app:preBuild` od `preBuild` wszystkich bibliotek
+ * (codegen przed CMake). Przy konfiguracji na żądanie biblioteki nie są jeszcze skonfigurowane, zależność nie
+ * powstaje i `:app:buildCMake*` startuje bez nagłówków codegen (Windows: brak `rnpicker/Props.h`, `RNFastImageSpec.h`).
+ */
 export function gradleArgs(opts) {
-  return [...gradleTasks(opts), '--no-daemon', '--console=plain'];
+  return [...gradleTasks(opts), '--no-daemon', '--no-configure-on-demand', '--console=plain'];
 }
 
 /**

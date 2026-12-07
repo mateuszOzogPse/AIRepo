@@ -57,6 +57,7 @@ test('gradleArgs: zadania wg D8, --aab dodaje bundleAppstoreRelease', () => {
     'assembleAppstoreRelease',
     'assembleAppstoreDebug',
     '--no-daemon',
+    '--no-configure-on-demand',
     '--console=plain',
   ]);
   assert.ok(gradleArgs({ aab: true }).includes('bundleAppstoreRelease'));
