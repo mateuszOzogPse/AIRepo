@@ -66,6 +66,8 @@ Wcześniejsze (zamknięte): (2026-12-07: interpretacja D10 w T2.2 – (a) TAK, (
 
 ## Weryfikacje do wykonania przez użytkownika na Windows
 
+**Pełne scenariusze krok po kroku (polecenia PowerShell, oczekiwane wyniki, co odesłać): [`windows-verification.md`](windows-verification.md), S0–S11.** Poniżej – skrót; mapowanie: H1, H4, H10 → S11; H2, H3, H14 → S6; H5, H8, H11 → S1; H6 → S2; H7 → S3; H9 → S5; H12, H13 → S4; H15 → S7; H16 → S8; H17 → S9; H18 → S10.
+
 1. **Akcje JS (T0.1):** dodać do natywnej nanoflow akcję `SetStorageItemString` (NanoflowCommons), uruchomić MxBuild (lub „Configure locally” w builderze) i podać, co pojawiło się w `MendixProject\deployment\native\javascript-actions\`.
 2. **JDK dla Gradle (T0.4):** czy `android\gradlew.bat assembleAppstoreRelease` w golden przechodzi na JDK 25, czy wymaga JDK 17.
 3. **CMake (T0.4):** czy Gradle sam pobiera CMake.
@@ -80,13 +82,13 @@ Wcześniejsze (zamknięte): (2026-12-07: interpretacja D10 w T2.2 – (a) TAK, (
 
 12. **Menu podpisu (T2.2):** w konfiguracji z pkt 7 ustawić `signing` na `{"mode": "ask", "keystore": "<dowolny istniejący plik>", "alias": "test"}`, w nowej sesji PowerShell (bez `MXNB_KEYSTORE_PASS`) uruchomić `npx mxnb run -c C:\mxnb\test\build-config.json` i w menu wybrać 1. Oczekiwane: przy wpisywaniu hasła **nic się nie wyświetla**, po Enter krok „Decyzja o podpisie” kończy się „Podpis: TAK (hasła podane w terminalu)”. Potem `npx mxnb run -c … | Out-Host` (wyjście nie jest terminalem) – oczekiwany błąd „brak hasła do keystore… tryb jest nieinteraktywny” bez pytań. Na koniec `$env:MXNB_KEYSTORE_PASS = Read-Host 'Hasło'` i ponowne uruchomienie – bez menu, „hasła ze zmiennych”; w `dist\build.log` i `C:\mxnb\AIAppMobile\.mxnb\state.json` hasła nie ma (`Select-String -Path … -Pattern '<hasło>'` → brak wyników).
 
-13. **Weryfikacja keystore (T2.3):** w PowerShell w `tools\mx-native-builder` (z JDK w PATH): `npm test` – testy „keytool/jarsigner (prawdziwy JDK)” mają być `ok`, nie `# SKIP`. Potem z własnym keystore (konfiguracja z pkt 12, prawdziwy `keystore` i `alias`): kolejno (a) poprawne hasło w `$env:MXNB_KEYSTORE_PASS` → „Keystore OK: alias …, hasła poprawne, certyfikat SHA-256 …” (odcisk ma być równy `keytool -list -keystore <plik>`); (b) złe hasło keystore; (c) zły `alias` w konfiguracji; (d) dla keystore z innym hasłem klucza: `$env:MXNB_KEY_PASS = 'zle'`. Oczekiwane trzy różne komunikaty „Błąd: keystore: …” i brak kroku `[3/7]` (MxBuild nie rusza).
+13. **Weryfikacja keystore (T2.3):** w PowerShell w `tools\mx-native-builder` (z JDK w PATH): `npm test` – testy „keytool/jarsigner (prawdziwy JDK)” mają być `ok`, nie `# SKIP`. Potem z własnym keystore (konfiguracja z pkt 12, prawdziwy `keystore` i `alias`): kolejno (a) poprawne hasło w `$env:MXNB_KEYSTORE_PASS` → „Keystore OK: alias …, hasła poprawne, certyfikat SHA-256 …” (odcisk ma być równy `keytool -list -keystore <plik>`); (b) złe hasło keystore; (c) zły `alias` w konfiguracji; (d) dla keystore z innym hasłem klucza: `$env:MXNB_KEY_PASS = 'zle'`. Oczekiwane trzy różne komunikaty „Błąd: keystore: …” i brak kroku `[3/10]` (MxBuild nie rusza).
 
 14. **Build Gradle (T2.1)** – po pkt 2/3 (JDK, CMake). Konfiguracja z pkt 7 (`skipMxBuild: true` wystarczy, `signing.mode: "unsigned"` dla szybkości), w PowerShell w `tools\mx-native-builder`:
     ```powershell
     npx mxnb run -c C:\mxnb\test\build-config.json --aab
     ```
-    Oczekiwane: kroki `[1/8]`…`[8/8]`, w kroku 8 co ~15 s „Gradle: N zadań, teraz :…”, na końcu `BUILD SUCCESSFUL in …` i trzy linie `releaseApk: …\app-appstore-release-unsigned.apk`, `debugApk: …\app-appstore-debug.apk`, `releaseAab: …\app-appstore-release.aab`. Sprawdzić: `Get-ChildItem C:\mxnb\AIAppMobile\android\app\build\outputs -Recurse -Include *.apk,*.aab`. Czas pierwszego buildu i drugiego (`npx mxnb run -c … --from gradle`) proszę podać. Test błędu: w tej samej sesji `$env:ANDROID_HOME='C:\brak'` nie wystarczy (preflight to wyłapie przy pełnym uruchomieniu) – zamiast tego w `C:\mxnb\AIAppMobile\android\app\build.gradle` dopisać na końcu linię `foo()` i `npx mxnb run -c … --from gradle`. Oczekiwane: „Błąd: build Gradle nie powiódł się:” + „A problem occurred evaluating project ':app'.” + „Miejsce: Build file '…build.gradle' line: …” i podpowiedź `mxnb run --from gradle`. Po teście usunąć `foo()`. Ctrl+C w trakcie buildu: po przerwaniu w Menedżerze zadań nie powinno zostać procesów `java.exe` Gradle.
+    Oczekiwane: kroki `[1/10]`…`[10/10]`, w kroku 8 co ~15 s „Gradle: N zadań, teraz :…”, na końcu `BUILD SUCCESSFUL in …` i trzy linie `releaseApk: …\app-appstore-release-unsigned.apk`, `debugApk: …\app-appstore-debug.apk`, `releaseAab: …\app-appstore-release.aab`. Sprawdzić: `Get-ChildItem C:\mxnb\AIAppMobile\android\app\build\outputs -Recurse -Include *.apk,*.aab`. Czas pierwszego buildu i drugiego (`npx mxnb run -c … --from gradle`) proszę podać. Test błędu: w tej samej sesji `$env:ANDROID_HOME='C:\brak'` nie wystarczy (preflight to wyłapie przy pełnym uruchomieniu) – zamiast tego w `C:\mxnb\AIAppMobile\android\app\build.gradle` dopisać na końcu linię `foo()` i `npx mxnb run -c … --from gradle`. Oczekiwane: „Błąd: build Gradle nie powiódł się:” + „A problem occurred evaluating project ':app'.” + „Miejsce: Build file '…build.gradle' line: …” i podpowiedź `mxnb run --from gradle`. Po teście usunąć `foo()`. Ctrl+C w trakcie buildu: po przerwaniu w Menedżerze zadań nie powinno zostać procesów `java.exe` Gradle.
 
 15. **Podpis APK (T2.4)** – po pkt 14, z prawdziwym keystore (konfiguracja z pkt 13, `signing.mode: "sign"`), w PowerShell w `tools\mx-native-builder`:
     ```powershell
@@ -96,7 +98,7 @@ Wcześniejsze (zamknięte): (2026-12-07: interpretacja D10 w T2.2 – (a) TAK, (
     & "$env:ANDROID_HOME\build-tools\37.0.0\apksigner.bat" verify -v --print-certs --min-sdk-version 24 "<outputDir>\AIAppMobile\1.1.1-b1\release-signed.apk"
     keytool -list -keystore <keystore> -alias <alias>
     ```
-    Oczekiwane: w `npm test` test „podpis prawdziwym apksigner” = `ok` (nie SKIP); krok `[9/9] Podpis APK` kończy się „Podpisano: …release-signed.apk (v2+v3, certyfikat SHA-256 …)”; `apksigner verify` → `Verifies`, v2 `true`, v3 `true`; „Signer #1 certificate SHA-256 digest” = odcisk z `keytool` (bez dwukropków, małe litery). `android\app\build\outputs\apk\appstore\release\app-appstore-release-unsigned.apk` bez zmian. W `dist\build.log` hasła brak (`Select-String`). Opcjonalnie: instalacja `adb install -r release-signed.apk` – pełny test w T2.8.
+    Oczekiwane: w `npm test` test „podpis prawdziwym apksigner” = `ok` (nie SKIP); krok `[9/10] Podpis APK/AAB` kończy się „Podpisano: …release-signed.apk (v2+v3, certyfikat SHA-256 …)”; `apksigner verify` → `Verifies`, v2 `true`, v3 `true`; „Signer #1 certificate SHA-256 digest” = odcisk z `keytool` (bez dwukropków, małe litery). `android\app\build\outputs\apk\appstore\release\app-appstore-release-unsigned.apk` bez zmian. W `dist\build.log` hasła brak (`Select-String`). Opcjonalnie: instalacja `adb install -r release-signed.apk` – pełny test w T2.8.
 
 16. **Podpis AAB (T2.5)** – po pkt 15, w tej samej sesji PowerShell (hasło w `$env:MXNB_KEYSTORE_PASS`):
     ```powershell
@@ -108,7 +110,7 @@ Wcześniejsze (zamknięte): (2026-12-07: interpretacja D10 w T2.2 – (a) TAK, (
     ```powershell
     java -jar bundletool-all-1.18.1.jar validate --bundle="<outputDir>\AIAppMobile\1.1.1-b1\release-signed.aab"
     ```
-    Oczekiwane: w kroku `[9/9]` dwie linie „Podpisano:” (`.apk` i `.aab … jar verified`); `jarsigner -verify` → `jar verified.`; SHA256 z `keytool -printcert` = odcisk keystore; `bundletool validate` kończy się bez błędu (kod 0, wypisuje moduł `base`). Opcjonalnie wgranie `release-signed.aab` do Google Play Console (ścieżka testów wewnętrznych) – czy Play przyjmuje podpis klucza przesyłania.
+    Oczekiwane: w kroku `[9/10]` dwie linie „Podpisano:” (`.apk` i `.aab … jar verified`); `jarsigner -verify` → `jar verified.`; SHA256 z `keytool -printcert` = odcisk keystore; `bundletool validate` kończy się bez błędu (kod 0, wypisuje moduł `base`). Opcjonalnie wgranie `release-signed.aab` do Google Play Console (ścieżka testów wewnętrznych) – czy Play przyjmuje podpis klucza przesyłania.
 
 17. **Katalog wynikowy (T2.6)** – po pkt 15/16 (z podpisem i `--aab`), potem drugi raz z `--unsigned`:
     ```powershell
