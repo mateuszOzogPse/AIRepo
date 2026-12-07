@@ -290,7 +290,7 @@ $d = "$B\test\dist\AIAppMobile\1.1.1-b1"
 ```
 
 **Oczekiwane:** `[9/10]` „Podpisano: …release-signed.apk (v2+v3, certyfikat SHA-256 …, CN=mxnb test)”;
-`apksigner verify` → `Verifies`, `v2 … true`, `v3 … true`, „Signer #1 certificate SHA-256 digest” = odcisk z S0 (bez
+`apksigner verify` → `Verifies`, `v2 … true`, `v3 … true`, linia `… Signer … certificate SHA-256 digest` (np. „V3.0 Signer: certificate SHA-256 digest”) = odcisk z S0 (bez
 dwukropków, małe litery); ostatnie polecenie → `True` (APK z Gradle bez zmian).
 
 **Odeślij:** wyjście `[9/10]` i `apksigner verify`.

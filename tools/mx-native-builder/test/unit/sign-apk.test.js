@@ -87,6 +87,17 @@ test('parseApksignerVerify i normalizeDigest', () => {
   );
   assert.equal(nowy.sha256, 'abcd01');
   assert.equal(nowy.dn, 'CN=mxnb test');
+  // 37.0.0 na Windows dla APK z v3 (wynik od użytkownika): „V3.0 Signer: …”
+  const v3 = parseApksignerVerify(
+    'Verifies\r\nVerified using v2 scheme (APK Signature Scheme v2): true\r\n' +
+      'Verified using v3 scheme (APK Signature Scheme v3): true\r\nNumber of signers: 1\r\n' +
+      'V3.0 Signer: certificate DN: CN=mxnb test\r\n' +
+      'V3.0 Signer: certificate SHA-256 digest: 12e8447db9554cb5d1d17d04bd580cf1634f66fcd950a2d1735304171d52f126\r\n' +
+      'V3.0 Signer: public key SHA-256 digest: 220911bd7cc285d797ab37b69413f2128b01b4bda55479ecf80906150ef026ef\r\n',
+  );
+  assert.equal(v3.sha256, '12e8447db9554cb5d1d17d04bd580cf1634f66fcd950a2d1735304171d52f126');
+  assert.equal(v3.dn, 'CN=mxnb test');
+  assert.equal(v3.signers, 1);
 });
 
 test('signApk (atrapy, Windows): hasła przez env:, zipalign tylko gdy trzeba, weryfikacja odcisku', async () => {

@@ -76,11 +76,13 @@ export function parseApksignerVerify(output) {
     schemes,
     signers: Number(/Number of signers:\s*(\d+)/.exec(output)?.[1] ?? 0),
     // build-tools 31: „Signer #1 certificate …”; nowsze z --min-sdk-version: „Signer (minSdkVersion=24, …) certificate …”
+    // albo (37.0.0 na Windows, APK z v3): „V3.0 Signer: certificate …”
     sha256: normalizeDigest(
-      (/^Signer\b[^\r\n]*?certificate SHA-256 digest:\s*([0-9a-fA-F:]+)/m.exec(output) ??
-        /certificate SHA-256 digest:\s*([0-9a-fA-F:]+)/.exec(output))?.[1],
+      (/^(?:V[\d.]+ )?Signer\b[^\r\n]*?certificate SHA-256 digest:\s*([0-9a-fA-F:]+)/m.exec(
+        output,
+      ) ?? /certificate SHA-256 digest:\s*([0-9a-fA-F:]+)/.exec(output))?.[1],
     ),
-    dn: /^Signer\b[^\r\n]*?certificate DN:\s*(.+)/m.exec(output)?.[1]?.trim() ?? null,
+    dn: /^(?:V[\d.]+ )?Signer\b[^\r\n]*?certificate DN:\s*(.+)/m.exec(output)?.[1]?.trim() ?? null,
   };
 }
 

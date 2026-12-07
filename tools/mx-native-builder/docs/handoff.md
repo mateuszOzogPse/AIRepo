@@ -145,6 +145,16 @@ użytkownika: `mxnb run --from dist` → `C:\dev\mxnbtest\dist\AIAppMobile\1.1.1
 wolnego). `build.log` w katalogu wersji zawiera tylko sekcję ostatniego uruchomienia (tu: `--from dist`); pełny log
 buildu Gradle – w `<outputDir>\build.log`. **S6 (bez podpisu, release) – ✅.**
 
+**S7 – podpis APK na Windows – ✅ (2026-12-07):** keystore testowy `C:\Users\ca523\mxnb\keys\test.jks` (alias `app`),
+hasła z `MXNB_KEYSTORE_PASS`/`MXNB_KEY_PASS` w oknie cmd. `--from gradle`: Gradle 3m 13s (część zadań przebudowana, inna
+suma niepodpisanego APK niż w poprzednim buildzie – build Androida nie jest bajtowo powtarzalny), podpis 2,6 s,
+`release-signed.apk` v2+v3, odcisk `12e8447d…52f126` zgodny z keystore; `apksigner verify` → `Verifies`; suma
+`app-appstore-release-unsigned.apk` po podpisie = suma w raporcie (oryginał nietknięty). Znalezisko: `apksigner` 37.0.0
+dla APK z v3 wypisuje trzeci format linii – „V3.0 Signer: certificate DN: …” – i `parseApksignerVerify` nie odczytywał
+DN (komunikat „Podpisano” bez `CN=…`; odcisk łapał zapasowy wzorzec). Poprawione: wzorzec dopuszcza prefiks
+`V<wersja> `, test z wynikiem od użytkownika. Ostrzeżenie o numerze builda (1 ≤ 1) przy powtórnym buildzie – zgodnie z
+T2.7.
+
 ## Weryfikacje do wykonania przez użytkownika na Windows
 
 **Przygotowanie stacji: [`windows-setup.md`](windows-setup.md). Pełne scenariusze krok po kroku (polecenia PowerShell, oczekiwane wyniki, co odesłać): [`windows-verification.md`](windows-verification.md), S0–S11.** Poniżej – skrót; mapowanie: H1, H4, H10 → S11; H2, H3, H14 → S6; H5, H8, H11 → S1; H6 → S2; H7 → S3; H9 → S5; H12, H13 → S4; H15 → S7; H16 → S8; H17 → S9; H18 → S10.
@@ -179,7 +189,7 @@ buildu Gradle – w `<outputDir>\build.log`. **S6 (bez podpisu, release) – ✅
     & "$env:ANDROID_HOME\build-tools\37.0.0\apksigner.bat" verify -v --print-certs --min-sdk-version 24 "<outputDir>\AIAppMobile\1.1.1-b1\release-signed.apk"
     keytool -list -keystore <keystore> -alias <alias>
     ```
-    Oczekiwane: w `npm test` test „podpis prawdziwym apksigner” = `ok` (nie SKIP); krok `[9/10] Podpis APK/AAB` kończy się „Podpisano: …release-signed.apk (v2+v3, certyfikat SHA-256 …)”; `apksigner verify` → `Verifies`, v2 `true`, v3 `true`; „Signer #1 certificate SHA-256 digest” = odcisk z `keytool` (bez dwukropków, małe litery). `android\app\build\outputs\apk\appstore\release\app-appstore-release-unsigned.apk` bez zmian. W `dist\build.log` hasła brak (`Select-String`). Opcjonalnie: instalacja `adb install -r release-signed.apk` – pełny test w T2.8.
+    Oczekiwane: w `npm test` test „podpis prawdziwym apksigner” = `ok` (nie SKIP); krok `[9/10] Podpis APK/AAB` kończy się „Podpisano: …release-signed.apk (v2+v3, certyfikat SHA-256 …)”; `apksigner verify` → `Verifies`, v2 `true`, v3 `true`; linia „… Signer … certificate SHA-256 digest” = odcisk z `keytool` (bez dwukropków, małe litery). `android\app\build\outputs\apk\appstore\release\app-appstore-release-unsigned.apk` bez zmian. W `dist\build.log` hasła brak (`Select-String`). Opcjonalnie: instalacja `adb install -r release-signed.apk` – pełny test w T2.8.
 
 16. **Podpis AAB (T2.5)** – po pkt 15, w tej samej sesji PowerShell (hasło w `$env:MXNB_KEYSTORE_PASS`):
     ```powershell
