@@ -161,6 +161,14 @@ powtarzalny).
 potrzebie publikacji w Google Play. **Postęp Gradle:** komunikat skrócony do „Gradle: <bieżące zadanie>” (licznik
 zadań usunięty na prośbę użytkownika – nic nie mówił o postępie, bo łączna liczba zadań nie jest znana).
 
+**S9 na Windows (2026-12-07) – 9a, 9b, 9c (1–3) ✅:** 9a (po podpisie): 5 plików, sumy `certutil` = `checksums.sha256`,
+raport poprawny (`versionCode 1`, `v21.0.1`, toolkit `1.0.127`, `signed true`, odcisk, `CN=mxnb test`, `debug false`,
+`aab false`), `build.log` wersji bez `[1/10]`. Uwagi: `type` w `cmd` pokazuje UTF-8 raportu jako krzaczki (strona 852 –
+`chcp 65001`), krok `dist` w raporcie ma `status: running` (raport zapisywany w trakcie kroku). 9b (`--from sign
+--unsigned`): 4 pliki, `release-signed.apk` usunięty. 9c: `build-numbers.json` z `buildNumber 1`; `--strict-version` →
+błąd przed krokami; `--bump --from sign` → błąd „wymaga pełnego buildu”. Do zrobienia: 9c krok 4 (`--bump` pełny
+build → `1.1.1-b2`).
+
 ## Weryfikacje do wykonania przez użytkownika na Windows
 
 **Przygotowanie stacji: [`windows-setup.md`](windows-setup.md). Pełne scenariusze krok po kroku (polecenia PowerShell, oczekiwane wyniki, co odesłać): [`windows-verification.md`](windows-verification.md), S0–S11.** Poniżej – skrót; mapowanie: H1, H4, H10 → S11; H2, H3, H14 → S6; H5, H8, H11 → S1; H6 → S2; H7 → S3; H9 → S5; H12, H13 → S4; H15 → S7; H16 → S8 (odłożone, D17); H17 → S9; H18 → S10.
