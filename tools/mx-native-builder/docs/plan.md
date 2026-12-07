@@ -99,7 +99,7 @@ Akceptacja: brak pliku / złe hasło keystore / zły alias / złe hasło klucza 
 Opis: najnowsze build-tools; `zipalign -c -p 4` (wyrównanie tylko gdy trzeba); `apksigner sign --ks-pass env: --key-pass env:`; `apksigner verify --print-certs`.
 Akceptacja: `release-signed.apk` przechodzi verify (v2+v3), odcisk SHA-256 = certyfikat keystore, hasła niewidoczne w linii poleceń.
 
-**T2.5 Podpis AAB (`--aab`)** 🟡 (zrobione; prawdziwy jarsigner na syntetycznym AAB w chmurze; `bundletool validate` na prawdziwym AAB – Windows, pkt 16)
+**T2.5 Podpis AAB (`--aab`)** 🟡 (zrobione; prawdziwy jarsigner na syntetycznym AAB w chmurze; `bundletool validate` na prawdziwym AAB – **odłożone do kolejnej wersji, D17**)
 Opis: `jarsigner -storepass:env -keypass:env` + `jarsigner -verify`.
 Akceptacja: `jar verified`; `bundletool validate` OK.
 

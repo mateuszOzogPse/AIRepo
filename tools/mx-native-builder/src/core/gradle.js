@@ -219,7 +219,6 @@ export function createGradleStep(config, deps = {}) {
       });
 
       let lastProgress = now();
-      let tasks = 0;
       const all = [];
       const onLine = (line) => {
         all.push(line);
@@ -227,10 +226,9 @@ export function createGradleStep(config, deps = {}) {
         ctx.log(line, 'debug');
         const m = /^> Task (\S+)/.exec(line);
         if (m) {
-          tasks++;
           if (now() - lastProgress >= PROGRESS_INTERVAL_MS) {
             lastProgress = now();
-            ctx.progress({ message: `Gradle: ${tasks} zadań, teraz ${m[1]}` });
+            ctx.progress({ message: `Gradle: ${m[1]}` });
           }
         } else if (/^BUILD (SUCCESSFUL|FAILED)/.test(line)) {
           ctx.log(line);

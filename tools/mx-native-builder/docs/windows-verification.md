@@ -258,7 +258,7 @@ Get-CimInstance Win32_Process -Filter "Name='java.exe'" | Select-Object ProcessI
 
 **Oczekiwane:**
 
-- 6a: kroki `[1/10]`…`[10/10]`; w `[8/10]` co ~15 s „Gradle: N zadań, teraz :…”, `BUILD SUCCESSFUL`, linie
+- 6a: kroki `[1/10]`…`[10/10]`; w `[8/10]` co ~15 s „Gradle: :…” (bieżące zadanie), `BUILD SUCCESSFUL`, linie
   `releaseApk: …app-appstore-release-unsigned.apk` (bez `debugApk` – debug tylko z `--debug`, D8),
   `releaseAab: …app-appstore-release.aab`; `[9/10]` „Podpis pominięty (signing.mode = unsigned)”; na końcu
   „Gotowe. Wyniki: …\test\dist\AIAppMobile\1.1.1-b1”.
@@ -298,6 +298,9 @@ dwukropków, małe litery); ostatnie polecenie → `True` (APK z Gradle bez zmia
 ---
 
 ## S8. Podpis AAB i bundletool [H16]
+
+> **Odłożone (D17, 2026-12-07):** użytkownik nie weryfikuje teraz plików AAB. Do wykonania w kolejnej wersji, gdy
+> pojawi się potrzeba publikacji w Google Play. Opcja `--aab` pozostaje (testy na atrapach i syntetycznym AAB w chmurze).
 
 **Cel:** podpisany AAB przechodzi `jarsigner -verify` i `bundletool validate`.
 
