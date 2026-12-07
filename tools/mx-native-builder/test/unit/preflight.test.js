@@ -103,6 +103,14 @@ test('Node 22.13+ i 24 akceptowane bez ostrzeżenia (D4)', async () => {
   }
 });
 
+test('platforma API 37 w katalogu android-37.0 (nowsze SDK) = zainstalowana', async () => {
+  const e = env({ removeDirs: [W.join(SDK, 'platforms', 'android-37')] });
+  const isDir = e.isDir;
+  e.isDir = (p) => p === W.join(SDK, 'platforms', 'android-37.0') || isDir(p);
+  const res = await runPreflight(config(), e);
+  assert.equal(byId(res, 'sdk:platforms;android-37').status, 'ok');
+});
+
 const failures = [
   ['node', { nodeVersion: '22.11.0' }, {}, /≥ 22\.13\.0/, /nodejs\.org/],
   [

@@ -102,6 +102,11 @@ pliki z datą w przyszłości; stara CMake 3.22.1 (nowsza przez `cmake.dir` w `l
 konto `Majster.PSE` (cache `C:\Users\Majster.PSE\AppData\Local\mxnb`), a `%TEMP%` z innego okna to
 `C:\Users\ca523\…` – do wyjaśnienia przy S6 (różne konta = różne `%TEMP%`, `%LOCALAPPDATA%`, cache Gradle).
 
+**Preflight: platforma `android-37.0` (2026-12-07):** u użytkownika SDK ma platformę API 37 w
+`platforms\android-37.0` (nowsze SDK nazywa pakiet `platforms;android-37.0`), a preflight szukał tylko `android-37`
+→ fałszywy błąd. Poprawione: dla `platforms;android-N` akceptowane też `android-N.0`. Na stacji użytkownika tylko
+2,1 GB wolnego na C: – preflight słusznie blokuje (≥ 5 GB).
+
 ## Weryfikacje do wykonania przez użytkownika na Windows
 
 **Przygotowanie stacji: [`windows-setup.md`](windows-setup.md). Pełne scenariusze krok po kroku (polecenia PowerShell, oczekiwane wyniki, co odesłać): [`windows-verification.md`](windows-verification.md), S0–S11.** Poniżej – skrót; mapowanie: H1, H4, H10 → S11; H2, H3, H14 → S6; H5, H8, H11 → S1; H6 → S2; H7 → S3; H9 → S5; H12, H13 → S4; H15 → S7; H16 → S8; H17 → S9; H18 → S10.

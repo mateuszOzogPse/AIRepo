@@ -331,8 +331,14 @@ function checkAndroidSdk(config, d, P, info) {
     'bin',
     d.platform === 'win32' ? 'sdkmanager.bat' : 'sdkmanager',
   );
+  // nowsze SDK instaluje platformę API N w `platforms/android-N.0` (pakiet `platforms;android-N.0`)
+  const pkgDirs = (pkg) => {
+    const dirs = [P.join(sdk, ...pkg.split(';'))];
+    if (/^platforms;android-\d+$/.test(pkg)) dirs.push(`${dirs[0]}.0`);
+    return dirs;
+  };
   const missing = REQUIREMENTS.android.sdkPackages.filter(
-    (pkg) => !d.isDir(P.join(sdk, ...pkg.split(';'))),
+    (pkg) => !pkgDirs(pkg).some((dir) => d.isDir(dir)),
   );
   for (const pkg of REQUIREMENTS.android.sdkPackages) {
     const id = `sdk:${pkg}`;
