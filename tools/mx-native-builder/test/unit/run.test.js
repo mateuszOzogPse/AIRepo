@@ -212,3 +212,24 @@ test('mxnb run: hasło ze zmiennej nie trafia do konsoli, build.log ani state.js
   assert.match(log, /keytool -storepass \*\*\*/);
   assert.equal(JSON.parse(state).outputs.signing.verified, true);
 });
+
+test('mxnb run: złe hasło keystore → komunikat i stop przed szablonem/MxBuild', async () => {
+  await withKeystore('sign');
+  const { out, io: o } = io({
+    preflight: passingPreflight,
+    signing: { env: { MXNB_KEYSTORE_PASS: 'zle-haslo-123' } },
+    keystore: {
+      isFile: () => true,
+      run: async () => ({
+        code: 1,
+        stdout: '',
+        stderr: 'keytool error: java.io.IOException: keystore password was incorrect',
+      }),
+    },
+  });
+  o.interactive = false;
+  assert.equal(await main(['run', '-c', cfgPath], o), 1);
+  assert.match(out.stderr, /Błąd: keystore: nieprawidłowe hasło keystore .*MXNB_KEYSTORE_PASS/);
+  assert.equal(out.stdout.includes('[3/7]'), false);
+  assert.equal((out.stdout + out.stderr).includes('zle-haslo-123'), false);
+});

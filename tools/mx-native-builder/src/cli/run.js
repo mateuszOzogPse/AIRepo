@@ -9,6 +9,7 @@ import { createNativeDepsStep } from '../core/native-deps.js';
 import { createAssetsStep } from '../core/assets.js';
 import { createConfigureStep } from '../core/configure.js';
 import { createSigningStep, SigningError } from '../core/signing.js';
+import { createKeystoreVerifier, KeystoreError } from '../core/keystore.js';
 
 /**
  * Lista kroków budowania (kolejność jak w planie: krok 0 = preflight + decyzja o podpisie, przed MxBuild).
@@ -16,7 +17,10 @@ import { createSigningStep, SigningError } from '../core/signing.js';
 export function createSteps(config, deps = {}) {
   return [
     createPreflightStep(config, deps.preflight),
-    createSigningStep(config, deps.signing),
+    createSigningStep(config, {
+      verify: createKeystoreVerifier(config, deps.keystore),
+      ...deps.signing,
+    }),
     createTemplateStep(config, deps.template),
     createMxBuildStep(config, deps.mxbuild),
     createNativeDepsStep(config),
@@ -100,6 +104,9 @@ export async function runCommand({
         logger.error(`środowisko nie spełnia wymagań (${n}) – szczegóły i sposób naprawy powyżej.`);
       } else if (err.cause instanceof SigningError) {
         logger.error(`podpis: ${err.cause.message}`);
+      } else if (err.cause instanceof KeystoreError) {
+        if (err.cause.detail) logger.debug(`keystore: ${err.cause.detail}`);
+        logger.error(`keystore: ${err.cause.message} Popraw i uruchom ponownie (albo --unsigned).`);
       } else {
         logger.error(err.cause?.message ?? err.message);
       }

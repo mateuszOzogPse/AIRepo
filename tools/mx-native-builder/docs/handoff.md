@@ -1,13 +1,13 @@
 # Handoff – stan prac
 
-Ostatnia aktualizacja: 2026-12-07, M2 w toku – T2.2 zrobione.
+Ostatnia aktualizacja: 2026-12-07, M2 w toku – T2.2, T2.3 zrobione.
 
 ## Gdzie jesteśmy
 
 - ✅ **M0 (rozpoznanie) zakończone** – wyniki w `docs/research.md`, `docs/requirements.md`, `resources/`.
 - ✅ **M1 zrobione** – szczegóły w „Dziennik M1” niżej. `mxnb run` wykonuje kroki: `preflight` → `template` → `mxbuild` → `native-deps` → `assets` → `configure`; wynik dla AIAppMobile = golden (`npm run test:golden`).
-- 🟡 **M2 w toku** – szczegóły w „Dziennik M2” niżej. Zrobione: T2.2.
-- ⏭️ **Następne:** T2.3 (wczesna weryfikacja keystore) → T2.1 (Gradle) → T2.4 … Przed T2.1 przydadzą się wyniki weryfikacji 2, 3, 7 i 9 z listy niżej.
+- 🟡 **M2 w toku** – szczegóły w „Dziennik M2” niżej. Zrobione: T2.2, T2.3.
+- ⏭️ **Następne:** T2.1 (Gradle) → T2.4 … Przed T2.1 przydadzą się wyniki weryfikacji 2, 3, 7 i 9 z listy niżej.
 - Gałąź robocza poprzedniej sesji: `claude/brave-allen-5w50hb` (wypchnięta, niezmergowana do `main`). Nowa sesja powinna zacząć od tej gałęzi albo od `main` po jej zmergowaniu.
 
 ## Dziennik M1
@@ -34,6 +34,8 @@ Ostatnia aktualizacja: 2026-12-07, M2 w toku – T2.2 zrobione.
 
 - **T2.2 (decyzja o podpisie)** – `src/core/signing.js`: `decideSigning`, `SigningSecrets` (hasła tylko w pamięci; `toJSON()` → `***`), `createSigningStep`. Nowy krok pipeline'u `signing` (`[2/7] Decyzja o podpisie`) zaraz po `preflight`, przed szablonem i MxBuild. Krok ma flagę `always` (nowość w `Pipeline`): wykonuje się także przy `--from <późniejszy krok>`, bo hasła żyją tylko w pamięci bieżącego uruchomienia. Hasła trafiają do `session.signing` (obiekt przekazany jako `options` do kroków, nie do `state.json`) i są rejestrowane jako sekrety loggera; w `state.outputs.signing` jest tylko decyzja (`sign`, `source`, `reason`, `keystore`, `alias`). CLI: `--sign` / `--unsigned` (razem → błąd użycia, kod 2). Macierz: `unsigned` → bez podpisu; `sign`/`ask` + `MXNB_KEYSTORE_PASS` → podpis (brak `MXNB_KEY_PASS` → hasło keystore); `sign`/`ask` bez zmiennej w terminalu → menu [1] podaj hasła (bez echa, Enter przy haśle klucza = hasło keystore) / [2] bez podpisu / [3] przerwij; bez terminala → błąd z instrukcją (`$env:MXNB_KEYSTORE_PASS = Read-Host …`, nie `setx`) – nigdy cichy fallback. Prompter dostał `password()` (wyciszenie echa readline). Testy: 12 przypadków macierzy + menu, `--sign`/`--unsigned`, brak keystore, brak haseł w konsoli/`build.log`/`state.json`, `always` w pipeline, brak echa hasła w terminalu.
   - **Interpretacje D10 do potwierdzenia (pytanie 1 niżej):** (a) menu przy braku zmiennej pokazuje się w trybie `sign` i `ask` (D10 nie rozróżnia); (b) `ask` **bez** `signing.keystore`/`alias` w konfiguracji → budowanie bez podpisu z widocznym ostrzeżeniem (nie ma czym podpisać), a `--sign` bez keystore → błąd.
+
+- **T2.3 (weryfikacja keystore)** – `src/core/keystore.js`: `verifyKeystore` w kroku `signing` (gdy decyzja = podpis), czyli przed szablonem i MxBuild. (1) istnienie pliku; (2) `keytool -J-Duser.language=en -list -keystore … -alias … -storepass:env MXNB_KEYSTORE_PASS` – hasło keystore, alias, typ wpisu (`PrivateKeyEntry`), odcisk SHA-256 certyfikatu (zapisany w `state.outputs.signing.certSha256` – do porównania w T2.4); (3) próbny `jarsigner -storepass:env … -keypass:env MXNB_KEY_PASS -signedjar …` na minimalnym JAR-ze tworzonym w Node (`minimalJar`, `zlib.crc32`) w katalogu tymczasowym (usuwany). Hasła tylko w zmiennych środowiskowych procesu potomnego. `-J-Duser.language=en` – komunikaty JDK rozpoznawalne niezależnie od języka Windows. Narzędzia z JDK dla Gradle (`outputs.preflight.javaHomeGradle` → `javaHome.gradle` → `JAVA_HOME` → PATH). Kody błędów: `NO_FILE`, `BAD_STOREPASS` (JKS: „Keystore was tampered with, or password was incorrect”, PKCS12: „keystore password was incorrect”), `BAD_ALIAS`, `BAD_KEYPASS` (JDK 21: „key associated with app not a private key”; starsze: `UnrecoverableKeyException`/„Cannot recover key”/„Get Key failed”), `NOT_PRIVATE_KEY` (alias to certyfikat), `NOT_KEYSTORE`. Testy: atrapy + 7 przypadków na **prawdziwym** keytool/jarsigner (JDK 21 w chmurze; pomijane, gdy brak JDK w PATH), test CLI: złe hasło → stop przed `[3/7]`, hasło nie wycieka.
 
 ## Najważniejsze ustalenia z M0 (skrót)
 
@@ -65,6 +67,8 @@ Wcześniejsze (zamknięte): (2026-12-04: T1.2 – TAK → D13; `mxnb import` –
 11. **Golden na Windows (T1.14):** w `tools\mx-native-builder`: `npm run test:golden` – oczekiwane `# pass 1` i „Zgodne z golden (porównano 210 plików)”. Przy różnicach wkleić raport „plik → różnica” (jest w wyjściu testu). Pierwsze uruchomienie pobiera szablon i pakiety npm (kilka minut).
 
 12. **Menu podpisu (T2.2):** w konfiguracji z pkt 7 ustawić `signing` na `{"mode": "ask", "keystore": "<dowolny istniejący plik>", "alias": "test"}`, w nowej sesji PowerShell (bez `MXNB_KEYSTORE_PASS`) uruchomić `npx mxnb run -c C:\mxnb\test\build-config.json` i w menu wybrać 1. Oczekiwane: przy wpisywaniu hasła **nic się nie wyświetla**, po Enter krok „Decyzja o podpisie” kończy się „Podpis: TAK (hasła podane w terminalu)”. Potem `npx mxnb run -c … | Out-Host` (wyjście nie jest terminalem) – oczekiwany błąd „brak hasła do keystore… tryb jest nieinteraktywny” bez pytań. Na koniec `$env:MXNB_KEYSTORE_PASS = Read-Host 'Hasło'` i ponowne uruchomienie – bez menu, „hasła ze zmiennych”; w `dist\build.log` i `C:\mxnb\AIAppMobile\.mxnb\state.json` hasła nie ma (`Select-String -Path … -Pattern '<hasło>'` → brak wyników).
+
+13. **Weryfikacja keystore (T2.3):** w PowerShell w `tools\mx-native-builder` (z JDK w PATH): `npm test` – testy „keytool/jarsigner (prawdziwy JDK)” mają być `ok`, nie `# SKIP`. Potem z własnym keystore (konfiguracja z pkt 12, prawdziwy `keystore` i `alias`): kolejno (a) poprawne hasło w `$env:MXNB_KEYSTORE_PASS` → „Keystore OK: alias …, hasła poprawne, certyfikat SHA-256 …” (odcisk ma być równy `keytool -list -keystore <plik>`); (b) złe hasło keystore; (c) zły `alias` w konfiguracji; (d) dla keystore z innym hasłem klucza: `$env:MXNB_KEY_PASS = 'zle'`. Oczekiwane trzy różne komunikaty „Błąd: keystore: …” i brak kroku `[3/7]` (MxBuild nie rusza).
 
 ## Ograniczenia środowiska chmurowego
 

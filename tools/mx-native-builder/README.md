@@ -67,7 +67,9 @@ Decyzja zapada w kroku `signing`, zaraz po sprawdzeniu środowiska – przed dł
 | `sign`, `ask`  | nie                            | tak      | menu: [1] podaj hasła (nie są zapisywane) / [2] bez podpisu / [3] przerwij |
 | `sign`, `ask`  | nie                            | nie      | błąd (nigdy cichy fallback do wersji niepodpisanej)                        |
 
-`ask` bez `signing.keystore`/`alias` → bez podpisu z ostrzeżeniem. Hasło ustawiaj tylko w bieżącej sesji
+`ask` bez `signing.keystore`/`alias` → bez podpisu z ostrzeżeniem. Przy podpisie ten sam krok od razu sprawdza
+keystore (`keytool`, próbny `jarsigner` z JDK dla Gradle): brak pliku, złe hasło keystore, zły alias i złe hasło
+klucza dają różne komunikaty – zanim ruszy MxBuild. Hasło ustawiaj tylko w bieżącej sesji
 PowerShell, np. `$env:MXNB_KEYSTORE_PASS = Read-Host 'Hasło keystore'` – nie przez `setx` (zapisuje jawny tekst
 w rejestrze). Hasła są maskowane (`***`) w konsoli i `build.log` i nie trafiają do `.mxnb/state.json`.
 

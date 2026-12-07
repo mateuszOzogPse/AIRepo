@@ -91,7 +91,7 @@ Akceptacja: na Windows powstają `apk\appstore\release\app-appstore-release-unsi
 Opis: wg D9/D10 w `decisions.md`. Krok `signing` (po `preflight`, przed MxBuild; `always` – wykonywany także przy `--from`), opcje `--sign` / `--unsigned`, hasła tylko w pamięci.
 Akceptacja: macierz testów tryb (3) × zmienne (2) × TTY (2) = 12 przypadków z oczekiwanym wynikiem.
 
-**T2.3 Wczesna weryfikacja keystore** ⬜
+**T2.3 Wczesna weryfikacja keystore** ✅ (przetestowane na prawdziwym keytool/jarsigner JDK 21 w chmurze; Windows – pkt 13 listy weryfikacji)
 Opis: przed MxBuild `keytool -list -storepass:env` (hasło + alias) i testowy `jarsigner -keypass:env` na pliku tymczasowym (hasło klucza).
 Akceptacja: brak pliku / złe hasło keystore / zły alias / złe hasło klucza → 4 różne komunikaty przed MxBuild.
 
