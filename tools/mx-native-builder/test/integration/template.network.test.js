@@ -12,14 +12,18 @@ import {
   selectTemplateVersion,
   downloadTemplate,
   extractTemplate,
+  REMOVED_TEMPLATE_ENTRIES,
 } from '../../src/core/template.js';
 
 const enabled = process.env.MXNB_NETWORK_TESTS === '1';
 
+// .git – metadane klonu; REMOVED_TEMPLATE_ENTRIES (.github) – narzędzie celowo usuwa je po rozpakowaniu (T1.14)
+const IGNORED_TOP = new Set(['.git', ...REMOVED_TEMPLATE_ENTRIES]);
+
 async function listFiles(root, rel = '') {
   const out = [];
   for (const e of await readdir(path.join(root, rel), { withFileTypes: true })) {
-    if (e.name === '.git') continue;
+    if (!rel && IGNORED_TOP.has(e.name)) continue;
     const r = path.join(rel, e.name);
     if (e.isDirectory()) out.push(...(await listFiles(root, r)));
     else out.push(r.split(path.sep).join('/'));
@@ -28,7 +32,7 @@ async function listFiles(root, rel = '') {
 }
 
 test(
-  'GitHub: Mendix 11.17.0 → v21.x; pobrane drzewo v21.0.1 = tag v21.0.1',
+  'GitHub: Mendix 11.17.0 → v21.x; pobrane drzewo v21.0.1 = tag v21.0.1 (bez .github)',
   { skip: !enabled, timeout: 600000 },
   async () => {
     const tmp = await mkdtemp(path.join(os.tmpdir(), 'mxnb net '));
@@ -50,6 +54,8 @@ test(
       execFileSync(
         'git',
         [
+          '-c',
+          'advice.detachedHead=false',
           'clone',
           '-q',
           '--depth',

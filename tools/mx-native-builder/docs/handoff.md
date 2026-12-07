@@ -75,8 +75,10 @@ w `C:\Program Files\Mendix\11.17.0`. Pierwsze `npm test` (PowerShell, JDK poza P
 odcisk certyfikatu w innym formacie niż 31 (w chmurze), parser zwracał `null`. Poprawione (parser przyjmuje
 „Signer #1 …” i „Signer (minSdkVersion=…) …”, a brak odcisku daje komunikat z liniami wyniku `apksigner`) – czeka na
 ponowne `npm test` u użytkownika. **Po poprawce (0795a26): 209 pass, 0 fail, 0 skipped na Windows** (prawdziwe
-keytool/jarsigner, zipalign i apksigner z build-tools 37.0.0) – S1 `npm test` ✅; lint, format, `test:network`,
-`test:golden` – do odesłania. Wnioski z konfiguracji (detached HEAD, PATH, cmd vs PowerShell, NativeCommandError)
+keytool/jarsigner, zipalign i apksigner z build-tools 37.0.0) – S1 `npm test` ✅; lint, format, `test:golden` – do
+odesłania. `test:network` na Windows: fail – test porównywał z pełnym klonem, a od T1.14 narzędzie usuwa `.github`
+(13 plików różnicy); test poprawiony (pomija `REMOVED_TEMPLATE_ENTRIES`, bez komunikatu „detached HEAD” z
+`git clone`), w chmurze `pass 1` – czeka na powtórzenie u użytkownika. Wnioski z konfiguracji (detached HEAD, PATH, cmd vs PowerShell, NativeCommandError)
 → osobna instrukcja użytkownika [`windows-setup.md`](windows-setup.md); S6a zmienione na JDK 21.
 
 Wcześniejsze (zamknięte): (2026-12-07: interpretacja D10 w T2.2 – (a) TAK, (b) TAK → D16. 2026-12-04: T1.2 – TAK → D13; `mxnb import` – NIE → D14. 2026-12-07: zależności cross-spawn, ajv, tar@8, jimp – zatwierdzone → D15.)
