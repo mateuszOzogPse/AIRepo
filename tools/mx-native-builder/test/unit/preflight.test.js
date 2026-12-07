@@ -96,8 +96,15 @@ test('kompletne środowisko → wszystko OK, tabela podsumowania', async () => {
   assert.equal(table.includes('Naprawa'), false);
 });
 
+test('Node 22.13+ i 24 akceptowane bez ostrzeżenia (D4)', async () => {
+  for (const v of ['22.13.0', '22.23.5', '24.11.0']) {
+    const res = await runPreflight(config(), env({ nodeVersion: v }));
+    assert.equal(byId(res, 'node').status, 'ok', v);
+  }
+});
+
 const failures = [
-  ['node', { nodeVersion: '22.11.0' }, {}, /≥ 24/, /nodejs\.org/],
+  ['node', { nodeVersion: '22.11.0' }, {}, /≥ 22\.13\.0/, /nodejs\.org/],
   [
     'mendix',
     {

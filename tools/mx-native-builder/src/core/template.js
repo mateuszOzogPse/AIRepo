@@ -145,7 +145,7 @@ async function writeJsonAtomic(file, data) {
 function networkHint(err) {
   return (
     `${err.message}. Sprawdź połączenie z internetem. Za firmowym proxy ustaw zmienne HTTPS_PROXY ` +
-    `i NODE_USE_ENV_PROXY=1 (Node ≥ 24).`
+    `i NODE_USE_ENV_PROXY=1 (Node 24 albo 22.21+).`
   );
 }
 

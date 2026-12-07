@@ -26,7 +26,7 @@ T1.14 → T2.2 → T2.3 → T2.1 → T2.4 → T2.5 → T2.6 → T2.7 → T2.8 �
 ## M1 – szkielet i konfiguracja projektu natywnego
 
 **T1.1 Szkielet narzędzia** 🟡 (zrobione na Linux; `npx mxnb --help` na Windows – weryfikacja użytkownika)
-Opis: `tools/mx-native-builder` – `package.json` (Node ≥ 24, ESM), testy `node:test`, ESLint + Prettier, CLI `bin/mxnb.js` (`init | run | --help | --version`), zalążek README.
+Opis: `tools/mx-native-builder` – `package.json` (Node ≥ 24, ESM; od 2026-12-07 ≥ 22.13 – D4), testy `node:test`, ESLint + Prettier, CLI `bin/mxnb.js` (`init | run | --help | --version`), zalążek README.
 Akceptacja: `npm test` zielony; `npx mxnb --help` wypisuje polecenia na Windows i Linux.
 
 **T1.2 Przeniesienie projektu referencyjnego** ✅ (D13)

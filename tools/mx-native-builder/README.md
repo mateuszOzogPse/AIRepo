@@ -11,7 +11,7 @@ natywny (native-template), buduje APK Androida przez Gradle i opcjonalnie go pod
 
 ## Wymagania
 
-- Node.js ≥ 24 (Windows lub Linux),
+- Node.js ≥ 22.13 (22 LTS lub 24 LTS; Windows lub Linux),
 - do budowania aplikacji: Mendix Studio Pro 11.17 (MxBuild), JDK, Android SDK – szczegóły w
   [`docs/requirements.md`](docs/requirements.md).
 

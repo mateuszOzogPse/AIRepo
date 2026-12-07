@@ -5,6 +5,9 @@ import { compareVersions, parseJavaVersion } from './versions.js';
 import { readMendixVersion } from './mendix-project.js';
 import { runProcess } from './process.js';
 
+/** Minimalna wersja Node.js (D4). */
+export const MIN_NODE = '22.13.0';
+
 export const REQUIREMENTS = JSON.parse(
   readFileSync(new URL('../../resources/requirements.json', import.meta.url), 'utf8'),
 );
@@ -94,7 +97,8 @@ export async function runPreflight(config, deps = {}) {
   const skipMx = Boolean(config.mendix?.skipMxBuild);
 
   // --- Node.js ---
-  const nodeReq = REQUIREMENTS.node.nvmrc;
+  // D4 (zmiana 2026-12-07): Node ≥ 22; 22.13 – pierwsza 22.x z `node:sqlite` bez flagi (odczyt .mpr).
+  const nodeReq = MIN_NODE;
   if (compareVersions(d.nodeVersion, nodeReq) >= 0) {
     results.push(ok('node', 'Node.js', d.nodeVersion));
   } else {
@@ -104,7 +108,7 @@ export async function runPreflight(config, deps = {}) {
         'Node.js',
         d.nodeVersion,
         `wymagana wersja ≥ ${nodeReq}, zainstalowana ${d.nodeVersion}`,
-        `zainstaluj Node.js ${nodeReq} LTS z https://nodejs.org (albo nvm-windows: nvm install ${nodeReq} && nvm use ${nodeReq})`,
+        `zainstaluj Node.js 22 LTS (najnowszą 22.x) lub 24 LTS z https://nodejs.org (albo nvm-windows: nvm install 22 && nvm use 22)`,
       ),
     );
   }

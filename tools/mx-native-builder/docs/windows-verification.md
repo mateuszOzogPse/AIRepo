@@ -39,7 +39,7 @@ tylko do tych scenariuszy). Zanotuj odcisk SHA-256 – porównujemy go w S4, S7,
 **Cel:** wszystkie testy przechodzą na Windows, łącznie z tymi, które w chmurze są pomijane (`.bat`, prawdziwe
 keytool/jarsigner, prawdziwy zipalign/apksigner z `ANDROID_HOME`).
 
-**Warunki** (inaczej część testów jest pomijana – `skipped` > 0): Node 24, JDK w PATH, `ANDROID_HOME` z
+**Warunki** (inaczej część testów jest pomijana – `skipped` > 0): Node ≥ 22.13, JDK w PATH, `ANDROID_HOME` z
 `build-tools\37.0.0` – **w tym samym oknie**, w którym uruchamiasz testy (patrz [`windows-setup.md`](windows-setup.md)).
 
 ```powershell

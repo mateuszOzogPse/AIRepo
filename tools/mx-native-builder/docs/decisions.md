@@ -7,7 +7,7 @@ Decyzje podjęte z użytkownikiem. Zmiana którejkolwiek wymaga jego zgody.
 | D1 | 2026-12-04 | Pierwsza wersja: **tylko Android**. iOS w kolejnych wersjach. | Decyzja użytkownika |
 | D2 | 2026-12-04 | Docelowo **Windows** (stacja deweloperska), uruchamiane jako skrypt/CLI. | Decyzja użytkownika |
 | D3 | 2026-12-04 | Wersja Mendix na start: **11.17** → native-template **21.x** (wybór wersji szablonu automatycznie z `mendix_version.json`, nie na sztywno). | Projekt AIAppMobile jest w 11.17.0 |
-| D4 | 2026-12-04 | Technologia: **Node.js** (≥ 24, ESM), nie Bash. | Node i tak wymagany przez szablon; działa natywnie na Windows; rdzeń da się użyć w GUI |
+| D4 | 2026-12-04, zm. 2026-12-07 | Technologia: **Node.js** (≥ 22, ESM), nie Bash. **Zmiana 2026-12-07:** było ≥ 24; Node 22 akceptowany bez ostrzeżenia (technicznie ≥ 22.13 – `node:sqlite` bez flagi). | Node i tak wymagany przez szablon (`engines: >=18`, `.nvmrc` = 24); działa natywnie na Windows; rdzeń da się użyć w GUI. Zmiana: użytkownik zostaje na Node 22, testy 209/209 przeszły na 22.23.5 |
 | D5 | 2026-12-04 | Lokalizacja: **`tools/mx-native-builder`** w tym repozytorium. | Decyzja użytkownika |
 | D6 | 2026-12-04 | Architektura: rdzeń (`src/core`) emitujący zdarzenia postępu + cienkie CLI; w **v2 GUI (Electron)** na tym samym rdzeniu. | Użytkownik chce GUI w kolejnej wersji |
 | D7 | 2026-12-04 | Konfiguracja projektu natywnego przez **gotowe narzędzia Mendixa**: `npm install` + `npm run configure` (`@mendix/native-mobile-toolkit`, wersja przypięta). Nie odtwarzamy logiki toolkitu. | Potwierdzone w T0.3: toolkit odtwarza 100% zmian Androida |

@@ -56,7 +56,7 @@ Plik obecny w gicie, ale nie na dysku: `git checkout -- tools/mx-native-builder/
 ## 2. Wymagane programy
 
 ```powershell
-node --version          # v24.x (wymagane ≥ 24)
+node --version          # v22.13 lub nowszy (22 LTS albo 24 LTS)
 git --version
 java -version
 $env:ANDROID_HOME
@@ -66,7 +66,7 @@ Get-ChildItem "C:\Program Files\Eclipse Adoptium", "C:\Program Files\Java", "C:\
 
 | Program               | Wymaganie                                                                                                                     |
 | --------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| Node.js               | **24.x** (`engines` narzędzia, `.nvmrc` szablonu). Node 22 → sprawdzenie środowiska zgłosi błąd. Instalator `.msi` z https://nodejs.org (24 LTS) albo nvm-windows (`nvm install 24`, `nvm use 24`), potem nowe okno i `npm install` |
+| Node.js               | **≥ 22.13** (22 LTS albo 24 LTS, D4). Starsza wersja → sprawdzenie środowiska zgłosi błąd; aktualizacja: instalator `.msi` z https://nodejs.org albo nvm-windows (`nvm install 22`), potem nowe okno i `npm install` |
 | git                   | dowolna aktualna                                                                                                              |
 | JDK                   | `keytool`, `jarsigner`, `java` w PATH (testy podpisu). Do Gradle ≥ 17 (zalecany 17, sprawdzamy też 21). Dla MxBuild – JDK ustawiony w Studio Pro (patrz niżej) |
 | Studio Pro            | 11.17.0 – katalog `C:\Program Files\Mendix\11.17.0` (autodetekcja `mxbuild.exe` go znajduje)                                   |
@@ -226,7 +226,7 @@ Polecenia PowerShell bez prostych odpowiedników (`Get-FileHash`, `ConvertFrom-J
 | Czerwona ramka „NativeCommandError” z normalną treścią                                    | PowerShell 5.1 oznacza tak wyjście programów na stderr przy `2>&1` – nie błąd                                                                           |
 | `$repo` wskazuje `C:\`, polecenia `npx mxnb` nie działają                                | zmienne ustawione / polecenia uruchomione w katalogu głównym repozytorium zamiast w `tools\mx-native-builder`                                          |
 | `npm test`: `skipped 9`                                                                   | brak JDK w PATH w tym oknie (krok „3. JDK w PATH”) – pomijane testy prawdziwego keytool/jarsigner/apksigner                                                        |
-| Sprawdzenie środowiska: Node.js – „wymagana wersja ≥ 24”                                  | zainstalowany Node 22 – zainstaluj Node 24 (krok „2. Wymagane programy”), nowe okno, `npm install`                                                                        |
+| Sprawdzenie środowiska: Node.js – „wymagana wersja ≥ 22.13.0”                             | Node starszy niż 22.13 – zaktualizuj Node (krok „2. Wymagane programy”), nowe okno, `npm install`                                                                        |
 | Sprawdzenie środowiska: Android SDK nie znaleziony                                        | puste `ANDROID_HOME` – `setx ANDROID_HOME "<ścieżka SDK>"` + nowe okno (krok „4. Ustawienia na stałe”) albo `androidHome` w `build-config.json`                             |
 | Ustawione zmienne / PATH „znikają”                                                        | `$env:…`, `$B`, `set …` działają tylko w bieżącym oknie – ustaw ponownie albo na stałe (krok „4. Ustawienia na stałe”)                                                      |
 | Zapis do `C:\mxnb` – EPERM / brak uprawnień                                              | używaj `%USERPROFILE%\mxnb` (`$B`)                                                                                                                     |

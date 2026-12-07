@@ -6,7 +6,7 @@
 |---|---|---|
 | Mendix Studio Pro / MxBuild | 11.17.0 | `C:\Program Files\Mendix\11.17.0\modeler\mxbuild.exe` |
 | JDK dla MxBuild | 25 | `mendixJavaVersion = 25` w projekcie (ustawienie aplikacji) |
-| Node.js | 24 (`.nvmrc`) | `engines: >=18`; `.npmrc` szablonu: `legacy-peer-deps=true` |
+| Node.js | 24 (`.nvmrc`) | `engines: >=18`; `.npmrc` szablonu: `legacy-peer-deps=true`. **mxnb: ≥ 22.13** (D4) |
 | Gradle | 9.4.1 | z wrappera szablonu (`gradlew.bat`), pobierany automatycznie |
 | JDK dla Gradle | 17 (zalecane) | kod kompilowany do Java 17 (`sourceCompatibility`, `jvmTarget`) |
 | Android SDK Platform | 37 | `compileSdkVersion = 37` |
@@ -31,7 +31,7 @@ Dostęp sieciowy podczas buildu: `github.com`, `api.github.com` (lista wydań sz
 1. **JDK dla Gradle:** czy build przechodzi na JDK 25 (ten sam co dla MxBuild), czy wymaga JDK 17. Kotlin 2.2.0 z szablonu może nie obsługiwać uruchomienia na JDK 25. Narzędzie będzie miało dwa osobne ustawienia: `javaHome.mxbuild` i `javaHome.gradle`.
 2. **CMake:** czy Gradle sam dociąga wymaganą wersję CMake, czy trzeba ją doinstalować (`cmake;3.x`).
 
-Za firmowym proxy: `HTTPS_PROXY=http://proxy:port` oraz `NODE_USE_ENV_PROXY=1` (Node ≥ 24 – bez tego wbudowany `fetch` ignoruje proxy). Opcjonalnie `GITHUB_TOKEN` (podnosi limit GitHub API z 60 do 5000 zapytań/h; maskowany w logach).
+Za firmowym proxy: `HTTPS_PROXY=http://proxy:port` oraz `NODE_USE_ENV_PROXY=1` (Node 24 albo 22.21+ – bez tego wbudowany `fetch` ignoruje proxy). Opcjonalnie `GITHUB_TOKEN` (podnosi limit GitHub API z 60 do 5000 zapytań/h; maskowany w logach).
 
 ## Ograniczenia Windows
 

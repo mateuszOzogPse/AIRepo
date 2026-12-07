@@ -189,9 +189,12 @@ test('mxnb run: preflight z błędem → kod 1, instrukcja naprawy, bez dublowan
   const { out, io: o } = io({ preflight: { ...passingPreflight, nodeVersion: '20.0.0' } });
   assert.equal(await main(['run', '-c', cfgPath], o), 1);
   const all = out.stdout + out.stderr;
-  assert.match(out.stdout, /Node\.js: wymagana wersja ≥ 24.*\n\s+Naprawa: zainstaluj Node\.js/);
+  assert.match(
+    out.stdout,
+    /Node\.js: wymagana wersja ≥ 22\.13\.0.*\n\s+Naprawa: zainstaluj Node\.js/,
+  );
   assert.match(out.stderr, /Błąd: środowisko nie spełnia wymagań \(1\)/);
-  assert.equal(all.match(/wymagana wersja ≥ 24/g).length, 1);
+  assert.equal(all.match(/wymagana wersja ≥ 22\.13\.0/g).length, 1);
   assert.equal(out.stdout.includes('--from'), false);
 });
 
