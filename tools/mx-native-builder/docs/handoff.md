@@ -40,7 +40,7 @@ Ostatnia aktualizacja: 2026-12-07, M1 zrobione (T1.1–T1.14); `npm test` zielon
 
 ## Otwarte pytania do użytkownika
 
-Brak. (2026-12-04: T1.2 – TAK → D13; `mxnb import` – NIE → D14.)
+Brak. (2026-12-04: T1.2 – TAK → D13; `mxnb import` – NIE → D14. 2026-12-07: zależności cross-spawn, ajv, tar@8, jimp – zatwierdzone → D15.)
 
 ## Weryfikacje do wykonania przez użytkownika na Windows
 

@@ -18,6 +18,7 @@ Decyzje podjęte z użytkownikiem. Zmiana którejkolwiek wymaga jego zgody.
 | D12 | 2026-12-04 | Natywne zależności z **wyniku MxBuild** (`deployment/native/widgets/*.json`, `javascript-actions/`), nie z `.mpk`. | Wynik T0.1 |
 | D13 | 2026-12-04 | **Przenieść** projekt golden z katalogu głównego do `tools/mx-native-builder/test/golden/AIAppMobile` (`git mv`, zadanie T1.2). | Akceptacja propozycji P1 |
 | D14 | 2026-12-04 | **Nie robimy** polecenia `mxnb import` (odczyt `MendixProject/nativemobile/.config`). Konfiguracja tylko przez `mxnb init` / ręczną edycję `build-config.json`. | Odrzucenie propozycji P2 |
+| D15 | 2026-12-07 | Zależności runtime (wszystkie w czystym JS, bez kompilacji natywnej): **`cross-spawn@7`** (uruchamianie `.bat`/`.cmd` na Windows z poprawnym escapowaniem), **`ajv@8`** (walidacja `build-config.json` wg JSON Schema), **`tar@8`** (rozpakowanie native-template; v8 – v7 ma znane podatności), **`jimp@1`** (generowanie ikon i ekranów startowych; zamiast `sharp` z natywnymi binariami). Kolejne zależności – za zgodą użytkownika. | Decyzja użytkownika (zatwierdzenie zależności dodanych w M1) |
 
 ## Propozycje oczekujące na akceptację
 
