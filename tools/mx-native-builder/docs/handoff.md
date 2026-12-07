@@ -134,6 +134,14 @@ maks. 25 linii po 300 znaków – wcześniej setki KB wierszy clang++ na konsoli
 pole `debugApk` w schemacie konfiguracji, `build.debug` w `build-report.json`, ostrzeżenie o `http://` wskazuje
 `--debug`; README, plan, windows-verification (S6, S9, S10), e2e-checklist, przykład konfiguracji.
 
+**Czwarty build Gradle (S6, 2026-12-07) – ✅ `BUILD SUCCESSFUL in 45m 9s`:** pełne uruchomienie (bez `--from` – katalog
+roboczy wyczyszczony przy zwalnianiu miejsca), okno administratora, JDK 21, `skipMxBuild`, bez podpisu, tylko release,
+29,5 GB wolnego przed buildem. Kroki 1–7 ok. 70 s (szablon z cache, `npm install` + toolkit 67 s), Gradle 2710 s, 1280
+zadań. Powstał `app-appstore-release-unsigned.apk`. Krok `dist` padł: schemat `build-report.json` wymagał
+`artifacts` `minItems: 2` (pozostałość po starym D8 – release + debug). Poprawione na `minItems: 1` + test „tylko
+release” (jeden artefakt, raport zgodny ze schematem, stary `debug.apk` usunięty). Do potwierdzenia u użytkownika:
+`mxnb run --from dist` i zawartość katalogu wynikowego.
+
 ## Weryfikacje do wykonania przez użytkownika na Windows
 
 **Przygotowanie stacji: [`windows-setup.md`](windows-setup.md). Pełne scenariusze krok po kroku (polecenia PowerShell, oczekiwane wyniki, co odesłać): [`windows-verification.md`](windows-verification.md), S0–S11.** Poniżej – skrót; mapowanie: H1, H4, H10 → S11; H2, H3, H14 → S6; H5, H8, H11 → S1; H6 → S2; H7 → S3; H9 → S5; H12, H13 → S4; H15 → S7; H16 → S8; H17 → S9; H18 → S10.

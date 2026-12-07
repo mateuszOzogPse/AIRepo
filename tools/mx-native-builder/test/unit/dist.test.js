@@ -35,15 +35,15 @@ const config = () => ({
   },
 });
 
-async function gradleOutputs({ aab = false } = {}) {
+async function gradleOutputs({ aab = false, debug = true } = {}) {
   const out = path.join(tmp, 'work', 'outputs');
   await mkdir(out, { recursive: true });
   const files = {
     releaseApk: ['app-appstore-release-unsigned.apk', 'RELEASE'],
-    debugApk: ['app-appstore-debug.apk', 'DEBUG'],
+    ...(debug ? { debugApk: ['app-appstore-debug.apk', 'DEBUG'] } : {}),
     ...(aab ? { releaseAab: ['app-appstore-release.aab', 'AAB'] } : {}),
   };
-  const res = { tasks: ['assembleAppstoreRelease', 'assembleAppstoreDebug'] };
+  const res = { tasks: ['assembleAppstoreRelease', ...(debug ? ['assembleAppstoreDebug'] : [])] };
   for (const [k, [name, content]] of Object.entries(files)) {
     await writeFile(path.join(out, name), content);
     res[k] = path.join(out, name);
@@ -186,6 +186,33 @@ test('z podpisem i AAB: komplet plików, odcisk w raporcie; ponowny build bez po
     'debug.apk',
     'release-unsigned.apk',
   ]);
+});
+
+test('domyślnie (D8) tylko release: jeden artefakt, raport zgodny ze schematem; stary debug.apk usunięty', async () => {
+  const cfg = config();
+  const dir = path.join(tmp, 'dist', 'App', '1.4.0-b12');
+  await mkdir(dir, { recursive: true });
+  await writeFile(path.join(dir, 'debug.apk'), 'OLD-DEBUG');
+  const res = await run(
+    cfg,
+    baseOutputs(await gradleOutputs({ debug: false }), {
+      signing: { sign: false, reason: 'signing.mode = unsigned' },
+      sign: { signed: false },
+    }),
+  );
+  assert.equal(res.dir, dir);
+  assert.deepEqual((await readdir(dir)).sort(), [
+    'build-report.json',
+    'checksums.sha256',
+    'release-unsigned.apk',
+  ]);
+  const report = JSON.parse(await readFile(path.join(dir, 'build-report.json'), 'utf8'));
+  assert.deepEqual(validateReport(report), []);
+  assert.equal(report.build.debug, false);
+  assert.deepEqual(
+    report.artifacts.map((a) => a.file),
+    ['release-unsigned.apk'],
+  );
 });
 
 test('validateReport wykrywa błędy; brak wyników Gradle → błąd kroku', async () => {
