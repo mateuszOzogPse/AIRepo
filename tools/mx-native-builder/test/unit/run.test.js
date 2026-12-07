@@ -1,6 +1,6 @@
 import { test, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, rm, writeFile, readFile, mkdir } from 'node:fs/promises';
+import { mkdtemp, rm, writeFile, readFile, mkdir, readdir } from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
 import * as tar from 'tar';
 import { tarballUrl } from '../../src/core/template.js';
@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import os from 'node:os';
 import path from 'node:path';
 import { main } from '../../src/cli/main.js';
+import { validateReport } from '../../src/core/dist.js';
 
 const MPR = fileURLToPath(new URL('../../../../MendixProject/AIAppMobile.mpr', import.meta.url));
 let tmp;
@@ -62,10 +63,10 @@ const passingPreflight = {
 test('mxnb run --dry-run pokazuje kroki i nic nie tworzy', async () => {
   const { out, io: o } = io();
   assert.equal(await main(['run', '-c', cfgPath, '--dry-run'], o), 0, out.stderr);
-  assert.match(out.stdout, /\[1\/9\] Sprawdzenie środowiska \(dry-run/);
+  assert.match(out.stdout, /\[1\/10\] Sprawdzenie środowiska \(dry-run/);
   assert.match(
     out.stdout,
-    /zaplanowane kroki: preflight, signing, template, mxbuild, native-deps, assets, configure, gradle, sign/,
+    /zaplanowane kroki: preflight, signing, template, mxbuild, native-deps, assets, configure, gradle, sign, dist/,
   );
   assert.equal(existsSync(path.join(tmp, 'work')), false);
   assert.equal(existsSync(path.join(tmp, 'dist')), false);
@@ -146,6 +147,38 @@ test('mxnb run: preflight OK → kod 0, build.log i stan zapisane', async () => 
   assert.deepEqual(state.outputs.sign, { signed: false });
   assert.match(out.stdout, /Podpis pominięty \(signing.mode = unsigned\)/);
   assert.match(out.stdout, /BUILD SUCCESSFUL/);
+  const dist = path.join(tmp, 'dist', 'App', '1.0.0-b1');
+  assert.deepEqual((await readdir(dist)).sort(), [
+    'build-report.json',
+    'build.log',
+    'checksums.sha256',
+    'debug.apk',
+    'release-unsigned.aab',
+    'release-unsigned.apk',
+  ]);
+  const report = JSON.parse(await readFile(path.join(dist, 'build-report.json'), 'utf8'));
+  assert.deepEqual(validateReport(report), []);
+  assert.equal(report.template.version, 'v21.0.1');
+  assert.equal(report.toolkit.version, '1.0.127');
+  assert.equal(report.signing.signed, false);
+  assert.deepEqual(
+    report.steps.map((x) => x.id),
+    [
+      'preflight',
+      'signing',
+      'template',
+      'mxbuild',
+      'native-deps',
+      'assets',
+      'configure',
+      'gradle',
+      'sign',
+      'dist',
+    ],
+  );
+  const distLog = await readFile(path.join(dist, 'build.log'), 'utf8');
+  assert.match(distLog, /Gotowe\. Wyniki:/);
+  assert.match(out.stdout, /Gotowe\. Wyniki: .*1\.0\.0-b1/);
   assert.equal(
     await readFile(path.join(tmp, 'work', 'App', '.template_version'), 'utf8'),
     'v21.0.1',
@@ -191,8 +224,8 @@ test('mxnb run: ask bez haseł w trybie nieinteraktywnym → błąd przed MxBuil
     o.interactive = false;
     assert.equal(await main(['run', '-c', cfgPath], o), 1);
     assert.match(out.stderr, /Błąd: podpis: brak hasła do keystore.*nieinteraktywny/s);
-    assert.match(out.stdout, /\[2\/9\] Decyzja o podpisie/);
-    assert.equal(out.stdout.includes('[3/9]'), false, 'szablon/MxBuild nie mogą ruszyć');
+    assert.match(out.stdout, /\[2\/10\] Decyzja o podpisie/);
+    assert.equal(out.stdout.includes('[3/10]'), false, 'szablon/MxBuild nie mogą ruszyć');
     assert.equal(out.stdout.includes('--from'), false);
   } finally {
     if (saved !== undefined) process.env.MXNB_KEYSTORE_PASS = saved;
@@ -259,6 +292,6 @@ test('mxnb run: złe hasło keystore → komunikat i stop przed szablonem/MxBuil
   o.interactive = false;
   assert.equal(await main(['run', '-c', cfgPath], o), 1);
   assert.match(out.stderr, /Błąd: keystore: nieprawidłowe hasło keystore .*MXNB_KEYSTORE_PASS/);
-  assert.equal(out.stdout.includes('[3/9]'), false);
+  assert.equal(out.stdout.includes('[3/10]'), false);
   assert.equal((out.stdout + out.stderr).includes('zle-haslo-123'), false);
 });

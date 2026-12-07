@@ -215,3 +215,22 @@ test('krok always nie blokuje wznowienia, gdy wcześniej nie został ukończony'
   await new Pipeline({ steps, workDir: tmp }).run({ from: 'c' });
   assert.deepEqual(calls, ['b', 'c']);
 });
+
+test('ctx.steps(): stan wcześniejszych kroków w kolejności pipeline’u', async () => {
+  let seen;
+  const steps = makeSteps([], {
+    c: async (ctx) => {
+      seen = ctx.steps();
+    },
+  });
+  await new Pipeline({ steps, workDir: tmp }).run();
+  assert.deepEqual(
+    seen.map((s) => [s.id, s.status]),
+    [
+      ['a', 'done'],
+      ['b', 'done'],
+      ['c', 'running'],
+    ],
+  );
+  assert.equal(typeof seen[0].durationMs, 'number');
+});

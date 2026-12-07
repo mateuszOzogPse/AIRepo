@@ -1,13 +1,13 @@
 # Handoff – stan prac
 
-Ostatnia aktualizacja: 2026-12-07, M2 w toku – T2.2, T2.3, T2.1, T2.4, T2.5 zrobione (T2.1, T2.4, T2.5 czekają na weryfikację na Windows).
+Ostatnia aktualizacja: 2026-12-07, M2 w toku – T2.2, T2.3, T2.1, T2.4, T2.5, T2.6 zrobione (T2.1, T2.4–T2.6 czekają na weryfikację na Windows).
 
 ## Gdzie jesteśmy
 
 - ✅ **M0 (rozpoznanie) zakończone** – wyniki w `docs/research.md`, `docs/requirements.md`, `resources/`.
 - ✅ **M1 zrobione** – szczegóły w „Dziennik M1” niżej. `mxnb run` wykonuje kroki: `preflight` → `template` → `mxbuild` → `native-deps` → `assets` → `configure`; wynik dla AIAppMobile = golden (`npm run test:golden`).
-- 🟡 **M2 w toku** – szczegóły w „Dziennik M2” niżej. Zrobione: T2.2, T2.3, T2.1 (🟡 – build na Windows, pkt 14), T2.4 (🟡 – prawdziwy APK na Windows, pkt 15), T2.5 (🟡 – `bundletool validate`, pkt 16).
-- ⏭️ **Następne:** T2.6 (katalog wynikowy i raport) → T2.7 → T2.8. Przed T2.1 przydadzą się wyniki weryfikacji 2, 3, 7 i 9 z listy niżej.
+- 🟡 **M2 w toku** – szczegóły w „Dziennik M2” niżej. Zrobione: T2.2, T2.3, T2.1 (🟡 – build na Windows, pkt 14), T2.4 (🟡 – prawdziwy APK na Windows, pkt 15), T2.5 (🟡 – `bundletool validate`, pkt 16), T2.6 (🟡 – `certutil`, pkt 17).
+- ⏭️ **Następne:** T2.7 (numer builda) → T2.8. Przed T2.1 przydadzą się wyniki weryfikacji 2, 3, 7 i 9 z listy niżej.
 - Gałąź robocza poprzedniej sesji: `claude/brave-allen-5w50hb` (wypchnięta, niezmergowana do `main`). Nowa sesja powinna zacząć od tej gałęzi albo od `main` po jej zmergowaniu.
 
 ## Dziennik M1
@@ -42,6 +42,8 @@ Ostatnia aktualizacja: 2026-12-07, M2 w toku – T2.2, T2.3, T2.1, T2.4, T2.5 zr
 - **T2.4 (podpis APK)** – `src/core/sign-apk.js`: krok `sign` (9. krok, po `gradle`; bez podpisu – „Podpis pominięty (powód)”). Najnowsze build-tools z `zipalign` i `lib/apksigner.jar` (stabilne przed `-rc`; brak → podpowiedź `sdkmanager "build-tools;37.0.0"`). `zipalign -c -p 4` → wyrównanie (`-p -f 4` do pliku tymczasowego) tylko gdy trzeba. apksigner uruchamiany jako `<JDK Gradle>\bin\java.exe -jar …\lib\apksigner.jar` (bez `apksigner.bat`, który sam szuka Javy): `sign --ks … --ks-key-alias … --ks-pass env:MXNB_KEYSTORE_PASS --key-pass env:MXNB_KEY_PASS --v2-signing-enabled true --v3-signing-enabled true --v4-signing-enabled false` (v4 tworzyłby zbędny `.idsig`), potem `verify -v --print-certs --min-sdk-version 24` – **ustalenie:** bez `--min-sdk-version` apksigner przy minSdk 29 raportuje tylko v3 (`v2: false`, choć blok v2 jest w pliku); z 24 sprawdza oba. Wymagane `Verifies`, v2 i v3 = true, SHA-256 certyfikatu = odcisk z keytool (T2.3). Wynik: `<outputDir>\<appName>\<appVersion>-b<buildNumber>\release-signed.apk` (`distDir` – użyje go T2.6), zapis przez katalog tymczasowy + rename (przy błędzie nie zostaje niepełny plik); plik w `android\app\build\outputs` nietknięty (D11). Testy: atrapy (argumenty, brak haseł w linii poleceń, rozjazd odcisku, brak v3) + **prawdziwy** zipalign i apksigner 31 (pakiety Ubuntu `apksigner`, `zipalign` zainstalowane w chmurze tylko do testów; w repo nic nie dochodzi) na syntetycznym APK z binarnym `AndroidManifest.xml` generowanym w `test/support/fake-apk.js`. Na Windows test bierze build-tools z `ANDROID_HOME`; bez nich – pomijany.
 
 - **T2.5 (podpis AAB)** – `src/core/sign-aab.js`: `jarsigner -J-Duser.language=en -keystore … -storepass:env MXNB_KEYSTORE_PASS -keypass:env MXNB_KEY_PASS -signedjar <tmp> <aab> <alias>` (domyślne algorytmy JDK – zależne od typu klucza, akceptowane przez Play), `jarsigner -verify` (wymagane „jar verified.”; „jar is unsigned.” → błąd), odcisk z `keytool -printcert -jarfile` = certyfikat keystore. Wynik `<dist>\release-signed.aab`, zapis przez katalog tymczasowy. Krok `sign` przeniesiony do `src/core/sign-step.js` (tytuł „Podpis APK/AAB”; AAB podpisywany, gdy `gradle` zwrócił `releaseAab`, czyli przy `--aab`/`aab: true`). Testy: atrapy + **prawdziwy** jarsigner/keytool (JDK 21) na syntetycznym AAB (ZIP ze strukturą `BundleConfig.pb`, `base/manifest/…`). `bundletool validate` w chmurze nie był uruchamiany (zablokowane uruchamianie pobranego JAR-a; bundletool nie jest zależnością narzędzia) – pkt 16 listy.
+
+- **T2.6 (katalog wynikowy i raport)** – `src/core/dist.js`: krok `dist` (10., ostatni). Katalog `<outputDir>\<appName>\<appVersion>-b<buildNumber>\`: `release-unsigned.apk`, `debug.apk`, przy `--aab` `release-unsigned.aab`, przy podpisie `release-signed.apk`/`.aab` (zapisane przez krok `sign`), `checksums.sha256` (format `sha256sum`: `<hex>  <plik>`, małe litery), `build-report.json`, `build.log`. Kopie przez plik `.tmp` + rename; oryginały w `android\app\build\outputs` nietknięte. Pozostałości po wcześniejszym buildzie tej samej wersji (np. podpisany APK, gdy teraz bez podpisu) są usuwane – zestaw plików zawsze odpowiada bieżącemu uruchomieniu. Raport (`reportVersion: 1`): narzędzie (wersja, Node, platforma), aplikacja (`versionName`, `versionCode`, `appIdentifier`, `runtimeUrl`), Mendix (wersja, plik, czy pominięto MxBuild), szablon, toolkit, zależności natywne, Gradle (zadania, `aab`, wersja build-tools), podpis (`signed`, powód, keystore, alias, odcisk SHA-256, DN, schematy), pliki (`sha256`, `size`), kroki (status, czasy) – walidowany schematem `src/core/build-report.schema.json` (Ajv) przed zapisem. `Pipeline` udostępnia krokom `ctx.steps()` (stan kroków w kolejności). `build.log` w katalogu wersji = tylko fragment bieżącego uruchomienia (`mxnb run` zapamiętuje rozmiar dziennika przed startem i po sukcesie kopiuje resztę); na konsoli „Gotowe. Wyniki: <katalog>”.
 
 ## Najważniejsze ustalenia z M0 (skrót)
 
@@ -103,6 +105,19 @@ Wcześniejsze (zamknięte): (2026-12-04: T1.2 – TAK → D13; `mxnb import` –
     java -jar bundletool-all-1.18.1.jar validate --bundle="<outputDir>\AIAppMobile\1.1.1-b1\release-signed.aab"
     ```
     Oczekiwane: w kroku `[9/9]` dwie linie „Podpisano:” (`.apk` i `.aab … jar verified`); `jarsigner -verify` → `jar verified.`; SHA256 z `keytool -printcert` = odcisk keystore; `bundletool validate` kończy się bez błędu (kod 0, wypisuje moduł `base`). Opcjonalnie wgranie `release-signed.aab` do Google Play Console (ścieżka testów wewnętrznych) – czy Play przyjmuje podpis klucza przesyłania.
+
+17. **Katalog wynikowy (T2.6)** – po pkt 15/16 (z podpisem i `--aab`), potem drugi raz z `--unsigned`:
+    ```powershell
+    $d = "<outputDir>\AIAppMobile\1.1.1-b1"
+    Get-ChildItem $d | Select-Object Name, Length
+    Get-Content "$d\checksums.sha256"
+    certutil -hashfile "$d\release-unsigned.apk" SHA256
+    Get-FileHash "$d\debug.apk" -Algorithm SHA256
+    Get-Content "$d\build-report.json" | ConvertFrom-Json | Select-Object app, template, toolkit, signing
+    npx mxnb run -c C:\mxnb\test\build-config.json --from gradle --unsigned
+    Get-ChildItem $d | Select-Object Name
+    ```
+    Oczekiwane: z podpisem i AAB – `build-report.json`, `build.log`, `checksums.sha256`, `debug.apk`, `release-signed.aab`, `release-signed.apk`, `release-unsigned.aab`, `release-unsigned.apk`; sumy z `certutil` (małe litery) i `Get-FileHash` (wielkie – porównać bez wielkości liter) = wpisy w `checksums.sha256`; w raporcie `signing.signed = True`, `certSha256` = odcisk keystore. Po `--unsigned` (bez `--aab`) zostają tylko `build-report.json`, `build.log`, `checksums.sha256`, `debug.apk`, `release-unsigned.apk`. `build.log` w katalogu wersji zawiera tylko ostatnie uruchomienie.
 
 ## Ograniczenia środowiska chmurowego
 

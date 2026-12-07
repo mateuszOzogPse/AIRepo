@@ -1,0 +1,132 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/mateuszOzogPse/AIRepo/tools/mx-native-builder/build-report.schema.json",
+  "title": "mx-native-builder – build-report.json",
+  "description": "Raport budowania zapisywany w <outputDir>/<appName>/<appVersion>-b<buildNumber>/.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "reportVersion",
+    "createdAt",
+    "tool",
+    "app",
+    "mendix",
+    "template",
+    "toolkit",
+    "nativeDependencies",
+    "build",
+    "signing",
+    "artifacts",
+    "steps"
+  ],
+  "properties": {
+    "reportVersion": { "const": 1 },
+    "createdAt": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T" },
+    "tool": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version", "node", "platform"],
+      "properties": {
+        "name": { "const": "mx-native-builder" },
+        "version": { "type": "string" },
+        "node": { "type": "string" },
+        "platform": { "type": "string" }
+      }
+    },
+    "app": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["appName", "appIdentifier", "versionName", "versionCode", "runtimeUrl"],
+      "properties": {
+        "appName": { "type": "string" },
+        "appIdentifier": { "type": "string" },
+        "versionName": { "type": "string" },
+        "versionCode": { "type": "integer", "minimum": 1 },
+        "runtimeUrl": { "type": "string" }
+      }
+    },
+    "mendix": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "projectFile", "mxbuildSkipped"],
+      "properties": {
+        "version": { "type": ["string", "null"] },
+        "projectFile": { "type": "string" },
+        "mxbuildSkipped": { "type": "boolean" }
+      }
+    },
+    "template": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version"],
+      "properties": { "version": { "type": ["string", "null"] } }
+    },
+    "toolkit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version"],
+      "properties": { "version": { "type": ["string", "null"] } }
+    },
+    "nativeDependencies": {
+      "type": "object",
+      "additionalProperties": { "type": "string" }
+    },
+    "build": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["gradleTasks", "aab"],
+      "properties": {
+        "gradleTasks": { "type": "array", "items": { "type": "string" } },
+        "aab": { "type": "boolean" },
+        "buildTools": { "type": "string" }
+      }
+    },
+    "signing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["signed", "reason"],
+      "properties": {
+        "signed": { "type": "boolean" },
+        "reason": { "type": "string" },
+        "keystore": { "type": "string" },
+        "alias": { "type": "string" },
+        "certSha256": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$" },
+        "certDn": { "type": ["string", "null"] },
+        "schemes": { "type": "object", "additionalProperties": { "type": "boolean" } }
+      }
+    },
+    "artifacts": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["file", "type", "variant", "signed", "sha256", "size"],
+        "properties": {
+          "file": { "type": "string", "pattern": "^[^\\\\/]+$" },
+          "type": { "enum": ["apk", "aab"] },
+          "variant": { "enum": ["release", "debug"] },
+          "signed": { "type": "boolean" },
+          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "size": { "type": "integer", "minimum": 0 }
+        }
+      }
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "status"],
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "type": "string" },
+          "status": { "enum": ["done", "running", "failed"] },
+          "startedAt": { "type": "string" },
+          "finishedAt": { "type": "string" },
+          "durationMs": { "type": "number", "minimum": 0 }
+        }
+      }
+    }
+  }
+}

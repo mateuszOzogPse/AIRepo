@@ -12,6 +12,9 @@ import { createSigningStep, SigningError } from '../core/signing.js';
 import { createKeystoreVerifier, KeystoreError } from '../core/keystore.js';
 import { createGradleStep } from '../core/gradle.js';
 import { createSignStep } from '../core/sign-step.js';
+import { createDistStep, LOG_FILE } from '../core/dist.js';
+import { statSync } from 'node:fs';
+import { open, writeFile } from 'node:fs/promises';
 
 /**
  * Lista kroków budowania (kolejność jak w planie: krok 0 = preflight + decyzja o podpisie, przed MxBuild).
@@ -30,6 +33,7 @@ export function createSteps(config, deps = {}) {
     createConfigureStep(config, deps.configure),
     createGradleStep(config, deps.gradle),
     createSignStep(config, deps.sign),
+    createDistStep(config, deps.dist),
   ];
 }
 
@@ -66,10 +70,10 @@ export async function runCommand({
   }
   const { config, warnings } = loaded;
   if (aab) config.aab = true;
-  const logger = new Logger({
-    console: { stdout, stderr },
-    logFile: dryRun ? undefined : path.join(config.outputDir, 'build.log'),
-  });
+  const logFile = dryRun ? undefined : path.join(config.outputDir, LOG_FILE);
+  // dziennik jest dopisywany – zapamiętaj początek bieżącego uruchomienia (kopia do katalogu wersji)
+  const logStart = logFile ? (statSync(logFile, { throwIfNoEntry: false })?.size ?? 0) : 0;
+  const logger = new Logger({ console: { stdout, stderr }, logFile });
   try {
     // sekrety ze zmiennych środowiskowych – nigdy w logach
     for (const name of ['MXNB_KEYSTORE_PASS', 'MXNB_KEY_PASS', 'GITHUB_TOKEN'])
@@ -100,8 +104,13 @@ export async function runCommand({
       (e) => !e.dryRun && logger.info(`  ✓ ${e.title} (${(e.durationMs / 1000).toFixed(1)} s)`),
     );
     const res = await pipeline.run({ from, dryRun, clean, signal, options: session });
-    if (res.dryRun) logger.info(`\nDry-run: zaplanowane kroki: ${res.planned.join(', ')}`);
-    else logger.info('\nGotowe.');
+    if (res.dryRun) {
+      logger.info(`\nDry-run: zaplanowane kroki: ${res.planned.join(', ')}`);
+      return 0;
+    }
+    const dist = res.state?.outputs?.dist?.dir;
+    logger.info(`\nGotowe.${dist ? ` Wyniki: ${dist}` : ''}`);
+    if (dist) await copyLogSection(logFile, logStart, path.join(dist, LOG_FILE));
     return 0;
   } catch (err) {
     if (err instanceof PipelineError) {
@@ -130,5 +139,18 @@ export async function runCommand({
     throw err;
   } finally {
     logger.close();
+  }
+}
+
+/** Kopiuje fragment dziennika od bajtu `start` (bieżące uruchomienie) do pliku `dest`. */
+async function copyLogSection(file, start, dest) {
+  const fh = await open(file, 'r');
+  try {
+    const { size } = await fh.stat();
+    const buf = Buffer.alloc(Math.max(0, size - start));
+    await fh.read(buf, 0, buf.length, start);
+    await writeFile(dest, buf);
+  } finally {
+    await fh.close();
   }
 }

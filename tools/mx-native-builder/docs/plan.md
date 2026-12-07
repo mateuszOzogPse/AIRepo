@@ -103,7 +103,7 @@ Akceptacja: `release-signed.apk` przechodzi verify (v2+v3), odcisk SHA-256 = cer
 Opis: `jarsigner -storepass:env -keypass:env` + `jarsigner -verify`.
 Akceptacja: `jar verified`; `bundletool validate` OK.
 
-**T2.6 Katalog wynikowy i raport** ⬜
+**T2.6 Katalog wynikowy i raport** 🟡 (zrobione; schemat `src/core/build-report.schema.json`; zgodność sum z `certutil` na Windows – pkt 17)
 Opis: `dist\<app>\<wersja>-b<build>\` z `release-unsigned.apk`, opcj. `release-signed.apk` / `.aab`, `debug.apk`, `checksums.sha256`, `build-report.json` (wersje narzędzia/Mendix/szablonu/toolkitu, zależności natywne, versionName/Code, `signed`, odcisk, czasy kroków), `build.log`.
 Akceptacja: raport zgodny ze schematem; sumy zgodne z `certutil -hashfile … SHA256`; zestaw plików zgodny w trybie z podpisem i bez.
 

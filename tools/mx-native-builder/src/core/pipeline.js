@@ -29,6 +29,8 @@ export class PipelineError extends Error {
  * @typedef {object} StepContext
  * @property {string} workDir
  * @property {Record<string, unknown>} outputs  wyniki wcześniejszych kroków (także z poprzedniego uruchomienia)
+ * @property {() => {id: string, status: string, durationMs?: number, startedAt?: string, finishedAt?: string}[]} steps
+ *   stan kroków (w kolejności pipeline'u) – np. czasy do raportu
  * @property {(message: string, level?: 'info'|'warn'|'error'|'debug') => void} log
  * @property {(info: {message?: string, fraction?: number}) => void} progress
  * @property {AbortSignal | undefined} signal
@@ -142,6 +144,10 @@ export class Pipeline extends EventEmitter {
         outputs: state.outputs,
         signal,
         options,
+        steps: () =>
+          this.steps
+            .filter((s) => state.steps[s.id])
+            .map((s) => ({ id: s.id, title: s.title, ...state.steps[s.id] })),
         log: (message, level = 'info') => this.emit('step:log', { id: step.id, level, message }),
         progress: ({ message, fraction } = {}) =>
           this.emit('step:progress', { id: step.id, message, fraction }),

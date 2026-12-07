@@ -56,7 +56,22 @@ assembleAppstoreDebug`, z `--aab` także `bundleAppstoreRelease`; wyniki w `andr
 wyjście Gradle w `build.log`, przy błędzie streszczenie „What went wrong”) → `sign` (gdy podpis: `zipalign` +
 `apksigner` z najnowszych build-tools, weryfikacja v2+v3 i odcisku certyfikatu →
 `<outputDir>\<appName>\<wersja>-b<build>\release-signed.apk`; z `--aab` także `jarsigner` →
-`release-signed.aab`, weryfikacja „jar verified” i odcisku). Log: `<outputDir>/build.log`. Za firmowym proxy ustaw
+`release-signed.aab`, weryfikacja „jar verified” i odcisku) → `dist` (katalog wynikowy).
+
+### Wyniki
+
+`<outputDir>\<appName>\<appVersion>-b<buildNumber>\` (np. `dist\AIAppMobile\1.1.1-b1\`):
+
+| Plik                                         | Kiedy                                                                                   |
+| -------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `release-unsigned.apk`, `debug.apk`          | zawsze                                                                                  |
+| `release-signed.apk`                         | z podpisem                                                                              |
+| `release-unsigned.aab`, `release-signed.aab` | z `--aab` (podpisany – z podpisem)                                                      |
+| `checksums.sha256`                           | sumy SHA-256 (format `sha256sum`)                                                       |
+| `build-report.json`                          | raport: wersje (narzędzie, Mendix, szablon, toolkit), zależności natywne, podpis, czasy |
+| `build.log`                                  | dziennik tego uruchomienia                                                              |
+
+Pliki w `android\app\build\outputs` katalogu roboczego zostają bez zmian. Log: `<outputDir>/build.log`. Za firmowym proxy ustaw
 `HTTPS_PROXY` i `NODE_USE_ENV_PROXY=1`.
 Opcje: `--dry-run` (pokaż kroki), `--from <krok>` (wznów), `--clean` (od zera), `--sign` / `--unsigned`
 (nadpisują `signing.mode`), `--aab` (także Android App Bundle).
