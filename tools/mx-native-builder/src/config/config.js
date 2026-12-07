@@ -163,7 +163,7 @@ export function validateConfig(
     } else if (url.protocol === 'http:') {
       warnings.push({
         path: 'app.runtimeUrl',
-        message: `adres bez https (${app.runtimeUrl}) – Android domyślnie blokuje ruch nieszyfrowany poza środowiskiem deweloperskim`,
+        message: `adres bez https (${app.runtimeUrl}) – Android domyślnie blokuje ruch nieszyfrowany: połączy się tylko debug.apk, wersja release (release-*.apk/.aab) nie`,
       });
     }
   }

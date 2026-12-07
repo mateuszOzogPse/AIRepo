@@ -1,13 +1,13 @@
 # Handoff – stan prac
 
-Ostatnia aktualizacja: 2026-12-07, M2 w toku – T2.1–T2.7 zrobione (T2.1, T2.4–T2.6 czekają na weryfikację na Windows); został T2.8 (test na urządzeniu).
+Ostatnia aktualizacja: 2026-12-07, M2 zaimplementowane (T2.1–T2.8); weryfikacje na Windows i na urządzeniu (pkt 12–18) czekają na użytkownika.
 
 ## Gdzie jesteśmy
 
 - ✅ **M0 (rozpoznanie) zakończone** – wyniki w `docs/research.md`, `docs/requirements.md`, `resources/`.
 - ✅ **M1 zrobione** – szczegóły w „Dziennik M1” niżej. `mxnb run` wykonuje kroki: `preflight` → `template` → `mxbuild` → `native-deps` → `assets` → `configure`; wynik dla AIAppMobile = golden (`npm run test:golden`).
-- 🟡 **M2 w toku** – szczegóły w „Dziennik M2” niżej. Zrobione: T2.2, T2.3, T2.1 (🟡 – build na Windows, pkt 14), T2.4 (🟡 – prawdziwy APK na Windows, pkt 15), T2.5 (🟡 – `bundletool validate`, pkt 16), T2.6 (🟡 – `certutil`, pkt 17), T2.7.
-- ⏭️ **Następne:** T2.8 (test na urządzeniu – checklista `docs/e2e-checklist.md`, wykonuje użytkownik). Przed T2.1 przydadzą się wyniki weryfikacji 2, 3, 7 i 9 z listy niżej.
+- 🟡 **M2 zaimplementowane** – szczegóły w „Dziennik M2” niżej. `mxnb run` ma 10 kroków: `preflight` → `signing` → `template` → `mxbuild` → `native-deps` → `assets` → `configure` → `gradle` → `sign` → `dist`. Na prawdziwych narzędziach w chmurze sprawdzone: keytool/jarsigner (JDK 21), zipalign + apksigner 31 (syntetyczne APK/AAB). Gradle, build-tools 37, bundletool, urządzenie – weryfikacje użytkownika (pkt 2, 3, 12–18).
+- ⏭️ **Następne:** wyniki weryfikacji pkt 2, 3, 7, 9, 12–18 (i odpowiedź na pytanie 1 niżej) → poprawki → M3 (T3.1 katalog znanych błędów, T3.2 szybsze buildy, T3.3 README, T3.4 CI, T3.5 wydanie).
 - Gałąź robocza poprzedniej sesji: `claude/brave-allen-5w50hb` (wypchnięta, niezmergowana do `main`). Nowa sesja powinna zacząć od tej gałęzi albo od `main` po jej zmergowaniu.
 
 ## Dziennik M1
@@ -46,6 +46,8 @@ Ostatnia aktualizacja: 2026-12-07, M2 w toku – T2.1–T2.7 zrobione (T2.1, T2.
 - **T2.6 (katalog wynikowy i raport)** – `src/core/dist.js`: krok `dist` (10., ostatni). Katalog `<outputDir>\<appName>\<appVersion>-b<buildNumber>\`: `release-unsigned.apk`, `debug.apk`, przy `--aab` `release-unsigned.aab`, przy podpisie `release-signed.apk`/`.aab` (zapisane przez krok `sign`), `checksums.sha256` (format `sha256sum`: `<hex>  <plik>`, małe litery), `build-report.json`, `build.log`. Kopie przez plik `.tmp` + rename; oryginały w `android\app\build\outputs` nietknięte. Pozostałości po wcześniejszym buildzie tej samej wersji (np. podpisany APK, gdy teraz bez podpisu) są usuwane – zestaw plików zawsze odpowiada bieżącemu uruchomieniu. Raport (`reportVersion: 1`): narzędzie (wersja, Node, platforma), aplikacja (`versionName`, `versionCode`, `appIdentifier`, `runtimeUrl`), Mendix (wersja, plik, czy pominięto MxBuild), szablon, toolkit, zależności natywne, Gradle (zadania, `aab`, wersja build-tools), podpis (`signed`, powód, keystore, alias, odcisk SHA-256, DN, schematy), pliki (`sha256`, `size`), kroki (status, czasy) – walidowany schematem `src/core/build-report.schema.json` (Ajv) przed zapisem. `Pipeline` udostępnia krokom `ctx.steps()` (stan kroków w kolejności). `build.log` w katalogu wersji = tylko fragment bieżącego uruchomienia (`mxnb run` zapamiętuje rozmiar dziennika przed startem i po sukcesie kopiuje resztę); na konsoli „Gotowe. Wyniki: <katalog>”.
 
 - **T2.7 (numer builda)** – `src/core/build-number.js`: pamięć ostatniego zbudowanego `buildNumber` per `appIdentifier` w `%LOCALAPPDATA%\mxnb\build-numbers.json` (POSIX: `$XDG_STATE_HOME` / `~/.local/state/mxnb`; `MXNB_STATE_DIR` nadpisuje; pamięć tej stacji, nie zespołu). Zapis po **udanym** `mxnb run` (numer w pamięci nie maleje; uszkodzony plik = pusta pamięć, nie blokuje buildu). Przed pipeline'em: `--bump` → nowy numer = max(bieżący, zapamiętany) + 1, zapis do `build-config.json` (podmiana samej liczby – formatowanie, CRLF i BOM zostają; gdy pole niejednoznaczne – zapis całego JSON), komunikat „Numer builda: 4 → 5”; `--bump` z `--from` → błąd (numer trafia do projektu w kroku configure); `--dry-run --bump` nic nie zapisuje. Numer ≤ zapamiętanego → ostrzeżenie z podpowiedzią `--bump`, z `--strict-version` → błąd przed krokiem 1. Uwaga: `--bump` przy nieudanym buildzie też zużywa numer (luki w versionCode są dla Google Play nieszkodliwe). Testy jednostkowe + CLI (testy `run` używają tymczasowego `stateDir`).
+
+- **T2.8 (test na urządzeniu)** – `docs/e2e-checklist.md`: przygotowanie (Android 10+, `adb`, osiągalny runtime), podpisany APK (instalacja, `versionName`/`versionCode`/`minSdk`/`targetSdk` z `dumpsys`, ikona, nazwa, splash, połączenie z runtime, logowanie, aparat, lokalizacja, orientacja, logcat), debug APK (`adb reverse`, menu deweloperskie), opcjonalne porównanie z APK z Native Mobile Builder (`aapt2 dump badging`). **Ustalenie:** tylko wariant debug szablonu ma `usesCleartextTraffic="true"` (`android/app/src/debug/AndroidManifest.xml`) – release przy `runtimeUrl: http://…` nie połączy się z runtime (targetSdk 36). Ostrzeżenie walidacji konfiguracji mówi to teraz wprost; do testu release potrzebny runtime https.
 
 ## Najważniejsze ustalenia z M0 (skrót)
 
@@ -121,9 +123,12 @@ Wcześniejsze (zamknięte): (2026-12-04: T1.2 – TAK → D13; `mxnb import` –
     ```
     Oczekiwane: z podpisem i AAB – `build-report.json`, `build.log`, `checksums.sha256`, `debug.apk`, `release-signed.aab`, `release-signed.apk`, `release-unsigned.aab`, `release-unsigned.apk`; sumy z `certutil` (małe litery) i `Get-FileHash` (wielkie – porównać bez wielkości liter) = wpisy w `checksums.sha256`; w raporcie `signing.signed = True`, `certSha256` = odcisk keystore. Po `--unsigned` (bez `--aab`) zostają tylko `build-report.json`, `build.log`, `checksums.sha256`, `debug.apk`, `release-unsigned.apk`. `build.log` w katalogu wersji zawiera tylko ostatnie uruchomienie.
 
+18. **Test na urządzeniu (T2.8):** według `docs/e2e-checklist.md` (sekcje A i B, opcjonalnie C). Wynik: tabela punktów ✅/❌ + zrzuty A3, A5, A6. Przy okazji punkt A5 rozstrzyga otwarte T0.2 (splash: przycięcie czy tło), jeśli w konfiguracji jest własny obrazek splash.
+
 ## Ograniczenia środowiska chmurowego
 
 - Brak dostępu do `cdn.mendix.com` → MxBuild nie do uruchomienia w chmurze.
 - Brak Windows → kryteria „na Windows” weryfikuje użytkownik albo (od T3.4) GitHub Actions `windows-latest`.
 - GitHub: działa `git clone`/`git ls-remote` i `raw.githubusercontent.com`; **zablokowane** `api.github.com` (dla mendix/native-template) i `codeload.github.com` – pobieranie szablonu testowane na atrapach.
-- Dostępne: Node 22 (do testów jednostkowych; narzędzie docelowo Node ≥ 24), Python 3 + Pillow, dostęp do GitHub i npm.
+- Dostępne: Node 22 (do testów jednostkowych; narzędzie docelowo Node ≥ 24), Python 3 + Pillow, dostęp do GitHub i npm, JDK 21 (`keytool`, `jarsigner`).
+- `dl.google.com` / `maven.google.com` zablokowane (brak Android SDK). Do testów podpisu w sesji M2 doinstalowano pakiety Ubuntu `apksigner` (31.0.2) i `zipalign` (`apt-get install apksigner zipalign`) – środowisko jest ulotne, w nowej sesji trzeba je zainstalować ponownie, inaczej testy „prawdziwy apksigner” są pomijane (SKIP, nie błąd). Uruchamianie pobranych JAR-ów (np. bundletool) jest w chmurze blokowane.

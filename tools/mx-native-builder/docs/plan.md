@@ -111,7 +111,7 @@ Akceptacja: raport zgodny ze schematem; sumy zgodne z `certutil -hashfile … SH
 Opis: pamięć ostatniego `buildNumber` per `appIdentifier`; `--bump` zwiększa i zapisuje do konfiguracji; numer ≤ poprzedniego → ostrzeżenie (`--strict-version` → błąd).
 Akceptacja: testy bump i wykrycia powtórzonego numeru.
 
-**T2.8 Test na urządzeniu** ⬜
+**T2.8 Test na urządzeniu** 🟡 (checklista `docs/e2e-checklist.md` gotowa; test wykonuje użytkownik – pkt 18)
 Opis: `adb install` podpisanego i debug APK na Androidzie 10+, start, połączenie z runtime.
 Akceptacja: przechodzi `docs/e2e-checklist.md` (instalacja, ikona, nazwa, splash, logowanie, kamera i lokalizacja), zrzuty ekranu.
 
