@@ -55,7 +55,8 @@ roboczy, długie ścieżki – dla każdego braku sposób naprawy) → `signing`
 assembleAppstoreDebug`, z `--aab` także `bundleAppstoreRelease`; wyniki w `android\app\build\outputs`, pełne
 wyjście Gradle w `build.log`, przy błędzie streszczenie „What went wrong”) → `sign` (gdy podpis: `zipalign` +
 `apksigner` z najnowszych build-tools, weryfikacja v2+v3 i odcisku certyfikatu →
-`<outputDir>\<appName>\<wersja>-b<build>\release-signed.apk`). Log: `<outputDir>/build.log`. Za firmowym proxy ustaw
+`<outputDir>\<appName>\<wersja>-b<build>\release-signed.apk`; z `--aab` także `jarsigner` →
+`release-signed.aab`, weryfikacja „jar verified” i odcisku). Log: `<outputDir>/build.log`. Za firmowym proxy ustaw
 `HTTPS_PROXY` i `NODE_USE_ENV_PROXY=1`.
 Opcje: `--dry-run` (pokaż kroki), `--from <krok>` (wznów), `--clean` (od zera), `--sign` / `--unsigned`
 (nadpisują `signing.mode`), `--aab` (także Android App Bundle).

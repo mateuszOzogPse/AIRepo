@@ -9,11 +9,11 @@ import {
   parseApksignerVerify,
   normalizeDigest,
   signApk,
-  createSignStep,
   distDir,
   SignError,
 } from '../../src/core/sign-apk.js';
 import { verifyKeystore } from '../../src/core/keystore.js';
+import { createSignStep } from '../../src/core/sign-step.js';
 import { SigningSecrets } from '../../src/core/signing.js';
 import { fakeApk } from '../support/fake-apk.js';
 import { hasJdk, createTestKeystore, testAndroidHome } from '../support/android-tools.js';
