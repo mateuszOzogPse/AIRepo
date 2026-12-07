@@ -95,7 +95,7 @@ Akceptacja: macierz testów tryb (3) × zmienne (2) × TTY (2) = 12 przypadków 
 Opis: przed MxBuild `keytool -list -storepass:env` (hasło + alias) i testowy `jarsigner -keypass:env` na pliku tymczasowym (hasło klucza).
 Akceptacja: brak pliku / złe hasło keystore / zły alias / złe hasło klucza → 4 różne komunikaty przed MxBuild.
 
-**T2.4 Podpis APK** ⬜
+**T2.4 Podpis APK** 🟡 (zrobione; przetestowane prawdziwym zipalign + apksigner 31 i keytool na syntetycznym APK w chmurze; podpis prawdziwego APK na Windows – pkt 15)
 Opis: najnowsze build-tools; `zipalign -c -p 4` (wyrównanie tylko gdy trzeba); `apksigner sign --ks-pass env: --key-pass env:`; `apksigner verify --print-certs`.
 Akceptacja: `release-signed.apk` przechodzi verify (v2+v3), odcisk SHA-256 = certyfikat keystore, hasła niewidoczne w linii poleceń.
 

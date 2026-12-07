@@ -11,6 +11,7 @@ import { createConfigureStep } from '../core/configure.js';
 import { createSigningStep, SigningError } from '../core/signing.js';
 import { createKeystoreVerifier, KeystoreError } from '../core/keystore.js';
 import { createGradleStep } from '../core/gradle.js';
+import { createSignStep } from '../core/sign-apk.js';
 
 /**
  * Lista kroków budowania (kolejność jak w planie: krok 0 = preflight + decyzja o podpisie, przed MxBuild).
@@ -28,6 +29,7 @@ export function createSteps(config, deps = {}) {
     createAssetsStep(config),
     createConfigureStep(config, deps.configure),
     createGradleStep(config, deps.gradle),
+    createSignStep(config, deps.sign),
   ];
 }
 
