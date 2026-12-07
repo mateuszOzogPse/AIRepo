@@ -166,8 +166,9 @@ raport poprawny (`versionCode 1`, `v21.0.1`, toolkit `1.0.127`, `signed true`, o
 `aab false`), `build.log` wersji bez `[1/10]`. Uwagi: `type` w `cmd` pokazuje UTF-8 raportu jako krzaczki (strona 852 –
 `chcp 65001`), krok `dist` w raporcie ma `status: running` (raport zapisywany w trakcie kroku). 9b (`--from sign
 --unsigned`): 4 pliki, `release-signed.apk` usunięty. 9c: `build-numbers.json` z `buildNumber 1`; `--strict-version` →
-błąd przed krokami; `--bump --from sign` → błąd „wymaga pełnego buildu”. Do zrobienia: 9c krok 4 (`--bump` pełny
-build → `1.1.1-b2`).
+błąd przed krokami; `--bump --from sign` → błąd „wymaga pełnego buildu”. 9c krok 4 (`--bump --unsigned`, pełny
+build): `BUILD SUCCESSFUL in 32m 33s` (szablon rozpakowany od nowa, `node_modules` zachowane), w konfiguracji
+`"buildNumber": 2`, katalogi `1.1.1-b1` i `1.1.1-b2`, w `build-numbers.json` `buildNumber 2`. **S9 – ✅ komplet.**
 
 ## Weryfikacje do wykonania przez użytkownika na Windows
 
