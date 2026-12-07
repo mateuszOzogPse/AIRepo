@@ -71,15 +71,17 @@ Repozytorium `C:\DEV\github\AIRepo`, profil `C:\Users\ca523`, katalog testowy `%
 JDK: Temurin 21.0.2 (`C:\Program Files\Eclipse Adoptium\jdk-21.0.2.13-hotspot`, początkowo poza PATH), Android SDK
 `C:\DEV\Sdk` (`ANDROID_HOME` było puste; build-tools 37.0.0 z zipalign/apksigner obecne), Studio Pro 11.17.0
 w `C:\Program Files\Mendix\11.17.0`. Pierwsze `npm test` (PowerShell, JDK poza PATH): 209 testów, 200 pass, 0 fail,
-9 skipped – oczekiwane po dodaniu JDK do PATH (cmd): 209/0 skipped – czekamy na wynik. Wnioski z konfiguracji
-(detached HEAD, PATH, cmd vs PowerShell, NativeCommandError) dopisane do `windows-verification.md` (Podstawy, S0, S1,
-„Praca w cmd”, „Najczęstsze problemy”); S6a zmienione na JDK 21.
+9 skipped. Drugie (cmd, JDK w PATH): 208 pass, 1 fail – „podpis prawdziwym apksigner”: build-tools 37.0.0 wypisuje
+odcisk certyfikatu w innym formacie niż 31 (w chmurze), parser zwracał `null`. Poprawione (parser przyjmuje
+„Signer #1 …” i „Signer (minSdkVersion=…) …”, a brak odcisku daje komunikat z liniami wyniku `apksigner`) – czeka na
+ponowne `npm test` u użytkownika. Wnioski z konfiguracji (detached HEAD, PATH, cmd vs PowerShell, NativeCommandError)
+→ osobna instrukcja użytkownika [`windows-setup.md`](windows-setup.md); S6a zmienione na JDK 21.
 
 Wcześniejsze (zamknięte): (2026-12-07: interpretacja D10 w T2.2 – (a) TAK, (b) TAK → D16. 2026-12-04: T1.2 – TAK → D13; `mxnb import` – NIE → D14. 2026-12-07: zależności cross-spawn, ajv, tar@8, jimp – zatwierdzone → D15.)
 
 ## Weryfikacje do wykonania przez użytkownika na Windows
 
-**Pełne scenariusze krok po kroku (polecenia PowerShell, oczekiwane wyniki, co odesłać): [`windows-verification.md`](windows-verification.md), S0–S11.** Poniżej – skrót; mapowanie: H1, H4, H10 → S11; H2, H3, H14 → S6; H5, H8, H11 → S1; H6 → S2; H7 → S3; H9 → S5; H12, H13 → S4; H15 → S7; H16 → S8; H17 → S9; H18 → S10.
+**Przygotowanie stacji: [`windows-setup.md`](windows-setup.md). Pełne scenariusze krok po kroku (polecenia PowerShell, oczekiwane wyniki, co odesłać): [`windows-verification.md`](windows-verification.md), S0–S11.** Poniżej – skrót; mapowanie: H1, H4, H10 → S11; H2, H3, H14 → S6; H5, H8, H11 → S1; H6 → S2; H7 → S3; H9 → S5; H12, H13 → S4; H15 → S7; H16 → S8; H17 → S9; H18 → S10.
 
 1. **Akcje JS (T0.1):** dodać do natywnej nanoflow akcję `SetStorageItemString` (NanoflowCommons), uruchomić MxBuild (lub „Configure locally” w builderze) i podać, co pojawiło się w `MendixProject\deployment\native\javascript-actions\`.
 2. **JDK dla Gradle (T0.4):** czy `android\gradlew.bat assembleAppstoreRelease` w golden przechodzi na JDK 25, czy wymaga JDK 17.

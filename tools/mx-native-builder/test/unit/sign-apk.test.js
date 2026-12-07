@@ -79,6 +79,14 @@ test('parseApksignerVerify i normalizeDigest', () => {
   assert.equal(r.dn, 'CN=Test');
   assert.equal(normalizeDigest('CE:74:7E:22'), 'ce747e22');
   assert.equal(parseApksignerVerify('DOES NOT VERIFY').verified, false);
+  // nowsze build-tools (Windows, 37.0.0) z --min-sdk-version, CRLF
+  const nowy = parseApksignerVerify(
+    'Verifies\r\nVerified using v2 scheme (APK Signature Scheme v2): true\r\n' +
+      'Signer (minSdkVersion=24, maxSdkVersion=2147483647) certificate DN: CN=mxnb test\r\n' +
+      'Signer (minSdkVersion=24, maxSdkVersion=2147483647) certificate SHA-256 digest: AB:CD:01\r\n',
+  );
+  assert.equal(nowy.sha256, 'abcd01');
+  assert.equal(nowy.dn, 'CN=mxnb test');
 });
 
 test('signApk (atrapy, Windows): hasła przez env:, zipalign tylko gdy trzeba, weryfikacja odcisku', async () => {

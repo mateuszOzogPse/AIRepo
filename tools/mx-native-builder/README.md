@@ -5,6 +5,8 @@ natywny (native-template), buduje APK Androida przez Gradle i opcjonalnie go pod
 
 > Stan: M2 zaimplementowane – `mxnb run` buduje APK (opcjonalnie AAB) i podpisuje; weryfikacja na Windows w toku.
 > Test na urządzeniu: [`docs/e2e-checklist.md`](docs/e2e-checklist.md).
+> Windows: przygotowanie stacji [`docs/windows-setup.md`](docs/windows-setup.md), scenariusze weryfikacji
+> [`docs/windows-verification.md`](docs/windows-verification.md).
 > Plan prac: [`docs/plan.md`](docs/plan.md), stan: [`docs/handoff.md`](docs/handoff.md).
 
 ## Wymagania

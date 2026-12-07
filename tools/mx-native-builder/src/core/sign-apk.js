@@ -75,10 +75,12 @@ export function parseApksignerVerify(output) {
     verified: /^Verifies\s*$/m.test(output),
     schemes,
     signers: Number(/Number of signers:\s*(\d+)/.exec(output)?.[1] ?? 0),
+    // build-tools 31: „Signer #1 certificate …”; nowsze z --min-sdk-version: „Signer (minSdkVersion=24, …) certificate …”
     sha256: normalizeDigest(
-      /Signer #1 certificate SHA-256 digest:\s*([0-9a-fA-F:]+)/.exec(output)?.[1],
+      (/^Signer\b[^\r\n]*?certificate SHA-256 digest:\s*([0-9a-fA-F:]+)/m.exec(output) ??
+        /certificate SHA-256 digest:\s*([0-9a-fA-F:]+)/.exec(output))?.[1],
     ),
-    dn: /Signer #1 certificate DN:\s*(.+)/.exec(output)?.[1]?.trim() ?? null,
+    dn: /^Signer\b[^\r\n]*?certificate DN:\s*(.+)/m.exec(output)?.[1]?.trim() ?? null,
   };
 }
 
@@ -209,6 +211,17 @@ export async function signApk({
       );
     }
     const expected = normalizeDigest(expectedSha256);
+    if (expected && !res.sha256) {
+      const detail = verifyOut
+        .split(/\r?\n/)
+        .filter((l) => /signer|digest|DN:/i.test(l))
+        .slice(0, 8)
+        .join(' | ');
+      throw new SignError(
+        `apksigner verify: nie znaleziono odcisku SHA-256 certyfikatu w wyniku (${detail || 'brak linii Signer'}).`,
+        { detail },
+      );
+    }
     if (expected && res.sha256 !== expected) {
       throw new SignError(
         `odcisk certyfikatu w APK (${res.sha256}) różni się od certyfikatu keystore (${expected}).`,
