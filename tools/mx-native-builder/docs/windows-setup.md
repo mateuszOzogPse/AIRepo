@@ -170,6 +170,20 @@ ponownie.
 
 ---
 
+## Okno administratora (inne konto Windows)
+
+Na stacjach, na których build wymaga uprawnień administratora, okno „Uruchom jako administrator” może działać na
+**innym koncie** niż zwykłe (np. konto administracyjne `Majster.PSE` zamiast `ca523`). To jest w porządku, ale:
+
+- sprawdź konto i katalogi: `echo %USERNAME% %USERPROFILE% %TEMP% %LOCALAPPDATA%`;
+- ustawienia „na stałe” (`setx ANDROID_HOME`, `Path` w „zmiennych środowiskowych dla konta”) są **per konto** –
+  ustaw je dla konta administracyjnego albo w każdym oknie (`set …`, patrz niżej);
+- `%USERPROFILE%\mxnb` (`$B`), pamięć numerów builda (`%LOCALAPPDATA%\mxnb`), cache szablonu i Gradle
+  (`%USERPROFILE%\.gradle`) są osobne dla każdego konta – pracuj zawsze z tego samego rodzaju okna;
+- w oknie administratora można używać krótkich ścieżek w `C:\` (np. `C:\mxnb\AIAppMobile`) – zalecane dla `workDir`.
+
+---
+
 ## Praca w cmd zamiast PowerShell
 
 `npm` i `npx` działają w `cmd` tak samo; inna jest składnia: `set "NAZWA=wartość"` zamiast `$env:NAZWA = …`,
@@ -229,4 +243,5 @@ Polecenia PowerShell bez prostych odpowiedników (`Get-FileHash`, `ConvertFrom-J
 | Sprawdzenie środowiska: Node.js – „wymagana wersja ≥ 22.13.0”                             | Node starszy niż 22.13 – zaktualizuj Node (krok „2. Wymagane programy”), nowe okno, `npm install`                                                                        |
 | Sprawdzenie środowiska: Android SDK nie znaleziony                                        | puste `ANDROID_HOME` – `setx ANDROID_HOME "<ścieżka SDK>"` + nowe okno (krok „4. Ustawienia na stałe”) albo `androidHome` w `build-config.json`                             |
 | Ustawione zmienne / PATH „znikają”                                                        | `$env:…`, `$B`, `set …` działają tylko w bieżącym oknie – ustaw ponownie albo na stałe (krok „4. Ustawienia na stałe”)                                                      |
-| Zapis do `C:\mxnb` – EPERM / brak uprawnień                                              | używaj `%USERPROFILE%\mxnb` (`$B`)                                                                                                                     |
+| Zapis do `C:\mxnb` – EPERM / brak uprawnień                                              | w zwykłym oknie używaj `%USERPROFILE%\mxnb` (`$B`); w oknie administratora `C:\mxnb` jest OK                                                           |
+| Ustawienia / pliki „zniknęły” po zmianie okna                                             | okno administratora może działać na innym koncie – sekcja „Okno administratora”                                                                         |
