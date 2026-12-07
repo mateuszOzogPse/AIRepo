@@ -7,7 +7,7 @@ Ostatnia aktualizacja: 2026-12-07, M2 zaimplementowane (T2.1–T2.8); weryfikacj
 - ✅ **M0 (rozpoznanie) zakończone** – wyniki w `docs/research.md`, `docs/requirements.md`, `resources/`.
 - ✅ **M1 zrobione** – szczegóły w „Dziennik M1” niżej. `mxnb run` wykonuje kroki: `preflight` → `template` → `mxbuild` → `native-deps` → `assets` → `configure`; wynik dla AIAppMobile = golden (`npm run test:golden`).
 - 🟡 **M2 zaimplementowane** – szczegóły w „Dziennik M2” niżej. `mxnb run` ma 10 kroków: `preflight` → `signing` → `template` → `mxbuild` → `native-deps` → `assets` → `configure` → `gradle` → `sign` → `dist`. Na prawdziwych narzędziach w chmurze sprawdzone: keytool/jarsigner (JDK 21), zipalign + apksigner 31 (syntetyczne APK/AAB). Gradle, build-tools 37, bundletool, urządzenie – weryfikacje użytkownika (pkt 2, 3, 12–18).
-- ⏭️ **Następne:** wyniki weryfikacji pkt 2, 3, 7, 9, 12–18 (i odpowiedź na pytanie 1 niżej) → poprawki → M3 (T3.1 katalog znanych błędów, T3.2 szybsze buildy, T3.3 README, T3.4 CI, T3.5 wydanie).
+- ⏭️ **Następne:** wyniki weryfikacji pkt 2, 3, 7, 9, 12–18 → poprawki → M3 (T3.1 katalog znanych błędów, T3.2 szybsze buildy, T3.3 README, T3.4 CI, T3.5 wydanie).
 - Gałąź robocza poprzedniej sesji: `claude/brave-allen-5w50hb` (wypchnięta, niezmergowana do `main`). Nowa sesja powinna zacząć od tej gałęzi albo od `main` po jej zmergowaniu.
 
 ## Dziennik M1
@@ -33,7 +33,7 @@ Ostatnia aktualizacja: 2026-12-07, M2 zaimplementowane (T2.1–T2.8); weryfikacj
 ## Dziennik M2
 
 - **T2.2 (decyzja o podpisie)** – `src/core/signing.js`: `decideSigning`, `SigningSecrets` (hasła tylko w pamięci; `toJSON()` → `***`), `createSigningStep`. Nowy krok pipeline'u `signing` (`[2/7] Decyzja o podpisie`) zaraz po `preflight`, przed szablonem i MxBuild. Krok ma flagę `always` (nowość w `Pipeline`): wykonuje się także przy `--from <późniejszy krok>`, bo hasła żyją tylko w pamięci bieżącego uruchomienia. Hasła trafiają do `session.signing` (obiekt przekazany jako `options` do kroków, nie do `state.json`) i są rejestrowane jako sekrety loggera; w `state.outputs.signing` jest tylko decyzja (`sign`, `source`, `reason`, `keystore`, `alias`). CLI: `--sign` / `--unsigned` (razem → błąd użycia, kod 2). Macierz: `unsigned` → bez podpisu; `sign`/`ask` + `MXNB_KEYSTORE_PASS` → podpis (brak `MXNB_KEY_PASS` → hasło keystore); `sign`/`ask` bez zmiennej w terminalu → menu [1] podaj hasła (bez echa, Enter przy haśle klucza = hasło keystore) / [2] bez podpisu / [3] przerwij; bez terminala → błąd z instrukcją (`$env:MXNB_KEYSTORE_PASS = Read-Host …`, nie `setx`) – nigdy cichy fallback. Prompter dostał `password()` (wyciszenie echa readline). Testy: 12 przypadków macierzy + menu, `--sign`/`--unsigned`, brak keystore, brak haseł w konsoli/`build.log`/`state.json`, `always` w pipeline, brak echa hasła w terminalu.
-  - **Interpretacje D10 do potwierdzenia (pytanie 1 niżej):** (a) menu przy braku zmiennej pokazuje się w trybie `sign` i `ask` (D10 nie rozróżnia); (b) `ask` **bez** `signing.keystore`/`alias` w konfiguracji → budowanie bez podpisu z widocznym ostrzeżeniem (nie ma czym podpisać), a `--sign` bez keystore → błąd.
+  - **Interpretacje D10 potwierdzone przez użytkownika (D16):** (a) menu przy braku zmiennej pokazuje się w trybie `sign` i `ask` (D10 nie rozróżnia); (b) `ask` **bez** `signing.keystore`/`alias` w konfiguracji → budowanie bez podpisu z widocznym ostrzeżeniem (nie ma czym podpisać), a `--sign` bez keystore → błąd.
 
 - **T2.3 (weryfikacja keystore)** – `src/core/keystore.js`: `verifyKeystore` w kroku `signing` (gdy decyzja = podpis), czyli przed szablonem i MxBuild. (1) istnienie pliku; (2) `keytool -J-Duser.language=en -list -keystore … -alias … -storepass:env MXNB_KEYSTORE_PASS` – hasło keystore, alias, typ wpisu (`PrivateKeyEntry`), odcisk SHA-256 certyfikatu (zapisany w `state.outputs.signing.certSha256` – do porównania w T2.4); (3) próbny `jarsigner -storepass:env … -keypass:env MXNB_KEY_PASS -signedjar …` na minimalnym JAR-ze tworzonym w Node (`minimalJar`, `zlib.crc32`) w katalogu tymczasowym (usuwany). Hasła tylko w zmiennych środowiskowych procesu potomnego. `-J-Duser.language=en` – komunikaty JDK rozpoznawalne niezależnie od języka Windows. Narzędzia z JDK dla Gradle (`outputs.preflight.javaHomeGradle` → `javaHome.gradle` → `JAVA_HOME` → PATH). Kody błędów: `NO_FILE`, `BAD_STOREPASS` (JKS: „Keystore was tampered with, or password was incorrect”, PKCS12: „keystore password was incorrect”), `BAD_ALIAS`, `BAD_KEYPASS` (JDK 21: „key associated with app not a private key”; starsze: `UnrecoverableKeyException`/„Cannot recover key”/„Get Key failed”), `NOT_PRIVATE_KEY` (alias to certyfikat), `NOT_KEYSTORE`. Testy: atrapy + 7 przypadków na **prawdziwym** keytool/jarsigner (JDK 21 w chmurze; pomijane, gdy brak JDK w PATH), test CLI: złe hasło → stop przed `[3/7]`, hasło nie wycieka.
 
@@ -60,9 +60,9 @@ Ostatnia aktualizacja: 2026-12-07, M2 zaimplementowane (T2.1–T2.8); weryfikacj
 
 ## Otwarte pytania do użytkownika
 
-1. **T2.2 – interpretacja D10:** czy zostawić (a) menu podpisu także dla `signing.mode = sign` (gdy brak zmiennej, w terminalu) oraz (b) `ask` bez skonfigurowanego keystore = bez podpisu z ostrzeżeniem? Alternatywa dla (b): błąd jak przy braku haseł. Na razie zaimplementowane (a) i (b) jak opisano.
+Brak.
 
-Wcześniejsze (zamknięte): (2026-12-04: T1.2 – TAK → D13; `mxnb import` – NIE → D14. 2026-12-07: zależności cross-spawn, ajv, tar@8, jimp – zatwierdzone → D15.)
+Wcześniejsze (zamknięte): (2026-12-07: interpretacja D10 w T2.2 – (a) TAK, (b) TAK → D16. 2026-12-04: T1.2 – TAK → D13; `mxnb import` – NIE → D14. 2026-12-07: zależności cross-spawn, ajv, tar@8, jimp – zatwierdzone → D15.)
 
 ## Weryfikacje do wykonania przez użytkownika na Windows
 
