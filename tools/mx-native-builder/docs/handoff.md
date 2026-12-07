@@ -107,6 +107,14 @@ konto `Majster.PSE` (cache `C:\Users\Majster.PSE\AppData\Local\mxnb`), a `%TEMP%
 → fałszywy błąd. Poprawione: dla `platforms;android-N` akceptowane też `android-N.0`. Na stacji użytkownika tylko
 2,1 GB wolnego na C: – preflight słusznie blokuje (≥ 5 GB).
 
+**Drugi prawdziwy build Gradle (S6, 2026-12-07):** okno administratora (konto `Majster.PSE`), `workDir`
+`C:\DEV\mxnbtest\AIAppMobile`, JDK 21, `skipMxBuild`, bez podpisu. Pętla CMake („build.ninja still dirty”) **nie
+powtórzyła się** – wskazuje na ścieżkę `%TEMP%` konta administracyjnego jako przyczynę pierwszego błędu. Nowy błąd po
+24 min w `:app:buildCMakeRelWithDebInfo[arm64-v8a]`: brak nagłówków codegen – `react/renderer/components/rnpicker/
+Props.h` (`@react-native-picker/picker`) i `RNFastImageSpec.h` (`@d11/react-native-fast-image`); codegen OPSQLite
+skompilował się poprawnie. Do ustalenia: czy zadania `generateCodegenArtifactsFromSchema` tych bibliotek się wykonały
+(build.log), czy pliki istnieją, wpływ `org.gradle.configureondemand=true` / braku miejsca na C:.
+
 ## Weryfikacje do wykonania przez użytkownika na Windows
 
 **Przygotowanie stacji: [`windows-setup.md`](windows-setup.md). Pełne scenariusze krok po kroku (polecenia PowerShell, oczekiwane wyniki, co odesłać): [`windows-verification.md`](windows-verification.md), S0–S11.** Poniżej – skrót; mapowanie: H1, H4, H10 → S11; H2, H3, H14 → S6; H5, H8, H11 → S1; H6 → S2; H7 → S3; H9 → S5; H12, H13 → S4; H15 → S7; H16 → S8; H17 → S9; H18 → S10.
