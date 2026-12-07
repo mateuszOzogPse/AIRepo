@@ -170,6 +170,13 @@ błąd przed krokami; `--bump --from sign` → błąd „wymaga pełnego buildu�
 build): `BUILD SUCCESSFUL in 32m 33s` (szablon rozpakowany od nowa, `node_modules` zachowane), w konfiguracji
 `"buildNumber": 2`, katalogi `1.1.1-b1` i `1.1.1-b2`, w `build-numbers.json` `buildNumber 2`. **S9 – ✅ komplet.**
 
+**Decyzje 2026-12-07 (D18, D19):** JDK 21 dla Gradle dopuszczalny bez ostrzeżenia (`gradleJdk.accepted: [17, 21]`,
+preflight; test). S10 (test na urządzeniu) – na końcu. Nowe zadanie **T3.6** – rozpoznanie integracji z pipeline
+Mendix (commit → automatyczny build mobilny dla środowiska), następne po weryfikacji Windows (S2–S5, S11). Nowy
+**przewodnik użytkownika** [`user-guide.md`](user-guide.md) (wymagania, instalacja, pola `build-config.json`, opcje i
+scenariusze `mxnb run`, wyniki, numer builda, podpis, uwagi, tabela problemów i rozwiązań). Użytkownik włącza
+`LongPathsEnabled` na swojej stacji.
+
 ## Weryfikacje do wykonania przez użytkownika na Windows
 
 **Przygotowanie stacji: [`windows-setup.md`](windows-setup.md). Pełne scenariusze krok po kroku (polecenia PowerShell, oczekiwane wyniki, co odesłać): [`windows-verification.md`](windows-verification.md), S0–S11.** Poniżej – skrót; mapowanie: H1, H4, H10 → S11; H2, H3, H14 → S6; H5, H8, H11 → S1; H6 → S2; H7 → S3; H9 → S5; H12, H13 → S4; H15 → S7; H16 → S8 (odłożone, D17); H17 → S9; H18 → S10.

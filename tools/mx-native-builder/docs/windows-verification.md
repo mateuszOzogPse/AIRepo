@@ -382,6 +382,8 @@ Get-Content "$env:LOCALAPPDATA\mxnb\build-numbers.json"
 
 ## S10. Test na urządzeniu [H18]
 
+> **Na końcu (D19, 2026-12-07):** wykonywany, gdy wszystko będzie gotowe.
+
 Według [`e2e-checklist.md`](e2e-checklist.md), sekcje A i B (C opcjonalnie). Uwaga: podpisany (release) APK nie
 połączy się z `http://localhost:8080/` – do sekcji A potrzebny runtime **https** (zmień `app.runtimeUrl`, zbuduj z
 `--bump --sign`); `debug.apk` (zbuduj z `--debug`) z lokalnym runtime + `adb reverse tcp:8080 tcp:8080`.

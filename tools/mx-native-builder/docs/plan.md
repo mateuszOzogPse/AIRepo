@@ -111,17 +111,32 @@ Akceptacja: raport zgodny ze schematem; sumy zgodne z `certutil -hashfile … SH
 Opis: pamięć ostatniego `buildNumber` per `appIdentifier`; `--bump` zwiększa i zapisuje do konfiguracji; numer ≤ poprzedniego → ostrzeżenie (`--strict-version` → błąd).
 Akceptacja: testy bump i wykrycia powtórzonego numeru.
 
-**T2.8 Test na urządzeniu** 🟡 (checklista `docs/e2e-checklist.md` gotowa; test wykonuje użytkownik – pkt 18)
+**T2.8 Test na urządzeniu** 🟡 (checklista `docs/e2e-checklist.md` gotowa; test wykonuje użytkownik – na końcu, D19)
 Opis: `adb install` podpisanego i debug APK na Androidzie 10+, start, połączenie z runtime.
 Akceptacja: przechodzi `docs/e2e-checklist.md` (instalacja, ikona, nazwa, splash, logowanie, kamera i lokalizacja), zrzuty ekranu.
 
 ## M3 – dopracowanie
 
+**Kolejność (ustalona 2026-12-07):** dokończenie weryfikacji Windows (S2–S5, S11) → **T3.6** (rozpoznanie integracji
+z pipeline Mendix) → reszta M3. S10 (test na urządzeniu) – na samym końcu, gdy wszystko będzie gotowe (D19).
+
+**T3.6 Integracja z pipeline Mendix – rozpoznanie** ⬜ – czy i jak połączyć `mxnb` z procesem CI/CD Mendixa: commit
+(Team Server Git) → automatyczny build aplikacji mobilnej dla danego środowiska (runtime URL środowiska). Do
+sprawdzenia: (1) możliwości Mendix Pipelines w Portalu (kroki, wyzwalacz „on commit”, czy da się dodać własny krok
+albo wywołanie zewnętrzne); (2) webhooki Mendix Cloud / Team Server (push, wdrożenie paczki) jako wyzwalacz
+zewnętrznego CI; (3) zewnętrzne CI (Azure DevOps / GitHub Actions / Jenkins) z agentem Windows: klon repozytorium
+Mendix (Git), MxBuild z linii poleceń, `mxnb run` nieinteraktywnie (hasła keystore z sejfu CI, `--bump` / numer z
+CI); (4) mapowanie gałąź/środowisko → `runtimeUrl`, `appIdentifier`, keystore (osobne pliki konfiguracji lub
+nadpisanie z linii poleceń); (5) publikacja wyniku (artefakt CI, Google Play – internal testing); (6) wymagania
+agenta (dysk, czas 30–45 min, cache Gradle). Wynik: dokument `docs/ci-integration.md` z rekomendacją i listą zmian w
+narzędziu (np. nadpisywanie pól konfiguracji z CLI/zmiennych, tryb `--ci`, kody wyjścia). Akceptacja: rekomendacja
+zatwierdzona przez użytkownika, decyzja w `decisions.md`.
+
 **T3.1 Katalog znanych błędów** ⬜ – licencje SDK, długie ścieżki, zła wersja JDK, `npm ERESOLVE`, błędy modelu MxBuild, brak NDK/CMake, brak miejsca. Akceptacja: każdy błąd ma przykładowy log w testach → właściwa podpowiedź.
 
 **T3.2 Szybsze kolejne buildy** ⬜ – pominięcie `npm install`, gdy hash `package.json` + lockfile bez zmian; `--clean`. Akceptacja: drugi build bez zmian pomija `npm install` (widać w raporcie); `--clean` robi pełny build.
 
-**T3.3 README i dokumentacja** ⬜ – instalacja wymagań na Windows, przykładowa konfiguracja, zmienne `MXNB_*` (`setx` = jawny tekst w rejestrze vs zmienna tylko w sesji PowerShell), kroki i opcje CLI, rozwiązywanie problemów, uwaga: Google Play wymaga AAB. Akceptacja: osoba spoza projektu buduje APK na czystym Windows według README.
+**T3.3 README i dokumentacja** 🟡 (przewodnik użytkownika `docs/user-guide.md` – 2026-12-07; README do uporządkowania przy wydaniu) – instalacja wymagań na Windows, przykładowa konfiguracja, zmienne `MXNB_*` (`setx` = jawny tekst w rejestrze vs zmienna tylko w sesji PowerShell), kroki i opcje CLI, rozwiązywanie problemów, uwaga: Google Play wymaga AAB. Akceptacja: osoba spoza projektu buduje APK na czystym Windows według README.
 
 **T3.4 CI narzędzia** ⬜ – GitHub Actions: lint, testy, test golden na `ubuntu-latest` i `windows-latest`. Akceptacja: workflow zielony na PR; złamanie golden blokuje PR.
 
@@ -136,4 +151,4 @@ Akceptacja: przechodzi `docs/e2e-checklist.md` (instalacja, ikona, nazwa, splash
 
 ## Później
 
-iOS (macOS, Xcode, podpis .p12 + provisioning), automatyczny upload do Google Play (Play Developer API), CI dla aplikacji.
+iOS (macOS, Xcode, podpis .p12 + provisioning), automatyczny upload do Google Play (Play Developer API). CI dla aplikacji – najpierw rozpoznanie T3.6.

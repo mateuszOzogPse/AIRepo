@@ -186,6 +186,8 @@ export async function runPreflight(config, deps = {}) {
   {
     const rec = REQUIREMENTS.android.gradleJdk.recommended;
     const min = REQUIREMENTS.android.gradleJdk.compileTarget;
+    // D18: JDK 21 zweryfikowany na Windows (3 buildy) – akceptowany bez ostrzeżenia, jak 17
+    const accepted = REQUIREMENTS.android.gradleJdk.accepted ?? [rec];
     const r = await checkJdk(
       'jdkGradle',
       'JDK dla Gradle',
@@ -200,10 +202,10 @@ export async function runPreflight(config, deps = {}) {
         r.status = 'error';
         r.message = `wymagany JDK ≥ ${min}, znaleziono ${r.major}`;
         r.fix = `zainstaluj JDK ${rec} (np. Eclipse Temurin) i ustaw javaHome.gradle`;
-      } else if (r.major !== rec) {
+      } else if (!accepted.includes(r.major)) {
         r.status = 'warn';
-        r.message = `zalecany JDK ${rec}; build na JDK ${r.major} nie został zweryfikowany`;
-        r.fix = `w razie błędów Gradle/Kotlin zainstaluj JDK ${rec} i ustaw javaHome.gradle`;
+        r.message = `zweryfikowane JDK: ${accepted.join(', ')}; build na JDK ${r.major} nie został sprawdzony`;
+        r.fix = `w razie błędów Gradle/Kotlin zainstaluj JDK ${rec} albo ${accepted.at(-1)} i ustaw javaHome.gradle`;
       }
       info.javaHomeGradle = javaGradle;
     }

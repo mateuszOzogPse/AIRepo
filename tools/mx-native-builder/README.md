@@ -4,6 +4,7 @@ Narzędzie wiersza poleceń zastępujące Mendix Native Mobile Builder: z projek
 natywny (native-template), buduje APK Androida przez Gradle i opcjonalnie go podpisuje.
 
 > Stan: M2 zaimplementowane – `mxnb run` buduje APK (opcjonalnie AAB) i podpisuje; weryfikacja na Windows w toku.
+> **Przewodnik użytkownika** (ustawienia, konfiguracja, budowanie, podpis, problemy): [`docs/user-guide.md`](docs/user-guide.md).
 > Test na urządzeniu: [`docs/e2e-checklist.md`](docs/e2e-checklist.md).
 > Windows: przygotowanie stacji [`docs/windows-setup.md`](docs/windows-setup.md), scenariusze weryfikacji
 > [`docs/windows-verification.md`](docs/windows-verification.md).

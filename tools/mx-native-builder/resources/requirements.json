@@ -14,7 +14,7 @@
   "node": { "nvmrc": "24", "engines": ">=18", "npmrc": "legacy-peer-deps=true" },
   "android": {
     "gradle": "9.4.1",
-    "gradleJdk": { "compileTarget": 17, "recommended": 17, "verify": true },
+    "gradleJdk": { "compileTarget": 17, "recommended": 17, "accepted": [17, 21], "verify": true },
     "compileSdk": 37,
     "targetSdk": 36,
     "minSdk": 29,

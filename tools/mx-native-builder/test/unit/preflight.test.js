@@ -219,16 +219,22 @@ for (const [id, envOver, cfgOver, msgRe, fixRe] of failures) {
   });
 }
 
-test('ostrzeżenia: JDK Gradle ≠ 17, mało miejsca, długi workDir ze spacją, LongPaths wyłączone', async () => {
+test('ostrzeżenia: JDK Gradle spoza 17/21, mało miejsca, długi workDir ze spacją, LongPaths wyłączone', async () => {
   const res = await runPreflight(
     config({ workDir: 'C:\\Users\\Jan Kowalski\\Documents\\projekty\\mobilne\\AIAppMobile' }),
-    env({ javaVersions: { [JDK17]: '21.0.5' }, freeGb: 10, longPaths: false }),
+    env({ javaVersions: { [JDK17]: '25.0.1' }, freeGb: 10, longPaths: false }),
   );
   assert.equal(res.ok, true);
   const warns = res.results.filter((r) => r.status === 'warn').map((r) => r.id);
   assert.deepEqual(warns.sort(), ['disk', 'jdkGradle', 'longPaths', 'workDir']);
   assert.match(byId(res, 'workDir').message, /znaków.*spacje/);
   assert.match(byId(res, 'longPaths').fix, /LongPathsEnabled -Value 1/);
+  assert.match(byId(res, 'jdkGradle').message, /zweryfikowane JDK: 17, 21; build na JDK 25/);
+});
+
+test('JDK 21 dla Gradle akceptowany bez ostrzeżenia (D18)', async () => {
+  const res = await runPreflight(config(), env({ javaVersions: { [JDK17]: '21.0.2' } }));
+  assert.equal(byId(res, 'jdkGradle').status, 'ok');
 });
 
 test('skipMxBuild → MxBuild i JDK MxBuild pominięte', async () => {
