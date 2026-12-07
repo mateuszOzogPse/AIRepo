@@ -60,7 +60,20 @@ Ostatnia aktualizacja: 2026-12-07, M2 zaimplementowane (T2.1–T2.8); weryfikacj
 
 ## Otwarte pytania do użytkownika
 
-Brak.
+- **JDK dla MxBuild:** jaki JDK ustawia Studio Pro (Edit → Preferences → Deployment → JDK directory) i jaka jest
+  „Java version” w App Settings projektu? Projekt ma `mendixJavaVersion = 25`, a sprawdzenie środowiska wymaga
+  dokładnie JDK 25; na stacji użytkownika jest tylko JDK 21. Jeśli MxBuild działa na 21 – złagodzić wymaganie.
+
+## Środowisko Windows użytkownika (2026-12-07)
+
+Repozytorium `C:\DEV\github\AIRepo`, profil `C:\Users\ca523`, katalog testowy `%USERPROFILE%\mxnb`, keystore testowy
+`…\mxnb\keys\test.jks` (SHA-256 `12:E8:44:7D:…:52:F1:26`). Node v22.23.5 (do aktualizacji na 24), git 2.48.1, jedyny
+JDK: Temurin 21.0.2 (`C:\Program Files\Eclipse Adoptium\jdk-21.0.2.13-hotspot`, początkowo poza PATH), Android SDK
+`C:\DEV\Sdk` (`ANDROID_HOME` było puste; build-tools 37.0.0 z zipalign/apksigner obecne), Studio Pro 11.17.0
+w `C:\Program Files\Mendix\11.17.0`. Pierwsze `npm test` (PowerShell, JDK poza PATH): 209 testów, 200 pass, 0 fail,
+9 skipped – oczekiwane po dodaniu JDK do PATH (cmd): 209/0 skipped – czekamy na wynik. Wnioski z konfiguracji
+(detached HEAD, PATH, cmd vs PowerShell, NativeCommandError) dopisane do `windows-verification.md` (Podstawy, S0, S1,
+„Praca w cmd”, „Najczęstsze problemy”); S6a zmienione na JDK 21.
 
 Wcześniejsze (zamknięte): (2026-12-07: interpretacja D10 w T2.2 – (a) TAK, (b) TAK → D16. 2026-12-04: T1.2 – TAK → D13; `mxnb import` – NIE → D14. 2026-12-07: zależności cross-spawn, ajv, tar@8, jimp – zatwierdzone → D15.)
 
