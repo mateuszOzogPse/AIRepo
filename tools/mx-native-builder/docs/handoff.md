@@ -1,13 +1,13 @@
 # Handoff – stan prac
 
-Ostatnia aktualizacja: 2026-12-07, M2 w toku – T2.2, T2.3, T2.1, T2.4, T2.5, T2.6 zrobione (T2.1, T2.4–T2.6 czekają na weryfikację na Windows).
+Ostatnia aktualizacja: 2026-12-07, M2 w toku – T2.1–T2.7 zrobione (T2.1, T2.4–T2.6 czekają na weryfikację na Windows); został T2.8 (test na urządzeniu).
 
 ## Gdzie jesteśmy
 
 - ✅ **M0 (rozpoznanie) zakończone** – wyniki w `docs/research.md`, `docs/requirements.md`, `resources/`.
 - ✅ **M1 zrobione** – szczegóły w „Dziennik M1” niżej. `mxnb run` wykonuje kroki: `preflight` → `template` → `mxbuild` → `native-deps` → `assets` → `configure`; wynik dla AIAppMobile = golden (`npm run test:golden`).
-- 🟡 **M2 w toku** – szczegóły w „Dziennik M2” niżej. Zrobione: T2.2, T2.3, T2.1 (🟡 – build na Windows, pkt 14), T2.4 (🟡 – prawdziwy APK na Windows, pkt 15), T2.5 (🟡 – `bundletool validate`, pkt 16), T2.6 (🟡 – `certutil`, pkt 17).
-- ⏭️ **Następne:** T2.7 (numer builda) → T2.8. Przed T2.1 przydadzą się wyniki weryfikacji 2, 3, 7 i 9 z listy niżej.
+- 🟡 **M2 w toku** – szczegóły w „Dziennik M2” niżej. Zrobione: T2.2, T2.3, T2.1 (🟡 – build na Windows, pkt 14), T2.4 (🟡 – prawdziwy APK na Windows, pkt 15), T2.5 (🟡 – `bundletool validate`, pkt 16), T2.6 (🟡 – `certutil`, pkt 17), T2.7.
+- ⏭️ **Następne:** T2.8 (test na urządzeniu – checklista `docs/e2e-checklist.md`, wykonuje użytkownik). Przed T2.1 przydadzą się wyniki weryfikacji 2, 3, 7 i 9 z listy niżej.
 - Gałąź robocza poprzedniej sesji: `claude/brave-allen-5w50hb` (wypchnięta, niezmergowana do `main`). Nowa sesja powinna zacząć od tej gałęzi albo od `main` po jej zmergowaniu.
 
 ## Dziennik M1
@@ -44,6 +44,8 @@ Ostatnia aktualizacja: 2026-12-07, M2 w toku – T2.2, T2.3, T2.1, T2.4, T2.5, T
 - **T2.5 (podpis AAB)** – `src/core/sign-aab.js`: `jarsigner -J-Duser.language=en -keystore … -storepass:env MXNB_KEYSTORE_PASS -keypass:env MXNB_KEY_PASS -signedjar <tmp> <aab> <alias>` (domyślne algorytmy JDK – zależne od typu klucza, akceptowane przez Play), `jarsigner -verify` (wymagane „jar verified.”; „jar is unsigned.” → błąd), odcisk z `keytool -printcert -jarfile` = certyfikat keystore. Wynik `<dist>\release-signed.aab`, zapis przez katalog tymczasowy. Krok `sign` przeniesiony do `src/core/sign-step.js` (tytuł „Podpis APK/AAB”; AAB podpisywany, gdy `gradle` zwrócił `releaseAab`, czyli przy `--aab`/`aab: true`). Testy: atrapy + **prawdziwy** jarsigner/keytool (JDK 21) na syntetycznym AAB (ZIP ze strukturą `BundleConfig.pb`, `base/manifest/…`). `bundletool validate` w chmurze nie był uruchamiany (zablokowane uruchamianie pobranego JAR-a; bundletool nie jest zależnością narzędzia) – pkt 16 listy.
 
 - **T2.6 (katalog wynikowy i raport)** – `src/core/dist.js`: krok `dist` (10., ostatni). Katalog `<outputDir>\<appName>\<appVersion>-b<buildNumber>\`: `release-unsigned.apk`, `debug.apk`, przy `--aab` `release-unsigned.aab`, przy podpisie `release-signed.apk`/`.aab` (zapisane przez krok `sign`), `checksums.sha256` (format `sha256sum`: `<hex>  <plik>`, małe litery), `build-report.json`, `build.log`. Kopie przez plik `.tmp` + rename; oryginały w `android\app\build\outputs` nietknięte. Pozostałości po wcześniejszym buildzie tej samej wersji (np. podpisany APK, gdy teraz bez podpisu) są usuwane – zestaw plików zawsze odpowiada bieżącemu uruchomieniu. Raport (`reportVersion: 1`): narzędzie (wersja, Node, platforma), aplikacja (`versionName`, `versionCode`, `appIdentifier`, `runtimeUrl`), Mendix (wersja, plik, czy pominięto MxBuild), szablon, toolkit, zależności natywne, Gradle (zadania, `aab`, wersja build-tools), podpis (`signed`, powód, keystore, alias, odcisk SHA-256, DN, schematy), pliki (`sha256`, `size`), kroki (status, czasy) – walidowany schematem `src/core/build-report.schema.json` (Ajv) przed zapisem. `Pipeline` udostępnia krokom `ctx.steps()` (stan kroków w kolejności). `build.log` w katalogu wersji = tylko fragment bieżącego uruchomienia (`mxnb run` zapamiętuje rozmiar dziennika przed startem i po sukcesie kopiuje resztę); na konsoli „Gotowe. Wyniki: <katalog>”.
+
+- **T2.7 (numer builda)** – `src/core/build-number.js`: pamięć ostatniego zbudowanego `buildNumber` per `appIdentifier` w `%LOCALAPPDATA%\mxnb\build-numbers.json` (POSIX: `$XDG_STATE_HOME` / `~/.local/state/mxnb`; `MXNB_STATE_DIR` nadpisuje; pamięć tej stacji, nie zespołu). Zapis po **udanym** `mxnb run` (numer w pamięci nie maleje; uszkodzony plik = pusta pamięć, nie blokuje buildu). Przed pipeline'em: `--bump` → nowy numer = max(bieżący, zapamiętany) + 1, zapis do `build-config.json` (podmiana samej liczby – formatowanie, CRLF i BOM zostają; gdy pole niejednoznaczne – zapis całego JSON), komunikat „Numer builda: 4 → 5”; `--bump` z `--from` → błąd (numer trafia do projektu w kroku configure); `--dry-run --bump` nic nie zapisuje. Numer ≤ zapamiętanego → ostrzeżenie z podpowiedzią `--bump`, z `--strict-version` → błąd przed krokiem 1. Uwaga: `--bump` przy nieudanym buildzie też zużywa numer (luki w versionCode są dla Google Play nieszkodliwe). Testy jednostkowe + CLI (testy `run` używają tymczasowego `stateDir`).
 
 ## Najważniejsze ustalenia z M0 (skrót)
 

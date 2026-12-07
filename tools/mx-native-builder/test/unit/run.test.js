@@ -45,7 +45,7 @@ function io(deps) {
     io: {
       stdout: { write: (s) => (out.stdout += s) },
       stderr: { write: (s) => (out.stderr += s) },
-      deps,
+      deps: { stateDir: path.join(tmp, 'state'), ...deps },
     },
   };
 }
@@ -294,4 +294,33 @@ test('mxnb run: złe hasło keystore → komunikat i stop przed szablonem/MxBuil
   assert.match(out.stderr, /Błąd: keystore: nieprawidłowe hasło keystore .*MXNB_KEYSTORE_PASS/);
   assert.equal(out.stdout.includes('[3/10]'), false);
   assert.equal((out.stdout + out.stderr).includes('zle-haslo-123'), false);
+});
+
+test('mxnb run: --strict-version przy powtórzonym numerze → błąd przed krokami; --bump zapisuje numer', async () => {
+  const { recordBuild } = await import('../../src/core/build-number.js');
+  await recordBuild(path.join(tmp, 'state'), {
+    appIdentifier: 'com.firma.app',
+    buildNumber: 1,
+    appVersion: '1.0.0',
+  });
+  let r = io();
+  assert.equal(await main(['run', '-c', cfgPath, '--strict-version'], r.io), 1);
+  assert.match(
+    r.out.stderr,
+    /numer builda 1 nie jest większy od ostatnio zbudowanego.*--strict-version/s,
+  );
+  assert.equal(r.out.stdout.includes('[1/10]'), false);
+
+  r = io();
+  assert.equal(await main(['run', '-c', cfgPath, '--dry-run', '--bump'], r.io), 0);
+  assert.equal(
+    JSON.parse(await readFile(cfgPath, 'utf8')).app.buildNumber,
+    1,
+    'dry-run nie zapisuje',
+  );
+
+  r = io({ preflight: { ...passingPreflight, nodeVersion: '20.0.0' } });
+  assert.equal(await main(['run', '-c', cfgPath, '--bump', '--strict-version'], r.io), 1);
+  assert.match(r.out.stdout, /Numer builda: 1 → 2/);
+  assert.equal(JSON.parse(await readFile(cfgPath, 'utf8')).app.buildNumber, 2);
 });

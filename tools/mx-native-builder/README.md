@@ -74,7 +74,9 @@ wyjście Gradle w `build.log`, przy błędzie streszczenie „What went wrong”
 Pliki w `android\app\build\outputs` katalogu roboczego zostają bez zmian. Log: `<outputDir>/build.log`. Za firmowym proxy ustaw
 `HTTPS_PROXY` i `NODE_USE_ENV_PROXY=1`.
 Opcje: `--dry-run` (pokaż kroki), `--from <krok>` (wznów), `--clean` (od zera), `--sign` / `--unsigned`
-(nadpisują `signing.mode`), `--aab` (także Android App Bundle).
+(nadpisują `signing.mode`), `--aab` (także Android App Bundle), `--bump` (zwiększ `app.buildNumber` i zapisz w
+konfiguracji), `--strict-version` (błąd zamiast ostrzeżenia, gdy numer builda nie jest większy od ostatnio
+zbudowanego na tej stacji – pamięć w `%LOCALAPPDATA%\mxnb\build-numbers.json`).
 
 ### Podpis
 

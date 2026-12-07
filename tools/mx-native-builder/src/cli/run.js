@@ -14,6 +14,12 @@ import { createGradleStep } from '../core/gradle.js';
 import { createSignStep } from '../core/sign-step.js';
 import { createDistStep, LOG_FILE } from '../core/dist.js';
 import { statSync } from 'node:fs';
+import {
+  BuildNumberError,
+  defaultStateDir,
+  prepareBuildNumber,
+  recordBuild,
+} from '../core/build-number.js';
 import { open, writeFile } from 'node:fs/promises';
 
 /**
@@ -51,6 +57,8 @@ export async function runCommand({
   clean,
   signingMode,
   aab,
+  bump,
+  strictVersion,
   interactive = false,
   getPrompter,
   stdout,
@@ -79,6 +87,20 @@ export async function runCommand({
     for (const name of ['MXNB_KEYSTORE_PASS', 'MXNB_KEY_PASS', 'GITHUB_TOKEN'])
       logger.addSecret(process.env[name]);
     for (const w of warnings) logger.warn(`${w.path}: ${w.message}`);
+    const stateDir = deps.stateDir ?? defaultStateDir();
+    if (dryRun && bump) {
+      logger.info('Dry-run: --bump nie zmienia build-config.json.');
+    } else {
+      await prepareBuildNumber({
+        config,
+        configFile: loaded.file,
+        bump,
+        strict: strictVersion,
+        from,
+        stateDir,
+        log: logger,
+      });
+    }
     const stepDeps = {
       ...deps,
       signing: { cliMode: signingMode, interactive, getPrompter, ...deps.signing },
@@ -108,11 +130,20 @@ export async function runCommand({
       logger.info(`\nDry-run: zaplanowane kroki: ${res.planned.join(', ')}`);
       return 0;
     }
+    try {
+      await recordBuild(stateDir, config.app);
+    } catch (err) {
+      logger.warn(`nie zapisano numeru builda w pamięci (${stateDir}): ${err.message}`);
+    }
     const dist = res.state?.outputs?.dist?.dir;
     logger.info(`\nGotowe.${dist ? ` Wyniki: ${dist}` : ''}`);
     if (dist) await copyLogSection(logFile, logStart, path.join(dist, LOG_FILE));
     return 0;
   } catch (err) {
+    if (err instanceof BuildNumberError) {
+      logger.error(err.message);
+      return 1;
+    }
     if (err instanceof PipelineError) {
       if (err.cause instanceof PreflightError) {
         const n = err.cause.results.filter((r) => r.status === 'error').length;

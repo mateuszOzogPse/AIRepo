@@ -107,7 +107,7 @@ Akceptacja: `jar verified`; `bundletool validate` OK.
 Opis: `dist\<app>\<wersja>-b<build>\` z `release-unsigned.apk`, opcj. `release-signed.apk` / `.aab`, `debug.apk`, `checksums.sha256`, `build-report.json` (wersje narzędzia/Mendix/szablonu/toolkitu, zależności natywne, versionName/Code, `signed`, odcisk, czasy kroków), `build.log`.
 Akceptacja: raport zgodny ze schematem; sumy zgodne z `certutil -hashfile … SHA256`; zestaw plików zgodny w trybie z podpisem i bez.
 
-**T2.7 Numer builda** ⬜
+**T2.7 Numer builda** ✅
 Opis: pamięć ostatniego `buildNumber` per `appIdentifier`; `--bump` zwiększa i zapisuje do konfiguracji; numer ≤ poprzedniego → ostrzeżenie (`--strict-version` → błąd).
 Akceptacja: testy bump i wykrycia powtórzonego numeru.
 
