@@ -411,7 +411,7 @@ async function checkWorkDir(workDir, d, P) {
           'Katalog roboczy',
           workDir,
           `${problems.join(', ')} – natywny build C++ (CMake/NDK) może się nie udać`,
-          'ustaw krótki workDir bez spacji, np. C:\\mxnb\\MojaApka',
+          'ustaw krótki workDir bez spacji, np. C:\\Users\\<login>\\mxnb\\MojaApka albo C:\\DEV\\mxnb\\MojaApka',
         ),
       );
     } else {

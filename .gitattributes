@@ -1,0 +1,2 @@
+# Dane wejściowe testów – bajty dokładnie jak w repozytorium (bez konwersji CRLF przy checkout na Windows)
+MendixProject/** -text

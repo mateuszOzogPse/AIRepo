@@ -1,6 +1,7 @@
 import Ajv from 'ajv';
 import { readFileSync, statSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
+import os from 'node:os';
 import path from 'node:path';
 
 const readJson = (rel) => JSON.parse(readFileSync(new URL(rel, import.meta.url), 'utf8'));
@@ -114,10 +115,14 @@ function sanitizeDirName(name) {
  *   configDir: string,
  *   platform?: NodeJS.Platform,
  *   fs?: {isFile(p: string): boolean, isDir(p: string): boolean},
+ *   homeDir?: string,  katalog domowy (domyślny workDir na Windows: <homeDir>\\mxnb\\<appName>)
  * }} opts
  * @returns {{config: object|null, errors: {path: string, message: string}[], warnings: {path: string, message: string}[]}}
  */
-export function validateConfig(raw, { configDir, platform = process.platform, fs = realFs } = {}) {
+export function validateConfig(
+  raw,
+  { configDir, platform = process.platform, fs = realFs, homeDir = os.homedir() } = {},
+) {
   const errors = [];
   const warnings = [];
   if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) {
@@ -203,7 +208,7 @@ export function validateConfig(raw, { configDir, platform = process.platform, fs
   config.workDir = config.workDir
     ? resolve(config.workDir)
     : platform === 'win32'
-      ? P.join('C:\\mxnb', sanitizeDirName(app.appName))
+      ? P.join(homeDir, 'mxnb', sanitizeDirName(app.appName))
       : resolve(P.join('work', sanitizeDirName(app.appName)));
 
   const a = config.assets;

@@ -21,6 +21,7 @@ beforeEach(async () => {
     cfgPath,
     JSON.stringify({
       mendix: { projectFile: MPR, skipMxBuild: true },
+      workDir: 'work/App',
       app: {
         appName: 'App',
         appIdentifier: 'com.firma.app',

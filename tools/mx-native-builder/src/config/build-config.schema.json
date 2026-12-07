@@ -52,7 +52,7 @@
       "minLength": 1
     },
     "workDir": {
-      "description": "Katalog roboczy projektu natywnego (krótka ścieżka, np. C:\\mxnb\\MojaApka). Brak → C:\\mxnb\\<appName> na Windows, ./work/<appName> gdzie indziej.",
+      "description": "Katalog roboczy projektu natywnego (krótka ścieżka, np. C:\\mxnb\\MojaApka). Brak → %USERPROFILE%\\mxnb\\<appName> na Windows, ./work/<appName> gdzie indziej.",
       "type": "string",
       "minLength": 1
     },

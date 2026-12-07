@@ -1,5 +1,6 @@
 import { existsSync, readdirSync, statSync } from 'node:fs';
 import { mkdir, writeFile } from 'node:fs/promises';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DEFAULT_PERMISSIONS, DEFAULT_CAPABILITIES, validateConfig } from '../config/config.js';
@@ -42,9 +43,13 @@ function findMprFiles(dir) {
  * @param {import('./prompter.js').Prompter} p
  * @param {{configDir: string, platform?: NodeJS.Platform}} opts
  */
-export async function runInitWizard(p, { configDir, platform = process.platform }) {
+export async function runInitWizard(
+  p,
+  { configDir, platform = process.platform, homeDir = os.homedir() },
+) {
   const P = platform === 'win32' ? path.win32 : path.posix;
-  const abs = (v) => P.resolve(configDir, v);
+  // system plików jest zawsze prawdziwy – `platform` wpływa tylko na wartości domyślne
+  const abs = (v) => path.resolve(configDir, v);
   const isFile = (v) => statSync(abs(v), { throwIfNoEntry: false })?.isFile() ?? false;
   const isDir = (v) => statSync(abs(v), { throwIfNoEntry: false })?.isDirectory() ?? false;
   const fileExists = (v) => (isFile(v) ? null : `Plik nie istnieje: ${abs(v)}`);
@@ -252,7 +257,7 @@ export async function runInitWizard(p, { configDir, platform = process.platform 
     message: 'Katalog roboczy (krótka ścieżka)',
     default:
       platform === 'win32'
-        ? `C:\\mxnb\\${appName.replace(/[^A-Za-z0-9_-]/g, '') || 'app'}`
+        ? P.join(homeDir, 'mxnb', appName.replace(/[^A-Za-z0-9_-]/g, '') || 'app')
         : `work/${appName.replace(/[^A-Za-z0-9_-]/g, '') || 'app'}`,
   });
   const javaMx = await p.text({

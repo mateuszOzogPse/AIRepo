@@ -93,6 +93,12 @@ export async function runCommand({
       }
       return 1;
     }
+    if (err?.code === 'EPERM' || err?.code === 'EACCES') {
+      logger.error(
+        `brak uprawnień do zapisu: ${err.path ?? err.message}. Ustaw w build-config.json workDir/outputDir w katalogu, do którego masz prawo zapisu (np. C:\\Users\\<login>\\mxnb\\${config.app.appName}).`,
+      );
+      return 1;
+    }
     throw err;
   } finally {
     logger.close();

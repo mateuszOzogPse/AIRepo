@@ -1,0 +1,7 @@
+# Kod narzędzia zawsze z LF (Prettier: endOfLine lf), także przy core.autocrlf=true na Windows
+* text=auto eol=lf
+*.png binary
+# Projekt referencyjny, fikstury i zasoby kopiowane bajtowo – bez żadnej konwersji końców linii
+test/golden/** -text
+test/fixtures/** -text
+resources/** -text

@@ -125,7 +125,7 @@ export function defaultCacheDir({ platform = process.platform, env = process.env
       'cache',
     );
   }
-  return path.join(env.XDG_CACHE_HOME ?? path.join(os.homedir(), '.cache'), 'mxnb');
+  return path.posix.join(env.XDG_CACHE_HOME ?? path.posix.join(os.homedir(), '.cache'), 'mxnb');
 }
 
 async function readJson(file) {

@@ -89,9 +89,13 @@ test('domyślne wartości', () => {
   assert.deepEqual(config.assets.fonts, []);
 });
 
-test('workDir domyślnie C:\\mxnb\\<appName> na Windows', () => {
-  const { config } = check(base(), { platform: 'win32', configDir: 'D:\\cfg' });
-  assert.equal(config.workDir, 'C:\\mxnb\\MojaApka');
+test('workDir domyślnie %USERPROFILE%\\mxnb\\<appName> na Windows', () => {
+  const { config } = check(base(), {
+    platform: 'win32',
+    configDir: 'D:\\cfg',
+    homeDir: 'C:\\Users\\jan',
+  });
+  assert.equal(config.workDir, 'C:\\Users\\jan\\mxnb\\MojaApka');
 });
 
 test('capabilities użytkownika scalane z domyślnymi', () => {

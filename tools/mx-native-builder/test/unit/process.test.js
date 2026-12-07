@@ -169,16 +169,40 @@ test('dozwolone niezerowe kody wyjścia', async () => {
   assert.equal(res.code, 3);
 });
 
+const tailOf = (err) =>
+  `\n--- wyjście (kod ${err.code}) ---\n${(err.tail ?? []).join('\n')}\n${err.message}`;
+
+test('plik .bat ze spacją w ścieżce (tylko Windows)', { skip: !IS_WINDOWS }, async () => {
+  const asciiDir = await mkdtemp(path.join(os.tmpdir(), 'mxnb bat '));
+  try {
+    const bat = path.join(asciiDir, 'skrypt testowy.bat');
+    await writeFile(bat, '@echo off\r\necho ARG1=%~1\r\nexit /b 3\r\n');
+    await assert.rejects(runProcess(bat, ['a b']), (err) => {
+      assert.equal(err.code, 3, tailOf(err));
+      assert.ok(err.tail.includes('ARG1=a b'), tailOf(err));
+      return true;
+    });
+    // npm na Windows to npm.cmd – ten sam mechanizm (krok configure)
+    const res = await runProcess('npm', ['--version'], { capture: true });
+    assert.match(res.stdout, /^\d+\.\d+\.\d+/);
+  } finally {
+    await rm(asciiDir, { recursive: true, force: true });
+  }
+});
+
 test(
-  'plik .bat ze spacją w ścieżce i argumentami (tylko Windows)',
+  'plik .bat: znak & w argumencie, polskie znaki w ścieżce (tylko Windows)',
   { skip: !IS_WINDOWS },
   async () => {
     const bat = path.join(dir, 'skrypt testowy.bat');
-    await writeFile(bat, '@echo off\r\necho ARG1=%~1\r\necho ARG2=%~2\r\nexit /b 3\r\n');
-    await assert.rejects(runProcess(bat, ['a b', 'c&d'], { capture: true }), (err) => {
-      assert.equal(err.code, 3);
-      assert.ok(err.tail.includes('ARG1=a b'));
-      assert.ok(err.tail.includes('ARG2=c&d'));
+    // %* – argumenty bez rozwijania przez echo (cudzysłowy chronią &)
+    await writeFile(bat, '@echo off\r\necho ARGS=%*\r\nexit /b 3\r\n');
+    await assert.rejects(runProcess(bat, ['c&d']), (err) => {
+      assert.equal(err.code, 3, tailOf(err));
+      assert.ok(
+        err.tail.some((l) => l.startsWith('ARGS=') && l.includes('c&d')),
+        tailOf(err),
+      );
       return true;
     });
   },
