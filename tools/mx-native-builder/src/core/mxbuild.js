@@ -39,6 +39,14 @@ export function mxbuildArgs({ projectFile, javaHome, errorsFile, platform = proc
  */
 export function parseMxBuildErrors(json) {
   const out = [];
+  // błędy spoza modelu (np. pakowanie natywne): {"errors": [{"message", "details"}], "problems": []}
+  if (Array.isArray(json?.errors)) {
+    for (const e of json.errors) {
+      if (e && typeof e.message === 'string' && !e.severity && !e.type) {
+        out.push({ severity: 'Error', message: e.message, general: true });
+      }
+    }
+  }
   const visit = (node) => {
     if (Array.isArray(node)) return node.forEach(visit);
     if (!node || typeof node !== 'object') return;
@@ -71,6 +79,30 @@ export function errorLinesFromOutput(lines) {
     .slice(0, 30);
 }
 
+/** Ścieżki logów wskazane w komunikatach MxBuild („check <plik>.txt for more info”). */
+export function referencedLogs(messages) {
+  const out = [];
+  for (const m of messages) {
+    for (const match of m.matchAll(/check\s+(.+?\.(?:txt|log))\s+for more info/gi))
+      out.push(match[1]);
+  }
+  return [...new Set(out)];
+}
+
+/** Najważniejsze linie końcówki logu (błędy), a gdy ich brak – ostatnie linie. */
+export function logExcerpt(text, max = 20) {
+  const lines = text
+    .split(/\r?\n/)
+    .map((l) => l.trimEnd())
+    .filter(Boolean);
+  const tail = lines.slice(-200);
+  const important = tail.filter((l) =>
+    /\b(error|exception|failed|cannot|unable|not found|enoent|eperm|eacces)\b/i.test(l),
+  );
+  const picked = (important.length ? important : tail).slice(-max);
+  return picked.map((l) => (l.length > 300 ? `${l.slice(0, 300)}…` : l));
+}
+
 function formatProblems(problems) {
   return problems
     .map(
@@ -88,6 +120,7 @@ export async function runMxBuild({
   projectFile,
   javaHome,
   log = () => {},
+  progress = () => {},
   run = runProcess,
   signal,
   platform,
@@ -107,7 +140,10 @@ export async function runMxBuild({
       tailLines: 50,
       onLine: (line) => {
         lines.push(line);
-        log(line);
+        // pełne wyjście tylko do build.log; na konsoli bieżący etap MxBuild
+        log(line, 'debug');
+        const step = /^Executing step '(.+)'/.exec(line);
+        if (step) progress(`MxBuild: ${step[1]}`);
       },
     });
   } catch (err) {
@@ -119,13 +155,27 @@ export async function runMxBuild({
       /* brak pliku / niepoprawny JSON – zostaje wyjście */
     }
     const errors = problems.filter((p) => /error/i.test(p.severity));
-    const detail = errors.length
-      ? `Błędy w modelu (${errors.length}) – popraw je w Studio Pro:\n${formatProblems(errors)}`
-      : `Linie z błędami z wyjścia MxBuild:\n${
-          errorLinesFromOutput(lines)
-            .map((l) => `  ${l}`)
-            .join('\n') || '  (brak – pełne wyjście w build.log)'
-        }`;
+    const modelErrors = errors.filter((p) => !p.general);
+    const general = errors.filter((p) => p.general);
+    const excerpts = [];
+    for (const file of referencedLogs(general.map((p) => p.message))) {
+      try {
+        const lines = logExcerpt(await readFile(file, 'utf8'));
+        if (lines.length)
+          excerpts.push(`Z logu ${file}:\n${lines.map((l) => `    ${l}`).join('\n')}`);
+      } catch {
+        /* log niedostępny – zostaje sam komunikat */
+      }
+    }
+    const detail = modelErrors.length
+      ? `Błędy w modelu (${modelErrors.length}) – popraw je w Studio Pro:\n${formatProblems(modelErrors)}`
+      : general.length
+        ? `Błąd MxBuild:\n${formatProblems(general)}${excerpts.length ? `\n${excerpts.join('\n')}` : ''}`
+        : `Linie z błędami z wyjścia MxBuild:\n${
+            errorLinesFromOutput(lines)
+              .map((l) => `  ${l}`)
+              .join('\n') || '  (brak – pełne wyjście w build.log)'
+          }`;
     const why = {
       1: 'błąd wewnętrzny MxBuild',
       2: 'niepoprawne opcje wiersza poleceń',
@@ -216,7 +266,8 @@ export function createMxBuildStep(config, deps = {}) {
           mxbuild,
           projectFile,
           javaHome,
-          log: (l) => ctx.log(l),
+          log: (l, level) => ctx.log(l, level),
+          progress: (message) => ctx.progress({ message }),
           run: deps.run,
           signal: ctx.signal,
           platform: deps.platform,

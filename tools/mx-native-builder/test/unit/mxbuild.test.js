@@ -249,3 +249,73 @@ test('krok mxbuild: używa MxBuild i JDK wykrytych w preflight', async () => {
   assert.equal(seen.cmd, '/mx/mxbuild');
   assert.ok(seen.args.includes('--java-home=/jdk25'));
 });
+
+test('runMxBuild: błąd pakowania natywnego („errors” w pliku błędów) → komunikat + wyciąg z logu; postęp etapów', async () => {
+  const mpr = await fakeProject();
+  const logFile = path.join(
+    path.dirname(mpr),
+    'deployment',
+    'log',
+    'native_packager_bundle_ios_log.txt',
+  );
+  await mkdir(path.dirname(logFile), { recursive: true });
+  await writeFile(
+    logFile,
+    'Starting Metro Bundler\nwarning: something\nerror: Unable to resolve module ./widgets/foo from index.js\n',
+  );
+  const run = async (cmd, args, opts) => {
+    const errorsFile = args
+      .find((a) => a.startsWith('--write-errors='))
+      .slice('--write-errors='.length);
+    // format z Windows (Mendix 11.17.0)
+    await writeFile(
+      errorsFile,
+      JSON.stringify({
+        errors: [
+          {
+            message: `Packaging iOS failed, check ${logFile} for more info.`,
+            details: 'System.Exception: Exception of type ...',
+          },
+        ],
+        problems: [],
+      }),
+    );
+    ["Executing step 'Build project'", 'Bundling native app for iOS', 'BUILD FAILED'].forEach((l) =>
+      opts.onLine(l),
+    );
+    throw new ProcessError('x', { code: 3 });
+  };
+  const logs = [];
+  const progress = [];
+  await assert.rejects(
+    runMxBuild({
+      mxbuild: 'mx',
+      projectFile: mpr,
+      javaHome: '/jdk',
+      run,
+      log: (l, level) => logs.push([l, level]),
+      progress: (m) => progress.push(m),
+    }),
+    (err) => {
+      assert.match(err.message, /Błąd MxBuild:\n {2}- Packaging iOS failed/);
+      assert.match(
+        err.message,
+        /Z logu .*native_packager_bundle_ios_log\.txt:\n {4}error: Unable to resolve module/,
+      );
+      assert.equal(err.message.includes('Błędy w modelu'), false);
+      return true;
+    },
+  );
+  assert.deepEqual(progress, ['MxBuild: Build project']);
+  assert.ok(logs.every(([, level]) => level === 'debug'));
+});
+
+test('parseMxBuildErrors: „errors” bez severity → błąd ogólny', () => {
+  assert.deepEqual(
+    parseMxBuildErrors({
+      errors: [{ message: 'Packaging iOS failed', details: 'x' }],
+      problems: [],
+    }),
+    [{ severity: 'Error', message: 'Packaging iOS failed', general: true }],
+  );
+});
