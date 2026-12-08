@@ -14,7 +14,7 @@ Ostatnia aktualizacja: 2026-12-08 – weryfikacja Windows prawie zakończona; na
 - ⏭️ **Następne: T3.6** – rozpoznanie integracji z pipeline Mendix (commit → automatyczny build mobilny dla środowiska),
   wynik `docs/ci-integration.md` (opis zadania w `docs/plan.md`). Potem S11, reszta M3 (T3.1, T3.2, T3.4, T3.5), S10 na końcu.
 - Drobna niespójność do poprawy przy okazji: przy `--from dist` raport ma `signed: false`, a powód pochodzi z bieżącej decyzji podpisu.
-- U użytkownika `LongPathsEnabled` = 0 (do włączenia przez niego – polecenie w `docs/user-guide.md` §3).
+- U użytkownika `LongPathsEnabled` = 0 (do włączenia przez niego – polecenie w `docs/user-guide.md`, pkt 3.4).
 - Gałąź robocza: `claude/brave-allen-5w50hb` (wypchnięta, niezmergowana do `main`). Testy: 221 ✅, 2 pominięte; lint/prettier czyste.
 
 ## Dziennik M1
