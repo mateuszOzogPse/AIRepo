@@ -22,7 +22,7 @@ Ostatnia aktualizacja: 2026-12-08 – **T3.6 zakończone** (`docs/ci-integration
   Premium, harmonogram fetch Free, webhook Mendix → GitLab, Mendix Pipelines POST/GET → GitLab, przeniesienie projektu –
   odradzane); GitLab CI z runnerem Windows może budować mobilkę. **Czeka na decyzję użytkownika**, czy GitLab zastępuje
   GitHub z D23 (pytania w pkt 14.4, test V6). Ustalone: GitLab EE 19.5.1 self-managed; **wstępnie** GitLab zamiast
-  GitHub w D23 – bez wpisu do `decisions.md` do czasu decyzji. Sprawdzenia u użytkownika: V7 (licencja), V8 (osiągalność
+  GitHub w D23 – bez wpisu do `decisions.md` do czasu decyzji. V7 ✅ – Premium/Ultimate (pull mirroring dostępny). Sprawdzenia u użytkownika: V8 (osiągalność
   z internetu), V9 (runner Windows) – pkt 14.5.
 - ⏭️ **Następne: S11** (porównanie ze Studio Pro / starym builderem), potem T3.7 (kolejność do ustalenia), reszta M3
   (T3.1, T3.2, T3.4, T3.5), S10 na końcu.

@@ -454,6 +454,7 @@ Ustalone: firmowy GitLab to **GitLab Enterprise Edition 19.5.1 (self-managed)**.
 `decisions.md`) GitLab ma zastąpić GitHub z D23.
 
 **V7. Licencja (Free czy Premium/Ultimate)** – EE bez subskrypcji działa jak Free.
+**Wynik (2026-12-08): w „Mirror direction” są Pull i Push → Premium/Ultimate – G1 (pull mirroring) możliwe.**
 
 - Administrator: *Admin Area → Subscription* – nazwa planu.
 - Bez uprawnień administratora (rola Maintainer w projekcie):
