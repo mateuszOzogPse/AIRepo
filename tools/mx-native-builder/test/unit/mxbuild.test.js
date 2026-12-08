@@ -250,7 +250,7 @@ test('krok mxbuild: używa MxBuild i JDK wykrytych w preflight', async () => {
   assert.ok(seen.args.includes('--java-home=/jdk25'));
 });
 
-test('runMxBuild: błąd pakowania natywnego („errors” w pliku błędów) → komunikat + wyciąg z logu; postęp etapów', async () => {
+test('runMxBuild: błąd pakowania natywnego („errors” w pliku błędów) → komunikat + wyciąg z logu; pełne wyjście', async () => {
   const mpr = await fakeProject();
   const logFile = path.join(
     path.dirname(mpr),
@@ -306,8 +306,11 @@ test('runMxBuild: błąd pakowania natywnego („errors” w pliku błędów) �
       return true;
     },
   );
-  assert.deepEqual(progress, ['MxBuild: Build project']);
-  assert.ok(logs.every(([, level]) => level === 'debug'));
+  // pełne wyjście MxBuild na konsoli (poziom domyślny)
+  assert.deepEqual(progress, []);
+  assert.ok(
+    logs.some(([l, level]) => l === "Executing step 'Build project'" && level === undefined),
+  );
 });
 
 test('parseMxBuildErrors: „errors” bez severity → błąd ogólny', () => {

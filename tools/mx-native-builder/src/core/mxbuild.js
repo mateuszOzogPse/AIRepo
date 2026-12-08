@@ -158,10 +158,8 @@ export async function runMxBuild({
         tailLines: 50,
         onLine: (line) => {
           lines.push(line);
-          // pełne wyjście tylko do build.log; na konsoli bieżący etap MxBuild
-          log(line, 'debug');
-          const step = /^Executing step '(.+)'/.exec(line);
-          if (step) progress(`MxBuild: ${step[1]}`);
+          // pełne wyjście MxBuild na konsoli (decyzja użytkownika – widać, że build trwa) i w build.log
+          log(line);
         },
       });
     } catch (err) {

@@ -217,6 +217,8 @@ ponowienie MxBuild, gdy pakowanie natywne padło z „Failed to get the SHA-1”
 przed ponowieniem; ostrzeżenie w logu); testy: ponowienie skuteczne / drugi błąd → komunikat. Uwaga: kopia projektu
 zawiera `deployment\.gradle` z oryginału (stan Gradle z innymi ścieżkami) – nieszkodliwe, Gradle przebudowuje.
 
+**D20 (2026-12-08):** na prośbę użytkownika przywrócone pełne wyjście MxBuild na konsoli w `[4/10]` (cofnięte „tylko etapy” z punktu (3) powyżej).
+
 ## Weryfikacje do wykonania przez użytkownika na Windows
 
 **Przygotowanie stacji: [`windows-setup.md`](windows-setup.md). Pełne scenariusze krok po kroku (polecenia PowerShell, oczekiwane wyniki, co odesłać): [`windows-verification.md`](windows-verification.md), S0–S11.** Poniżej – skrót; mapowanie: H1, H4, H10 → S11; H2, H3, H14 → S6; H5, H8, H11 → S1; H6 → S2; H7 → S3; H9 → S5; H12, H13 → S4; H15 → S7; H16 → S8 (odłożone, D17); H17 → S9; H18 → S10.
