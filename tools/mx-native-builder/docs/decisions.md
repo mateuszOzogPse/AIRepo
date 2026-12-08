@@ -24,6 +24,7 @@ Decyzje podjęte z użytkownikiem. Zmiana którejkolwiek wymaga jego zgody.
 | D18 | 2026-12-07 | **JDK 21** dla Gradle dopuszczalny na równi z JDK 17 – preflight bez ostrzeżenia dla 17 i 21 (`gradleJdk.accepted` w `resources/requirements.json`); inne wersje ≥ 17 – ostrzeżenie. | Decyzja użytkownika; trzy pełne buildy na Windows (JDK 21.0.2) zakończone sukcesem |
 | D19 | 2026-12-07 | Test na urządzeniu (**S10** / T2.8) wykonywany **na końcu**, gdy wszystko będzie gotowe. Po weryfikacji Windows (S2–S5, S11) następne jest rozpoznanie integracji z pipeline Mendix (**T3.6**). Powstaje przewodnik użytkownika `docs/user-guide.md`. | Decyzja użytkownika |
 | D20 | 2026-12-08 | Krok MxBuild (`[4/10]`) pokazuje na konsoli **pełne wyjście MxBuild** (jak dotąd), nie tylko etapy – żeby było widać, że build trwa. Gradle (`[8/10]`) – bez zmian: postęp „Gradle: <zadanie>”, pełne wyjście w `build.log`. | Decyzja użytkownika |
+| D21 | 2026-12-08 | Zmiana kolejności z D19: po weryfikacji Windows S1–S7, S9 następne jest rozpoznanie **T3.6**; scenariusze **S11** (porównanie ze Studio Pro / starym builderem) i **S10** (urządzenie, na samym końcu) – **po** T3.6. | Decyzja użytkownika |
 
 ## Propozycje oczekujące na akceptację
 

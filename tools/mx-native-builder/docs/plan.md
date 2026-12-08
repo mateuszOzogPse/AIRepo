@@ -117,8 +117,8 @@ Akceptacja: przechodzi `docs/e2e-checklist.md` (instalacja, ikona, nazwa, splash
 
 ## M3 – dopracowanie
 
-**Kolejność (ustalona 2026-12-07):** dokończenie weryfikacji Windows (S2–S5, S11) → **T3.6** (rozpoznanie integracji
-z pipeline Mendix) → reszta M3. S10 (test na urządzeniu) – na samym końcu, gdy wszystko będzie gotowe (D19).
+**Kolejność (ustalona 2026-12-07, zmieniona 2026-12-08 – D21):** weryfikacja Windows S1–S7, S9 ✅ (S8 odłożony – D17) →
+**T3.6** (rozpoznanie integracji z pipeline Mendix) → S11 → reszta M3. S10 (test na urządzeniu) – na samym końcu (D19, D21).
 
 **T3.6 Integracja z pipeline Mendix – rozpoznanie** ⬜ – czy i jak połączyć `mxnb` z procesem CI/CD Mendixa: commit
 (Team Server Git) → automatyczny build aplikacji mobilnej dla danego środowiska (runtime URL środowiska). Do

@@ -395,6 +395,8 @@ startowa).
 
 ## S11. Rozpoznanie zachowania Mendixa (opcjonalnie, rozstrzyga otwarte punkty M0) [H1, H4, H10]
 
+> **Po T3.6 (D21, 2026-12-08):** wykonywany po rozpoznaniu integracji z pipeline Mendix.
+
 Wymaga Studio Pro i (11c) starego Native Mobile Builder. **Zawsze na kopii projektu** (`$B\src\…`).
 
 **11a – akcje JavaScript w natywnej nanoflow (T0.1):** w kopii projektu dodaj do dowolnej nanoflow używanej na

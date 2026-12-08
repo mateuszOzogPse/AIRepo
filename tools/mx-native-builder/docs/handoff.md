@@ -1,14 +1,21 @@
 # Handoff – stan prac
 
-Ostatnia aktualizacja: 2026-12-07, M2 zaimplementowane (T2.1–T2.8); weryfikacje na Windows i na urządzeniu (pkt 12–18) czekają na użytkownika.
+Ostatnia aktualizacja: 2026-12-08 – weryfikacja Windows prawie zakończona; następne zadanie: **T3.6**.
 
 ## Gdzie jesteśmy
 
-- ✅ **M0 (rozpoznanie) zakończone** – wyniki w `docs/research.md`, `docs/requirements.md`, `resources/`.
-- ✅ **M1 zrobione** – szczegóły w „Dziennik M1” niżej. `mxnb run` wykonuje kroki: `preflight` → `template` → `mxbuild` → `native-deps` → `assets` → `configure`; wynik dla AIAppMobile = golden (`npm run test:golden`).
-- 🟡 **M2 zaimplementowane** – szczegóły w „Dziennik M2” niżej. `mxnb run` ma 10 kroków: `preflight` → `signing` → `template` → `mxbuild` → `native-deps` → `assets` → `configure` → `gradle` → `sign` → `dist`. Na prawdziwych narzędziach w chmurze sprawdzone: keytool/jarsigner (JDK 21), zipalign + apksigner 31 (syntetyczne APK/AAB). Gradle, build-tools 37, bundletool, urządzenie – weryfikacje użytkownika (pkt 2, 3, 12–18).
-- ⏭️ **Następne:** wyniki weryfikacji pkt 2, 3, 7, 9, 12–18 → poprawki → M3 (T3.1 katalog znanych błędów, T3.2 szybsze buildy, T3.3 README, T3.4 CI, T3.5 wydanie).
-- Gałąź robocza poprzedniej sesji: `claude/brave-allen-5w50hb` (wypchnięta, niezmergowana do `main`). Nowa sesja powinna zacząć od tej gałęzi albo od `main` po jej zmergowaniu.
+- ✅ **M0, M1** zakończone; ✅ **M2** zaimplementowane i zweryfikowane na Windows (pełne buildy release, podpis, `--bump`).
+- **Weryfikacja Windows** (`docs/windows-verification.md`): S1–S7 ✅, S9 ✅, S8 (AAB) odłożony (D17), **S11 i S10 – po T3.6** (D21; S10 na samym końcu – D19).
+- Poprawki z weryfikacji (2026-12-07/08): schema raportu (`minItems: 1`), format `V3.0 Signer` apksignera, komunikaty Gradle,
+  JDK 21 dopuszczony (D18), prompt `init` przy przerysowaniu linii (także ukryte hasło), błędy ogólne MxBuild + fragment logu,
+  normalizacja wielkości liter ścieżki projektu (Metro „Failed to get the SHA-1”) + jedno ponowienie, `exitGraceMs` (MxBuild
+  zostawia procesy trzymające potoki), pełne wyjście MxBuild na konsoli (D20), wyjście `npm install` + „trwa” co 30 s.
+- Przewodnik użytkownika: `docs/user-guide.md` (T3.3 🟡).
+- ⏭️ **Następne: T3.6** – rozpoznanie integracji z pipeline Mendix (commit → automatyczny build mobilny dla środowiska),
+  wynik `docs/ci-integration.md` (opis zadania w `docs/plan.md`). Potem S11, reszta M3 (T3.1, T3.2, T3.4, T3.5), S10 na końcu.
+- Drobna niespójność do poprawy przy okazji: przy `--from dist` raport ma `signed: false`, a powód pochodzi z bieżącej decyzji podpisu.
+- U użytkownika `LongPathsEnabled` = 0 (do włączenia przez niego – polecenie w `docs/user-guide.md` §3).
+- Gałąź robocza: `claude/brave-allen-5w50hb` (wypchnięta, niezmergowana do `main`). Testy: 221 ✅, 2 pominięte; lint/prettier czyste.
 
 ## Dziennik M1
 
