@@ -1,4 +1,5 @@
 import { copyFile, mkdir, readdir, readFile, rm, stat } from 'node:fs/promises';
+import { realpathSync } from 'node:fs';
 import path from 'node:path';
 import { runProcess, ProcessError } from './process.js';
 
@@ -117,14 +118,27 @@ function formatProblems(problems) {
  */
 export async function runMxBuild({
   mxbuild,
-  projectFile,
+  projectFile: givenProjectFile,
   javaHome,
   log = () => {},
   progress = () => {},
   run = runProcess,
   signal,
   platform,
+  realpath = realpathSync.native,
 }) {
+  // Ścieżka z wielkością liter jak na dysku: Metro (pakowanie natywne w MxBuild) na Windows porównuje
+  // ścieżki z rozróżnieniem wielkości liter – „C:\dev\…” przy katalogu „C:\DEV\…” daje
+  // „Failed to get the SHA-1 for …\deployment\native\index.js”.
+  let projectFile = givenProjectFile;
+  try {
+    projectFile = realpath(givenProjectFile);
+  } catch {
+    /* plik niedostępny – zostaje podana ścieżka (błąd zgłosi MxBuild) */
+  }
+  if (projectFile !== givenProjectFile) {
+    log(`Ścieżka projektu wg dysku: ${projectFile} (w konfiguracji: ${givenProjectFile})`, 'debug');
+  }
   const nativeDir = nativeDeploymentDir(projectFile);
   await rm(nativeDir, { recursive: true, force: true, maxRetries: 3 });
   const errorsFile = path.join(path.dirname(projectFile), 'deployment', 'mxnb-mxbuild-errors.json');
@@ -136,6 +150,9 @@ export async function runMxBuild({
       cwd: path.dirname(projectFile),
       env: { JAVA_HOME: javaHome },
       timeoutMs: MXBUILD_TIMEOUT_MS,
+      // MxBuild zostawia procesy potomne (watchman, demon Gradle) z odziedziczonym stdout – bez tego
+      // mxnb czekałby w nieskończoność po „BUILD FAILED/SUCCEEDED”
+      exitGraceMs: 5000,
       signal,
       tailLines: 50,
       onLine: (line) => {

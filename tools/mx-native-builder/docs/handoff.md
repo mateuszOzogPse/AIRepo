@@ -196,6 +196,18 @@ znaki nie (test); potwierdzone u użytkownika. Haseł brak w `build.log` i `stat
 przy `--from dist` po zmianie decyzji raport ma `signed: false` z powodem z bieżącej decyzji (np. „hasła ze
 zmiennych”) – krok `sign` nie był wykonany; do rozważenia w T3.x.
 
+**S5 – pierwszy prawdziwy MxBuild na Windows (2026-12-08):** preflight ✓ (MxBuild 11.17.0 wykryty automatycznie wśród
+wielu wersji Studio Pro, JDK 25.0.5 dla MxBuild). Model skompilowany, błąd w „Bundling native app for iOS”: w
+`deployment\log\native_packager_bundle_ios_log.txt` Metro 0.87.1 – „Failed to write cache to disk …\deployment\tmp\
+native\ios\…” i „Failed to get the SHA-1 for: C:\dev\mxnbtest\…\deployment\native\index.js”. W logach Gradle MxBuild
+ta sama ścieżka ma postać `C:\DEV\mxnbtest\…` (katalog na dysku to `C:\DEV`) – **hipoteza:** Metro/watchman na
+Windows rozróżnia wielkość liter ścieżek. Zmiany: (1) `runMxBuild` przekazuje MxBuild ścieżkę `.mpr` z wielkością
+liter jak na dysku (`realpathSync.native`); (2) plik `--write-errors` – obsługa sekcji `errors` (błędy spoza modelu) +
+wyciąg z logu wskazanego w komunikacie; (3) wyjście MxBuild tylko w `build.log`, na konsoli „MxBuild: <etap>”;
+(4) **zawieszenie** po „BUILD FAILED” – MxBuild zostawia procesy potomne (watchman, demon Gradle) z odziedziczonym
+stdout, `runProcess` czekał na `close`; nowa opcja `exitGraceMs` (MxBuild: 5 s po `exit` zamyka potoki), test
+odtwarzający. Do potwierdzenia u użytkownika: MxBuild z poprawioną ścieżką; czy projekt buduje się natywnie w Studio Pro.
+
 ## Weryfikacje do wykonania przez użytkownika na Windows
 
 **Przygotowanie stacji: [`windows-setup.md`](windows-setup.md). Pełne scenariusze krok po kroku (polecenia PowerShell, oczekiwane wyniki, co odesłać): [`windows-verification.md`](windows-verification.md), S0–S11.** Poniżej – skrót; mapowanie: H1, H4, H10 → S11; H2, H3, H14 → S6; H5, H8, H11 → S1; H6 → S2; H7 → S3; H9 → S5; H12, H13 → S4; H15 → S7; H16 → S8 (odłożone, D17); H17 → S9; H18 → S10.

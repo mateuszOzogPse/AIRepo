@@ -207,3 +207,15 @@ test(
     });
   },
 );
+
+test('exitGraceMs: proces potomny trzyma potoki – wynik zaraz po zakończeniu procesu', async () => {
+  const script =
+    "require('child_process').spawn(process.execPath, ['-e', 'setTimeout(() => {}, 4000)'], " +
+    "{ stdio: 'inherit', detached: true }).unref(); console.log('BUILD FAILED'); process.exit(3);";
+  const started = Date.now();
+  await assert.rejects(
+    runProcess(NODE, ['-e', script], { exitGraceMs: 200 }),
+    (err) => err instanceof ProcessError && err.code === 3 && /BUILD FAILED/.test(err.message),
+  );
+  assert.ok(Date.now() - started < 2500, `trwało ${Date.now() - started} ms`);
+});

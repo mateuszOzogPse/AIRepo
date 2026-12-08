@@ -80,6 +80,9 @@ export function killTree(child) {
  *   allowedExitCodes?: number[],
  *   displayArgs?: string[],       argumenty do pokazania w logu/błędzie zamiast `args`
  *   onLine?: (line: string, stream: 'stdout'|'stderr') => void,  każda linia wyjścia (zamaskowana)
+ *   exitGraceMs?: number,         po zakończeniu procesu nie czekaj dłużej na zamknięcie stdout/stderr
+ *                                 (procesy potomne – np. watchman, demon Gradle uruchamiane przez MxBuild –
+ *                                 dziedziczą potoki i trzymają je otwarte)
  * }} [opts]
  * @returns {Promise<{code: number, stdout: string, stderr: string, tail: string[], durationMs: number}>}
  */
@@ -97,6 +100,7 @@ export function runProcess(command, args = [], opts = {}) {
     allowedExitCodes = [0],
     displayArgs,
     onLine: onLineOpt,
+    exitGraceMs,
   } = opts;
   const masker = logger?.masker ?? new SecretMasker();
   const shown = masker.mask(formatCommand(command, displayArgs ?? args));
@@ -171,8 +175,23 @@ export function runProcess(command, args = [], opts = {}) {
     };
     signal?.addEventListener('abort', onAbort, { once: true });
 
+    let graceTimer = null;
+    if (exitGraceMs !== undefined) {
+      child.on('exit', () => {
+        graceTimer = setTimeout(() => {
+          logger?.debug(
+            `proces zakończony, potoki wyjścia nadal otwarte po ${exitGraceMs} ms (procesy potomne) – zamykam`,
+            { source: label },
+          );
+          child.stdout?.destroy();
+          child.stderr?.destroy();
+        }, exitGraceMs);
+      });
+    }
+
     const finish = () => {
       if (timer) clearTimeout(timer);
+      if (graceTimer) clearTimeout(graceTimer);
       signal?.removeEventListener('abort', onAbort);
     };
 

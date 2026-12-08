@@ -319,3 +319,29 @@ test('parseMxBuildErrors: „errors” bez severity → błąd ogólny', () => {
     [{ severity: 'Error', message: 'Packaging iOS failed', general: true }],
   );
 });
+
+test('runMxBuild: ścieżka projektu z wielkością liter jak na dysku (Metro na Windows)', async () => {
+  const mpr = await fakeProject();
+  let seen;
+  const run = async (cmd, args, opts) => {
+    seen = { args, cwd: opts.cwd };
+    await cp(
+      path.join(MENDIX, 'deployment', 'native', 'bundle'),
+      path.join(path.dirname(mpr), 'deployment', 'native', 'bundle'),
+      { recursive: true },
+    );
+    return { code: 0 };
+  };
+  // w konfiguracji inna wielkość liter niż na dysku (jak C:\dev zamiast C:\DEV)
+  const lower = path.join(tmp, 'moja app', 'App.mpr');
+  await runMxBuild({
+    mxbuild: 'mx',
+    projectFile: lower,
+    javaHome: '/jdk',
+    run,
+    platform: 'linux',
+    realpath: (p) => (p === lower ? mpr : p),
+  });
+  assert.equal(seen.args.at(-1), mpr);
+  assert.equal(seen.cwd, path.dirname(mpr));
+});
