@@ -370,3 +370,80 @@ Invoke-RestMethod -Method Post -Headers $h -Uri https://api.github.com/repos/<ow
 
 Oczekiwane: pierwszy wiersz bez błędu (204), w liście przebieg `mobile test <hash>` ze `status` `queued`/`in_progress`,
 po zakończeniu `conclusion` = `success`.
+
+## 14. Wariant z firmowym GitLabem (analiza dodatkowa, 2026-12-08)
+
+Pytania użytkownika: (1) czy da się połączyć Team Server Mendixa z firmowym GitLabem (kopia / synchronizacja),
+(2) czy GitLab może po commicie zbudować aplikację mobilną dla wskazanego środowiska. Źródła:
+[Private Git w Studio Pro](https://docs.mendix.com/refguide/on-premises-git/), [Deploy API](https://docs.mendix.com/apidocs-mxsdk/apidocs/deploy-api/),
+[GitLab – pull mirroring](https://docs.gitlab.com/user/project/repository/mirror/pull), [Pull mirroring API](https://docs.gitlab.com/api/project_pull_mirroring),
+[GitLab – wyzwalanie pipeline przez API/webhook](https://docs.gitlab.com/ci/triggers), [zmienne CI/CD](https://docs.gitlab.com/ci/variables),
+[chronione środowiska](https://docs.gitlab.com/ci/environments/protected_environments). Uwaga: `docs.gitlab.com` jest
+zablokowane w środowisku chmurowym – informacje o GitLabie pochodzą z wyników wyszukiwania i kopii dokumentacji;
+poziomy licencji sprawdzić na wersji GitLaba w firmie.
+
+### 14.1 Połączenie Team Server ↔ GitLab
+
+| # | Sposób | Jak działa | Licencja GitLab | Sieć | Ocena |
+|---|---|---|---|---|---|
+| G1 | **Pull mirroring** | GitLab sam pobiera repozytorium `https://git.api.mendix.com/<AppID>.git` (użytkownik `pat`, hasło = PAT Mendixa) co ok. 5 min (na self-managed interwał konfigurowalny) albo na żądanie (`POST /projects/:id/mirror/pull`); opcja „Trigger pipelines for mirror updates” uruchamia pipeline po każdej nowej rewizji | **Premium / Ultimate** | tylko wychodząca z GitLaba do Mendixa | najprostsze; kopia tylko do odczytu; pipeline działa z poświadczeniami osoby, która skonfigurowała mirror |
+| G2 | **Harmonogram „fetch”** | zaplanowany pipeline GitLaba (np. co 10–15 min) robi `git fetch` z Team Servera i buduje, gdy jest nowa rewizja (lub wypycha ją do repozytorium GitLab) | Free | tylko wychodząca | działa w każdej licencji; własny skrypt i opóźnienie |
+| G3 | **Webhook Mendixa → GitLab** | webhook `teamserver.push` na adres `…/api/v4/projects/<id>/ref/main/trigger/pipeline?token=<token>`; treść webhooka (`branchName`, `after`) jest w pliku `TRIGGER_PAYLOAD` | Free (trigger token) | **przychodząca**: GitLab musi być osiągalny z adresów Mendixa (`18.194.214.35`, `3.64.82.159`, `52.59.169.126`) | natychmiastowe; token w URL zapisany w Portalu Mendixa; buduje każdy push |
+| G4 | **Mendix Pipelines → GitLab** (odpowiednik D22/W2) | krok `POST Request` na `…/api/v4/projects/<id>/trigger/pipeline` (token, `ref`, zmienne `MXNB_ENV`, `MENDIX_REVISION={{Mendix.Revision}}`), odpowiedź JSON zawiera `id` przebiegu → `GET Request` na `…/pipelines/{{POST_Request.Output_1}}` (nagłówek `PRIVATE-TOKEN`, sukces `.status == "success"`, porażka `failed`/`canceled`) | Free | **przychodząca** jak w G3 | najlepsze powiązanie z wdrożeniem; prostsze niż GitHub (API od razu zwraca identyfikator przebiegu) |
+| G5 | **Przeniesienie projektu Mendix na GitLab** („Private Git” w Studio Pro) | GitLab zamiast Team Servera jako repozytorium projektu | – | – | wspierane przez Mendix, ale traci się: wdrażanie na Mendix Cloud prosto ze Studio Pro, budowanie paczek w Portalu z Team Servera, Build API, App Repository API, AQM; najpewniej także Mendix Pipelines i webhook `teamserver.push`. Wdrożenie web musiałoby iść przez GitLab CI (MxBuild → Deploy API `Upload Package` → `Transport`) – łańcuch niedokumentowany jako wspierany. **Duża zmiana procesu web – nie zalecane** |
+| – | Studio Pro wypycha do dwóch zdalnych repozytoriów | ręcznie dodany drugi `remote` | – | – | niewspierane przez Mendix – odrzucone |
+
+Odpowiedź na pytanie 1: **tak** – stała kopia przez G1 (Premium) lub G2 (Free) albo wywołanie GitLaba z Mendixa (G3/G4).
+Team Server pozostaje źródłem prawdy dla Mendixa (Studio Pro, Pipelines, wdrożenia web); GitLab dostaje kopię lub
+sygnał i buduje mobilkę. Do GitLaba w kopii nikt nie commituje.
+
+### 14.2 Build mobilny w GitLab CI
+
+**Tak** – GitLab CI z **GitLab Runnerem na Windows** (executor `shell`, PowerShell, runner jako usługa Windows, tag
+np. `mxnb`) wykonuje te same kroki co workflow GitHub z pkt 13: klon/odczyt rewizji → `mxnb run -c ci/build-config.<env>.json --set …`
+→ artefakt (`artifacts:` z `dist\…`, także `when: always` dla raportu i logu).
+
+| Element | GitLab |
+|---|---|
+| Sekrety | zmienne CI/CD **masked + protected**; keystore jako zmienna typu **File** (zawartość base64 – binarny plik nie zmieści się jako tekst – dekodowana w jobie do katalogu tymczasowego i usuwana w `after_script`) |
+| Sekrety per środowisko | zakres środowiska (`environment scope`) zmiennych na poziomie projektu – Free; na poziomie grupy – Premium |
+| Zatwierdzanie produkcji | chronione środowiska i deployment approvals – **Premium / Ultimate**; w Free – job `when: manual` + chronione gałęzie |
+| Wybór środowiska | z wyzwalacza: G4 – zmienna `MXNB_ENV` z kroku Mendixa; G1/G2/G3 – mapowanie gałąź → środowisko w `.gitlab-ci.yml` (`rules:`), np. `main` → `test` |
+| Repozytorium narzędzia | `mxnb` i pliki `ci/build-config.<env>.json` mogą też leżeć w firmowym GitLabie (kopia repozytorium AIRepo) – wszystko w firmie |
+
+**Pułapka „commit ≠ wdrożenie”:** przy G1/G2/G3 build mobilny startuje po commicie, a nie po wdrożeniu na serwer.
+Aplikacja może więc trafić do testerów z modelem nowszym niż ten na serwerze środowiska (albo z commitem, który nigdy
+nie zostanie wdrożony). To jest bezpieczne tylko wtedy, gdy Mendix Pipelines wdraża tę gałąź automatycznie na to
+środowisko po każdym pushu. Inaczej trzeba użyć G4 albo wywołać GitLaba ręcznie dla rewizji, która jest wdrożona.
+
+### 14.3 Porównanie z wariantem GitHub (D23)
+
+| Kryterium | GitHub Actions (D23) | Firmowy GitLab |
+|---|---|---|
+| Gdzie są kod, konfiguracje, sekrety | GitHub (poza firmą) | w firmie |
+| Wywołanie z Mendix Pipelines (W2) | tak (API publiczne) | tylko gdy GitLab jest osiągalny z internetu (lub z adresów Mendixa) |
+| Status w Mendixie (GET) | wyszukiwanie przebiegu po nazwie (`display_title`) | bezpośrednio po `id` z odpowiedzi POST |
+| Bez ruchu przychodzącego | tak (runner łączy się wychodząco, API GitHuba publiczne) | tak tylko dla G1/G2 (bez powiązania z wdrożeniem) |
+| Zatwierdzanie produkcji | Environments (w zależności od planu) | Premium – albo job ręczny |
+| Zmiany w `mxnb` (pkt 10) | te same | te same; zamiast Z11 dla GitHub – `.gitlab-ci.yml` |
+
+### 14.4 Rekomendacja (do decyzji użytkownika)
+
+- GitLab osiągalny z internetu (albo da się wpuścić 3 adresy Mendixa do API trigger): **G4** – Mendix Pipelines po
+  `Deploy` → GitLab trigger API → GET status. Zastępuje GitHub z D23; reszta D22/D24/D25 bez zmian.
+- GitLab tylko w sieci firmowej: **G1** (Premium) albo **G2** (Free) + mapowanie gałąź → środowisko, pod warunkiem
+  że Mendix Pipelines wdraża tę gałąź automatycznie na to środowisko (pułapka z 14.2); ręczne uruchomienie (W1) zawsze dostępne.
+- **G5 nie zalecane** (zmienia wdrożenia web i wyłącza funkcje Portalu).
+
+Do ustalenia: GitLab self-managed czy gitlab.com, licencja (Free / Premium), osiągalność z internetu, czy można w nim
+postawić runner Windows, czy przenosimy repozytorium narzędzia do GitLaba.
+
+**V6. Test dostępu GitLaba do Team Servera** (na maszynie w sieci GitLaba/runnera, PowerShell 7):
+
+```powershell
+$pat = Read-Host "PAT Mendix" -AsSecureString | ConvertFrom-SecureString -AsPlainText
+$auth = [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes("pat:$pat"))
+git -c "http.extraHeader=Authorization: Basic $auth" ls-remote https://git.api.mendix.com/<AppID>.git
+```
+
+Oczekiwane: lista gałęzi z hashami (np. `<hash>  refs/heads/main`) – sieć firmowa przepuszcza ruch do Team Servera.

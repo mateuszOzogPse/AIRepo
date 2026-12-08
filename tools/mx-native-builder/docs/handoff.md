@@ -18,6 +18,10 @@ Ostatnia aktualizacja: 2026-12-08 – **T3.6 zakończone** (`docs/ci-integration
   (czy zawiera native packager – V1). Decyzje: D22 (W1 → W2: po `Deploy` w Mendix Pipelines POST/GET do CI), D23
   (GitHub Actions + self-hosted runner Windows), D24 (osobne `build-config.<env>.json` + `--set`), D25 (artefakt CI).
   Weryfikacje dla użytkownika: V1–V5 (`ci-integration.md` pkt 11 i 13). Implementacja – nowe zadanie **T3.7** w `plan.md`.
+- 🟡 **Analiza dodatkowa – firmowy GitLab** (2026-12-08, `ci-integration.md` pkt 14): sposoby G1–G5 (pull mirroring
+  Premium, harmonogram fetch Free, webhook Mendix → GitLab, Mendix Pipelines POST/GET → GitLab, przeniesienie projektu –
+  odradzane); GitLab CI z runnerem Windows może budować mobilkę. **Czeka na decyzję użytkownika**, czy GitLab zastępuje
+  GitHub z D23 (pytania w pkt 14.4, test V6).
 - ⏭️ **Następne: S11** (porównanie ze Studio Pro / starym builderem), potem T3.7 (kolejność do ustalenia), reszta M3
   (T3.1, T3.2, T3.4, T3.5), S10 na końcu.
 - Drobna niespójność do poprawy przy okazji: przy `--from dist` raport ma `signed: false`, a powód pochodzi z bieżącej decyzji podpisu.
