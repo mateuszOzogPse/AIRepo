@@ -186,6 +186,16 @@ poprawianiu wpisu (przerysowanie linii) zamiast treści pytania był domyślny p
 „Przerywanie…”, „Błąd: Przerwano: npm install …” i podpowiedź `--from configure`. `LongPathsEnabled` u użytkownika
 nadal 0 (do włączenia + restart).
 
+**S4 na Windows (2026-12-08) – ✅ a–m:** przypadki uruchamiane z `--from dist` (tylko decyzja o podpisie + `dist` na
+zbudowanym projekcie – kilka sekund). Menu 1/2/3, tryb nieinteraktywny (`| more`), hasła ze zmiennych, złe hasło
+keystore, brak aliasu, złe hasło klucza (także bez `MXNB_KEY_PASS`), brak pliku keystore (błąd konfiguracji), `--unsigned`,
+`--sign --unsigned`, brak keystore przy `ask` (D16 b) i z `--sign` – wszystkie zgodne. Kolejność błędów właściwa (złe
+hasło keystore przed brakiem aliasu, brak aliasu przed hasłem klucza). **Błąd znaleziony i poprawiony:** w konsoli
+Windows pytanie „Hasło keystore:” znikało (przerysowanie linii przy wyciszonym echu) – teraz pytanie jest wypisywane,
+znaki nie (test); potwierdzone u użytkownika. Haseł brak w `build.log` i `state.json` (`findstr`). Drobna niespójność:
+przy `--from dist` po zmianie decyzji raport ma `signed: false` z powodem z bieżącej decyzji (np. „hasła ze
+zmiennych”) – krok `sign` nie był wykonany; do rozważenia w T3.x.
+
 ## Weryfikacje do wykonania przez użytkownika na Windows
 
 **Przygotowanie stacji: [`windows-setup.md`](windows-setup.md). Pełne scenariusze krok po kroku (polecenia PowerShell, oczekiwane wyniki, co odesłać): [`windows-verification.md`](windows-verification.md), S0–S11.** Poniżej – skrót; mapowanie: H1, H4, H10 → S11; H2, H3, H14 → S6; H5, H8, H11 → S1; H6 → S2; H7 → S3; H9 → S5; H12, H13 → S4; H15 → S7; H16 → S8 (odłożone, D17); H17 → S9; H18 → S10.
