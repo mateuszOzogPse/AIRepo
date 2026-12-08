@@ -1,18 +1,25 @@
 # Handoff – stan prac
 
-Ostatnia aktualizacja: 2026-12-08 – weryfikacja Windows prawie zakończona; następne zadanie: **T3.6**.
+Ostatnia aktualizacja: 2026-12-08 – **T3.6 zakończone** (`docs/ci-integration.md`, D22–D25); następne: **S11**.
 
 ## Gdzie jesteśmy
 
 - ✅ **M0, M1** zakończone; ✅ **M2** zaimplementowane i zweryfikowane na Windows (pełne buildy release, podpis, `--bump`).
-- **Weryfikacja Windows** (`docs/windows-verification.md`): S1–S7 ✅, S9 ✅, S8 (AAB) odłożony (D17), **S11 i S10 – po T3.6** (D21; S10 na samym końcu – D19).
+- **Weryfikacja Windows** (`docs/windows-verification.md`): S1–S7 ✅, S9 ✅, S8 (AAB) odłożony (D17), **S11 – następny, S10 na końcu** (D21; S10 na samym końcu – D19).
 - Poprawki z weryfikacji (2026-12-07/08): schema raportu (`minItems: 1`), format `V3.0 Signer` apksignera, komunikaty Gradle,
   JDK 21 dopuszczony (D18), prompt `init` przy przerysowaniu linii (także ukryte hasło), błędy ogólne MxBuild + fragment logu,
   normalizacja wielkości liter ścieżki projektu (Metro „Failed to get the SHA-1”) + jedno ponowienie, `exitGraceMs` (MxBuild
   zostawia procesy trzymające potoki), pełne wyjście MxBuild na konsoli (D20), wyjście `npm install` + „trwa” co 30 s.
 - Przewodnik użytkownika: `docs/user-guide.md` (T3.3 🟡).
-- ⏭️ **Następne: T3.6** – rozpoznanie integracji z pipeline Mendix (commit → automatyczny build mobilny dla środowiska),
-  wynik `docs/ci-integration.md` (opis zadania w `docs/plan.md`). Potem S11, reszta M3 (T3.1, T3.2, T3.4, T3.5), S10 na końcu.
+- ✅ **T3.6** (2026-12-08) – rozpoznanie integracji z pipeline Mendix: `docs/ci-integration.md`. Ustalenia: Mendix nie
+  buduje natywnych aplikacji; Mendix Pipelines nie uruchamia skryptów, ale ma (od 05.2026) kroki `POST Request` /
+  `GET Request` (zmienne `{{Mendix.Branch}}`, `{{Mendix.Revision}}`, polling statusu do 3 h); webhooki `teamserver.push`
+  / `package.uploaded` (HMAC-SHA256, brak zdarzenia „deploy”); MxBuild dla Windows jako paczka `win-mxbuild-<wersja>.tar.gz`
+  (czy zawiera native packager – V1). Decyzje: D22 (W1 → W2: po `Deploy` w Mendix Pipelines POST/GET do CI), D23
+  (GitHub Actions + self-hosted runner Windows), D24 (osobne `build-config.<env>.json` + `--set`), D25 (artefakt CI).
+  Weryfikacje dla użytkownika: V1–V5 (`ci-integration.md` pkt 11 i 13). Implementacja – nowe zadanie **T3.7** w `plan.md`.
+- ⏭️ **Następne: S11** (porównanie ze Studio Pro / starym builderem), potem T3.7 (kolejność do ustalenia), reszta M3
+  (T3.1, T3.2, T3.4, T3.5), S10 na końcu.
 - Drobna niespójność do poprawy przy okazji: przy `--from dist` raport ma `signed: false`, a powód pochodzi z bieżącej decyzji podpisu.
 - U użytkownika `LongPathsEnabled` = 0 (do włączenia przez niego – polecenie w `docs/user-guide.md`, pkt 3.4).
 - Gałąź robocza: `claude/brave-allen-5w50hb` (wypchnięta, niezmergowana do `main`). Testy: 221 ✅, 2 pominięte; lint/prettier czyste.

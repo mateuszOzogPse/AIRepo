@@ -25,6 +25,10 @@ Decyzje podjęte z użytkownikiem. Zmiana którejkolwiek wymaga jego zgody.
 | D19 | 2026-12-07 | Test na urządzeniu (**S10** / T2.8) wykonywany **na końcu**, gdy wszystko będzie gotowe. Po weryfikacji Windows (S2–S5, S11) następne jest rozpoznanie integracji z pipeline Mendix (**T3.6**). Powstaje przewodnik użytkownika `docs/user-guide.md`. | Decyzja użytkownika |
 | D20 | 2026-12-08 | Krok MxBuild (`[4/10]`) pokazuje na konsoli **pełne wyjście MxBuild** (jak dotąd), nie tylko etapy – żeby było widać, że build trwa. Gradle (`[8/10]`) – bez zmian: postęp „Gradle: <zadanie>”, pełne wyjście w `build.log`. | Decyzja użytkownika |
 | D21 | 2026-12-08 | Zmiana kolejności z D19: po weryfikacji Windows S1–S7, S9 następne jest rozpoznanie **T3.6**; scenariusze **S11** (porównanie ze Studio Pro / starym builderem) i **S10** (urządzenie, na samym końcu) – **po** T3.6. | Decyzja użytkownika |
+| D22 | 2026-12-08 | Integracja z pipeline Mendixa (T3.6): **etap 1 – W1** (workflow CI uruchamiany ręcznie z parametrami: środowisko, gałąź, rewizja), **etap 2 – W2**: domyślna pipeline Mendix Cloud po `Deploy` wywołuje build mobilny krokiem `POST Request` i czeka na wynik krokiem `GET Request` („mobilka buduje się jak web”). | Decyzja użytkownika; środowisko Mendix Cloud; szczegóły `docs/ci-integration.md` pkt 9, 13 |
+| D23 | 2026-12-08 | Odbiorca wywołania z Mendix Pipelines: **GitHub Actions** (workflow w repozytorium narzędzia) na **self-hosted runnerze Windows**; sekrety (keystore base64, hasła, PAT Team Servera) w GitHub Environments. | Decyzja użytkownika; runner łączy się wychodząco – może stać w sieci firmowej |
+| D24 | 2026-12-08 | Konfiguracja per środowisko: **osobne pliki** `build-config.<env>.json` (bez sekcji `environments` / `--env`); wartości z CI (numer builda, ścieżki klonu i keystore) przez nadpisanie z linii poleceń (`--set`). | Decyzja użytkownika (zamiast propozycji `environments` + `--env`) |
+| D25 | 2026-12-08 | Publikacja wyniku na start: **artefakt przebiegu CI** (APK, raport, log, sumy). MDM / Google Play – później (Google Play po D17). | Decyzja użytkownika |
 
 ## Propozycje oczekujące na akceptację
 
