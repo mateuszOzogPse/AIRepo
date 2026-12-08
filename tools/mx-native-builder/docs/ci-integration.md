@@ -462,6 +462,9 @@ Ustalone: firmowy GitLab to **GitLab Enterprise Edition 19.5.1 (self-managed)**.
   - *Settings → CI/CD → Protected environments* – sekcja widoczna → Premium/Ultimate.
 
 **V8. Czy GitLab jest osiągalny z internetu (warunek G3/G4)**
+**Wynik (2026-12-08): nazwy GitLaba nie ma w publicznym DNS (`Resolve-DnsName … -Server 8.8.8.8` → „Nazwa DNS nie
+istnieje”); z sieci firmowej API odpowiada `401`. GitLab jest tylko wewnętrzny → G3/G4 niemożliwe bez zmian po
+stronie IT; zostają G1 i G6 (pkt 14.6).**
 
 1. Nazwa w publicznym DNS (z dowolnego komputera):
 
@@ -519,3 +522,51 @@ Ustalone: firmowy GitLab to **GitLab Enterprise Edition 19.5.1 (self-managed)**.
    Oczekiwane: job zielony, w logu wersje Node i Git.
 
 Dla **G1** test V6 trzeba wykonać na **serwerze GitLaba** (to on pobiera mirror), dla G2/G4 – na komputerze runnera.
+
+### 14.6 G6 – GitLab sprawdza, co jest wdrożone (build po wdrożeniu, tylko ruch wychodzący)
+
+Ponieważ Mendix nie dotrze do wewnętrznego GitLaba, kierunek można odwrócić: **GitLab pyta Mendixa**, która wersja
+jest wdrożona na każdym środowisku, i buduje aplikację mobilną, gdy wersja się zmieni.
+
+```
+Studio Pro ──commit──▶ Team Server ──pull mirror (G1)──▶ GitLab (kopia repozytorium)
+Mendix Pipelines ──Deploy──▶ środowisko Test / Akceptacja / Produkcja
+GitLab: zaplanowany pipeline co 10–15 min
+   └─ Mendix Deploy API: jaka paczka jest wdrożona na <środowisku>?  (wychodząco, deploy.mendix.com)
+   └─ inna niż przy ostatnim buildzie mobilnym? → rewizja z nazwy/wersji paczki (np. main-0.0.19.62e3d711 → 62e3d711)
+      → checkout tej rewizji w kopii z G1 → mxnb run -c ci/build-config.<env>.json → artefakt
+```
+
+| Zalety | Wady / do sprawdzenia |
+|---|---|
+| APK z **tej samej rewizji, co serwer środowiska** (jak G4) | opóźnienie = interwał harmonogramu (10–15 min) + czas builda |
+| wyłącznie ruch wychodzący z sieci firmowej (do `git.api.mendix.com` i `deploy.mendix.com`) | wymaga PAT Mendixa z uprawnieniem odczytu wdrożeń (`mx:deployment:read`) i uprawnienia „API Access” w aplikacji |
+| działa także dla wdrożeń ręcznych z Portalu, nie tylko z Pipelines | dokładne pola odpowiedzi Deploy API (wdrożona paczka / wersja modelu) i dopasowanie skrótu hasha do pełnej rewizji – do sprawdzenia (V10) |
+| adres środowiska z tego samego API (możliwa kontrola `runtimeUrl`) | status builda mobilnego widać w GitLabie, nie w Portalu Mendixa |
+| G1 (pull mirroring) już dostępny – licencja Premium/Ultimate (V7) | trzeba zapamiętać „ostatnio zbudowaną wersję” per środowisko (np. zmienna lub artefakt w GitLabie) |
+
+Wariant uproszczony: **G1 + mapowanie gałąź → środowisko** (build po każdym commicie), poprawny tylko wtedy, gdy
+Mendix Pipelines wdraża tę gałąź automatycznie na to środowisko.
+
+**V10. Odczyt wdrożonej paczki z Deploy API** (z sieci firmowej; Windows PowerShell 5 lub 7). Źródło:
+[Deploy API v1](https://docs.mendix.com/apidocs-mxsdk/apidocs/deploy-api/) – `GET /api/1/apps/<AppId>/environments[/<Mode>]`
+(pola `Status`, `EnvironmentId`, `Mode`, `Url`, `ModelVersion`, `MendixVersion`, `Production`) i
+`GET /api/1/apps/<AppId>/environments/<Mode>/package` (`PackageId`, `Name`, `Version`, `CreationDate`, `Status`…);
+nagłówek `Authorization: MxToken <PAT>`; PAT z zakresem `mx:deployment:read`; w aplikacji uprawnienie **API Access**
+(Portal → Environments → Permissions). `Mode`: `Test`, `Acceptance`, `Production` albo nazwa środowiska elastycznego.
+
+```powershell
+$sec = Read-Host "PAT Mendix" -AsSecureString
+$pat = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($sec))
+$h = @{ Authorization = "MxToken $pat" }
+Invoke-RestMethod -Headers $h https://deploy.mendix.com/api/1/apps | Format-Table AppId, Name
+Invoke-RestMethod -Headers $h https://deploy.mendix.com/api/1/apps/<AppId>/environments | Format-Table Mode, Status, Url, ModelVersion
+Invoke-RestMethod -Headers $h https://deploy.mendix.com/api/1/apps/<AppId>/environments/Test/package | Format-List Name, Version, PackageId, CreationDate, Status
+Remove-Variable pat, sec, h
+```
+
+Oczekiwane: (1) lista aplikacji z `AppId` (poddomena, np. `aiappmobile`); (2) tabela środowisk z adresami
+(`Url` = `runtimeUrl` do konfiguracji mobilnej); (3) wdrożona paczka – `Name` w postaci `<gałąź>-<wersja>.<skrót hasha>`
+(np. `main-1.1.1.62e3d711`), `Status` = `Succeeded`. Skrót hasha z `Name` porównać z historią gałęzi
+(`git log --oneline` w klonie) – to rewizja, z której G6 zbuduje APK. `401`/`403` → brak zakresu PAT lub uprawnienia
+API Access; błąd połączenia → sieć firmowa blokuje `deploy.mendix.com`.
