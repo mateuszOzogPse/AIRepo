@@ -42,9 +42,27 @@ async function installedToolkitVersion(workDir) {
   }
 }
 
+/**
+ * Uruchamia `fn`, a co `intervalMs` zgłasza postęp „<label> – trwa (N min M s)”, żeby przy długim
+ * cichym poleceniu (npm install) było widać, że narzędzie pracuje.
+ */
+export async function withHeartbeat(ctx, label, fn, intervalMs = 30_000) {
+  const started = Date.now();
+  const timer = setInterval(() => {
+    const s = Math.round((Date.now() - started) / 1000);
+    ctx.progress({ message: `${label} – trwa (${Math.floor(s / 60)} min ${s % 60} s)` });
+  }, intervalMs);
+  try {
+    return await fn();
+  } finally {
+    clearInterval(timer);
+  }
+}
+
 /** Krok pipeline'u „configure”: `config.json`, `npm install`, `npm run configure` (D7). */
 export function createConfigureStep(config, deps = {}) {
   const run = deps.run ?? runProcess;
+  const heartbeatMs = deps.heartbeatMs ?? 30_000;
   return {
     id: 'configure',
     title: 'Konfiguracja projektu natywnego (npm install, native-mobile-toolkit)',
@@ -62,7 +80,18 @@ export function createConfigureStep(config, deps = {}) {
       ctx.log('Zapisano config.json');
 
       ctx.progress({ message: 'npm install (pierwszy raz może potrwać kilka minut)' });
-      await run('npm', ['install', '--no-audit', '--no-fund'], npmOpts());
+      // wyjście npm na konsoli (ostrzeżenia, „added N packages”) + co 30 s informacja, że trwa
+      await withHeartbeat(
+        ctx,
+        'npm install',
+        () =>
+          run(
+            'npm',
+            ['install', '--no-audit', '--no-fund'],
+            npmOpts({ onLine: (l) => ctx.log(l) }),
+          ),
+        heartbeatMs,
+      );
 
       const templateVersion = ctx.outputs.template?.templateVersion ?? null;
       const pinned = pinnedToolkitVersion(templateVersion);

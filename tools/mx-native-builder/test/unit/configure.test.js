@@ -8,6 +8,7 @@ import {
   createConfigureStep,
   pinnedToolkitVersion,
   ConfigureError,
+  withHeartbeat,
 } from '../../src/core/configure.js';
 import { loadConfig } from '../../src/config/config.js';
 
@@ -104,4 +105,21 @@ test('przypięcie wersji toolkitu wg zakresu szablonu', () => {
   assert.equal(pinnedToolkitVersion('v21.9.0'), '1.0.127');
   assert.equal(pinnedToolkitVersion('v22.0.0'), null);
   assert.equal(pinnedToolkitVersion(null), null);
+});
+
+test('withHeartbeat: długie polecenie → okresowy postęp „trwa”, po zakończeniu cisza', async () => {
+  const messages = [];
+  const ctx = { progress: ({ message }) => messages.push(message) };
+  const res = await withHeartbeat(
+    ctx,
+    'npm install',
+    () => new Promise((r) => setTimeout(() => r('ok'), 120)),
+    30,
+  );
+  assert.equal(res, 'ok');
+  assert.ok(messages.length >= 2, JSON.stringify(messages));
+  assert.match(messages[0], /^npm install – trwa \(0 min \d+ s\)$/);
+  const n = messages.length;
+  await new Promise((r) => setTimeout(r, 80));
+  assert.equal(messages.length, n);
 });

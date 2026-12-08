@@ -219,6 +219,15 @@ zawiera `deployment\.gradle` z oryginału (stan Gradle z innymi ścieżkami) –
 
 **D20 (2026-12-08):** na prośbę użytkownika przywrócone pełne wyjście MxBuild na konsoli w `[4/10]` (cofnięte „tylko etapy” z punktu (3) powyżej).
 
+**S5 – MxBuild na kopii projektu – ✅ (2026-12-08):** po poprawce wielkości liter ścieżki (`C:\dev` → `C:\DEV` przez
+`realpathSync.native`) MxBuild przeszedł za **pierwszym** razem, bez ponowienia: logi pakowania iOS i Android z
+`C:\DEV\…`, Metro „Done writing bundle output”, hermesc; krok `[4/10]` 409 s (ok. 7 min), „Skopiowano 40 plików
+bundla”. Główna przyczyna wcześniejszego „Failed to get the SHA-1” to więc wielkość liter (ponowienie zostaje jako
+zabezpieczenie – Studio Pro u użytkownika też raz padło przy pierwszym budowaniu). „Zawieszenie” zgłoszone przez
+użytkownika: długie okresy ciszy (wersja z samymi etapami MxBuild, potem `npm install` bez wyjścia) – przywrócone pełne
+wyjście MxBuild (D20), a `npm install` pokazuje teraz swoje wyjście i co 30 s „npm install – trwa (N min M s)”
+(`withHeartbeat`, test). Test z celowym błędem modelu – opcjonalny, niewykonany.
+
 ## Weryfikacje do wykonania przez użytkownika na Windows
 
 **Przygotowanie stacji: [`windows-setup.md`](windows-setup.md). Pełne scenariusze krok po kroku (polecenia PowerShell, oczekiwane wyniki, co odesłać): [`windows-verification.md`](windows-verification.md), S0–S11.** Poniżej – skrót; mapowanie: H1, H4, H10 → S11; H2, H3, H14 → S6; H5, H8, H11 → S1; H6 → S2; H7 → S3; H9 → S5; H12, H13 → S4; H15 → S7; H16 → S8 (odłożone, D17); H17 → S9; H18 → S10.
