@@ -447,3 +447,74 @@ git -c "http.extraHeader=Authorization: Basic $auth" ls-remote https://git.api.m
 ```
 
 Oczekiwane: lista gałęzi z hashami (np. `<hash>  refs/heads/main`) – sieć firmowa przepuszcza ruch do Team Servera.
+
+### 14.5 Ustalenia i sprawdzenia (2026-12-08)
+
+Ustalone: firmowy GitLab to **GitLab Enterprise Edition 19.5.1 (self-managed)**. Wstępnie (bez wpisu do
+`decisions.md`) GitLab ma zastąpić GitHub z D23.
+
+**V7. Licencja (Free czy Premium/Ultimate)** – EE bez subskrypcji działa jak Free.
+
+- Administrator: *Admin Area → Subscription* – nazwa planu.
+- Bez uprawnień administratora (rola Maintainer w projekcie):
+  - *Settings → Repository → Mirroring repositories* – jeśli w „Mirror direction” jest **Pull** → Premium/Ultimate (G1 możliwe); tylko **Push** → Free;
+  - *Settings → CI/CD → Protected environments* – sekcja widoczna → Premium/Ultimate.
+
+**V8. Czy GitLab jest osiągalny z internetu (warunek G3/G4)**
+
+1. Nazwa w publicznym DNS (z dowolnego komputera):
+
+   ```powershell
+   Resolve-DnsName <host-gitlaba> -Server 8.8.8.8
+   ```
+
+   Oczekiwane dla G4: adres publiczny. Brak odpowiedzi albo adres prywatny (`10.*`, `172.16–31.*`, `192.168.*`) → GitLab tylko wewnętrzny.
+2. Z sieci **spoza firmy** (np. telefon bez VPN / hotspot):
+
+   ```powershell
+   curl.exe -sS -o NUL -w "%{http_code}`n" https://<host-gitlaba>/api/v4/version
+   ```
+
+   Oczekiwane: `401` (serwer odpowiada, wymaga tokenu) → osiągalny. Przekroczenie czasu / błąd połączenia → nieosiągalny z internetu.
+3. Z samego Mendixa (najpewniejsze, gdy aplikacja ma Pipelines – V4): pipeline z wyzwalaczem *Manual* i jednym krokiem
+   `GET Request` na `https://<host-gitlaba>/api/v4/version` (polling: opóźnienie 0, interwał 5, czas 10) → *Run Manual Pipeline*;
+   w logu kroku odpowiedź `401` = Mendix dociera do GitLaba; błąd połączenia = nie.
+4. Gdy nieosiągalny: pytanie do działu IT/sieci – czy można udostępnić z internetu (reverse proxy / WAF) tylko
+   `/api/v4/projects/<id>/trigger/pipeline` i `/api/v4/projects/<id>/pipelines/*` dla adresów `18.194.214.35`,
+   `3.64.82.159`, `52.59.169.126`. Jeśli nie – G1 (Premium) lub G2 (Free).
+
+**V9. Runner Windows**
+
+1. *Settings → CI/CD → Runners* w projekcie: czy są runnery instancji/grupy z systemem Windows (zapytać administratora)
+   i czy widoczny jest przycisk **New project runner** (wymaga roli Maintainer; administrator może go wyłączyć).
+2. Komputer na runner – czy dociera do GitLaba (runner łączy się tylko wychodząco, port 443):
+
+   ```powershell
+   Test-NetConnection <host-gitlaba> -Port 443
+   ```
+
+   Oczekiwane: `TcpTestSucceeded : True`.
+3. Próbna instalacja (konto bez uprawnień administratora do budowania; instalacja usługi – jako administrator):
+   *New project runner* → system Windows, tag `mxnb` → skopiować token `glrt-…` (pokazywany raz; nie zapisywać w plikach).
+
+   ```powershell
+   mkdir C:\GitLab-Runner; cd C:\GitLab-Runner
+   curl.exe -L -o gitlab-runner.exe https://gitlab-runner-downloads.s3.amazonaws.com/latest/binaries/gitlab-runner-windows-amd64.exe
+   .\gitlab-runner.exe register --url https://<host-gitlaba> --token <glrt-…> --executor shell
+   .\gitlab-runner.exe install --user ".\<konto-runnera>" --password "<hasło konta>"
+   .\gitlab-runner.exe start
+   ```
+
+   Oczekiwane: runner z zieloną kropką w *Settings → CI/CD → Runners*. Próbny job w `.gitlab-ci.yml`:
+
+   ```yaml
+   test-runner:
+     tags: [mxnb]
+     script:
+       - node -v
+       - git --version
+   ```
+
+   Oczekiwane: job zielony, w logu wersje Node i Git.
+
+Dla **G1** test V6 trzeba wykonać na **serwerze GitLaba** (to on pobiera mirror), dla G2/G4 – na komputerze runnera.
