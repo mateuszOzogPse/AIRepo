@@ -208,6 +208,15 @@ wyciąg z logu wskazanego w komunikacie; (3) wyjście MxBuild tylko w `build.log
 stdout, `runProcess` czekał na `close`; nowa opcja `exitGraceMs` (MxBuild: 5 s po `exit` zamyka potoki), test
 odtwarzający. Do potwierdzenia u użytkownika: MxBuild z poprawioną ścieżką; czy projekt buduje się natywnie w Studio Pro.
 
+**S5 – drugie podejście (2026-12-08):** użytkownik otworzył oryginał (`C:\DEV\github\AIRepo\MendixProject`) w Studio
+Pro: **pierwsze** budowanie natywne nie powiodło się, **drugie** tak. W `watchman_log.txt` z tego czasu: świeży start
+watchmana i `sync_to_now … root dir was removed or is inaccessible` (pierwsze zapytanie Metro). Kopia w `mxnbtest` –
+nadal „Failed to get the SHA-1” (w logu ścieżka `C:\dev\…`, prawdopodobnie bez `git pull`). Wniosek: znany problem
+Metro + watchman na Windows przy pierwszym uruchomieniu (nie tylko wielkość liter). Dodane: jedno automatyczne
+ponowienie MxBuild, gdy pakowanie natywne padło z „Failed to get the SHA-1” (bez czyszczenia `deployment\native`
+przed ponowieniem; ostrzeżenie w logu); testy: ponowienie skuteczne / drugi błąd → komunikat. Uwaga: kopia projektu
+zawiera `deployment\.gradle` z oryginału (stan Gradle z innymi ścieżkami) – nieszkodliwe, Gradle przebudowuje.
+
 ## Weryfikacje do wykonania przez użytkownika na Windows
 
 **Przygotowanie stacji: [`windows-setup.md`](windows-setup.md). Pełne scenariusze krok po kroku (polecenia PowerShell, oczekiwane wyniki, co odesłać): [`windows-verification.md`](windows-verification.md), S0–S11.** Poniżej – skrót; mapowanie: H1, H4, H10 → S11; H2, H3, H14 → S6; H5, H8, H11 → S1; H6 → S2; H7 → S3; H9 → S5; H12, H13 → S4; H15 → S7; H16 → S8 (odłożone, D17); H17 → S9; H18 → S10.

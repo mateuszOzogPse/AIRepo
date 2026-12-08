@@ -144,64 +144,86 @@ export async function runMxBuild({
   const errorsFile = path.join(path.dirname(projectFile), 'deployment', 'mxnb-mxbuild-errors.json');
   await rm(errorsFile, { force: true });
   const args = mxbuildArgs({ projectFile, javaHome, errorsFile, platform });
-  const lines = [];
-  try {
-    await run(mxbuild, args, {
-      cwd: path.dirname(projectFile),
-      env: { JAVA_HOME: javaHome },
-      timeoutMs: MXBUILD_TIMEOUT_MS,
-      // MxBuild zostawia procesy potomne (watchman, demon Gradle) z odziedziczonym stdout – bez tego
-      // mxnb czekałby w nieskończoność po „BUILD FAILED/SUCCEEDED”
-      exitGraceMs: 5000,
-      signal,
-      tailLines: 50,
-      onLine: (line) => {
-        lines.push(line);
-        // pełne wyjście tylko do build.log; na konsoli bieżący etap MxBuild
-        log(line, 'debug');
-        const step = /^Executing step '(.+)'/.exec(line);
-        if (step) progress(`MxBuild: ${step[1]}`);
-      },
-    });
-  } catch (err) {
-    if (!(err instanceof ProcessError) || err.timedOut || err.code === undefined) throw err;
-    let problems = [];
+  for (let attempt = 1; ; attempt++) {
+    const lines = [];
     try {
-      problems = parseMxBuildErrors(JSON.parse(await readFile(errorsFile, 'utf8')));
-    } catch {
-      /* brak pliku / niepoprawny JSON – zostaje wyjście */
-    }
-    const errors = problems.filter((p) => /error/i.test(p.severity));
-    const modelErrors = errors.filter((p) => !p.general);
-    const general = errors.filter((p) => p.general);
-    const excerpts = [];
-    for (const file of referencedLogs(general.map((p) => p.message))) {
+      await run(mxbuild, args, {
+        cwd: path.dirname(projectFile),
+        env: { JAVA_HOME: javaHome },
+        timeoutMs: MXBUILD_TIMEOUT_MS,
+        // MxBuild zostawia procesy potomne (watchman, demon Gradle) z odziedziczonym stdout – bez tego
+        // mxnb czekałby w nieskończoność po „BUILD FAILED/SUCCEEDED”
+        exitGraceMs: 5000,
+        signal,
+        tailLines: 50,
+        onLine: (line) => {
+          lines.push(line);
+          // pełne wyjście tylko do build.log; na konsoli bieżący etap MxBuild
+          log(line, 'debug');
+          const step = /^Executing step '(.+)'/.exec(line);
+          if (step) progress(`MxBuild: ${step[1]}`);
+        },
+      });
+    } catch (err) {
+      if (!(err instanceof ProcessError) || err.timedOut || err.code === undefined) throw err;
+      let problems = [];
       try {
-        const lines = logExcerpt(await readFile(file, 'utf8'));
-        if (lines.length)
-          excerpts.push(`Z logu ${file}:\n${lines.map((l) => `    ${l}`).join('\n')}`);
+        problems = parseMxBuildErrors(JSON.parse(await readFile(errorsFile, 'utf8')));
       } catch {
-        /* log niedostępny – zostaje sam komunikat */
+        /* brak pliku / niepoprawny JSON – zostaje wyjście */
       }
+      const errors = problems.filter((p) => /error/i.test(p.severity));
+      const modelErrors = errors.filter((p) => !p.general);
+      const general = errors.filter((p) => p.general);
+      const excerpts = [];
+      let logsText = '';
+      for (const file of referencedLogs(general.map((p) => p.message))) {
+        try {
+          const text = await readFile(file, 'utf8');
+          logsText += text;
+          const lines = logExcerpt(text);
+          if (lines.length)
+            excerpts.push(`Z logu ${file}:\n${lines.map((l) => `    ${l}`).join('\n')}`);
+        } catch {
+          /* log niedostępny – zostaje sam komunikat */
+        }
+      }
+      // Metro + watchman (pakowanie natywne): przy pierwszym uruchomieniu w danym katalogu bywa
+      // „Failed to get the SHA-1 for …index.js”; ponowne uruchomienie przechodzi (tak samo w Studio Pro)
+      if (
+        attempt === 1 &&
+        !modelErrors.length &&
+        general.some((p) => /packaging .+ failed/i.test(p.message)) &&
+        /Failed to get the SHA-1/i.test(logsText)
+      ) {
+        log(
+          'MxBuild: pakowanie natywne nie powiodło się („Failed to get the SHA-1” – Metro/watchman przy pierwszym uruchomieniu); ponawiam raz.',
+          'warn',
+        );
+        progress('MxBuild: ponowienie pakowania natywnego');
+        await rm(errorsFile, { force: true });
+        continue;
+      }
+      const detail = modelErrors.length
+        ? `Błędy w modelu (${modelErrors.length}) – popraw je w Studio Pro:\n${formatProblems(modelErrors)}`
+        : general.length
+          ? `Błąd MxBuild:\n${formatProblems(general)}${excerpts.length ? `\n${excerpts.join('\n')}` : ''}`
+          : `Linie z błędami z wyjścia MxBuild:\n${
+              errorLinesFromOutput(lines)
+                .map((l) => `  ${l}`)
+                .join('\n') || '  (brak – pełne wyjście w build.log)'
+            }`;
+      const why = {
+        1: 'błąd wewnętrzny MxBuild',
+        2: 'niepoprawne opcje wiersza poleceń',
+        3: 'wdrożenie aplikacji nie powiodło się',
+      }[err.code];
+      throw new MxBuildError(
+        `MxBuild zakończył się kodem ${err.code}${why ? ` (${why})` : ''}.\n${detail}`,
+        { problems, cause: err },
+      );
     }
-    const detail = modelErrors.length
-      ? `Błędy w modelu (${modelErrors.length}) – popraw je w Studio Pro:\n${formatProblems(modelErrors)}`
-      : general.length
-        ? `Błąd MxBuild:\n${formatProblems(general)}${excerpts.length ? `\n${excerpts.join('\n')}` : ''}`
-        : `Linie z błędami z wyjścia MxBuild:\n${
-            errorLinesFromOutput(lines)
-              .map((l) => `  ${l}`)
-              .join('\n') || '  (brak – pełne wyjście w build.log)'
-          }`;
-    const why = {
-      1: 'błąd wewnętrzny MxBuild',
-      2: 'niepoprawne opcje wiersza poleceń',
-      3: 'wdrożenie aplikacji nie powiodło się',
-    }[err.code];
-    throw new MxBuildError(
-      `MxBuild zakończył się kodem ${err.code}${why ? ` (${why})` : ''}.\n${detail}`,
-      { problems, cause: err },
-    );
+    break;
   }
   if (
     !(await isFile(path.join(nativeDir, 'bundle', 'android', 'assets', 'index.android.bundle')))

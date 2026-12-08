@@ -345,3 +345,87 @@ test('runMxBuild: ścieżka projektu z wielkością liter jak na dysku (Metro na
   assert.equal(seen.args.at(-1), mpr);
   assert.equal(seen.cwd, path.dirname(mpr));
 });
+
+test('runMxBuild: „Failed to get the SHA-1” w pakowaniu natywnym → jedno ponowienie (jak w Studio Pro)', async () => {
+  const mpr = await fakeProject();
+  const logFile = path.join(
+    path.dirname(mpr),
+    'deployment',
+    'log',
+    'native_packager_bundle_ios_log.txt',
+  );
+  await mkdir(path.dirname(logFile), { recursive: true });
+  let calls = 0;
+  const run = async (cmd, args) => {
+    calls++;
+    if (calls === 1) {
+      // przed ponowieniem deployment/native nie jest czyszczony
+      await mkdir(path.join(path.dirname(mpr), 'deployment', 'native'), { recursive: true });
+      await writeFile(path.join(path.dirname(mpr), 'deployment', 'native', 'index.js'), '');
+      await writeFile(
+        logFile,
+        '[Output] Error: Failed to get the SHA-1 for: C:\\dev\\x\\deployment\\native\\index.js.\n',
+      );
+      const errorsFile = args
+        .find((a) => a.startsWith('--write-errors='))
+        .slice('--write-errors='.length);
+      await writeFile(
+        errorsFile,
+        JSON.stringify({
+          errors: [{ message: `Packaging iOS failed, check ${logFile} for more info.` }],
+          problems: [],
+        }),
+      );
+      throw new ProcessError('x', { code: 3 });
+    }
+    assert.ok(existsSync(path.join(path.dirname(mpr), 'deployment', 'native', 'index.js')));
+    await cp(
+      path.join(MENDIX, 'deployment', 'native', 'bundle'),
+      path.join(path.dirname(mpr), 'deployment', 'native', 'bundle'),
+      { recursive: true },
+    );
+    return { code: 0 };
+  };
+  const logs = [];
+  await runMxBuild({
+    mxbuild: 'mx',
+    projectFile: mpr,
+    javaHome: '/jdk',
+    run,
+    platform: 'linux',
+    log: (l, level) => logs.push([l, level]),
+  });
+  assert.equal(calls, 2);
+  assert.ok(logs.some(([l, level]) => level === 'warn' && /ponawiam raz/.test(l)));
+});
+
+test('runMxBuild: „Failed to get the SHA-1” także przy ponowieniu → błąd (bez pętli)', async () => {
+  const mpr = await fakeProject();
+  const logFile = path.join(
+    path.dirname(mpr),
+    'deployment',
+    'log',
+    'native_packager_bundle_ios_log.txt',
+  );
+  await mkdir(path.dirname(logFile), { recursive: true });
+  let calls = 0;
+  const run = async (cmd, args) => {
+    calls++;
+    await writeFile(logFile, 'Error: Failed to get the SHA-1 for: index.js\n');
+    const errorsFile = args
+      .find((a) => a.startsWith('--write-errors='))
+      .slice('--write-errors='.length);
+    await writeFile(
+      errorsFile,
+      JSON.stringify({
+        errors: [{ message: `Packaging iOS failed, check ${logFile} for more info.` }],
+      }),
+    );
+    throw new ProcessError('x', { code: 3 });
+  };
+  await assert.rejects(
+    runMxBuild({ mxbuild: 'mx', projectFile: mpr, javaHome: '/jdk', run }),
+    /Packaging iOS failed[\s\S]*Failed to get the SHA-1/,
+  );
+  assert.equal(calls, 2);
+});
