@@ -273,8 +273,27 @@ Można wybrać jedną lub kilka, w pliku konfiguracji (`"architectures": ["arm64
 **APK bez danej architektury nie zainstaluje się** na urządzeniu, które tylko ją obsługuje (Android zgłosi
 niezgodność). Wybór jest w logu („Architektury: …”) i w `build-report.json` (`build.architectures`).
 
-Po zmianie listy architektur kolejny build Gradle kompiluje tylko nowe architektury (wyniki pozostałych zostają przy
-`--from gradle`/`--from mxbuild`).
+Typowe wybory:
+
+| Sytuacja                                                           | `architectures`                                        |
+| ------------------------------------------------------------------ | ------------------------------------------------------ |
+| aplikacja firmowa na współczesne telefony (najszybszy build)       | `["arm64-v8a"]`                                        |
+| jak wyżej + testy na emulatorze Android Studio                     | `["arm64-v8a", "x86_64"]`                              |
+| w firmie są też starsze telefony 32-bitowe                         | `["arm64-v8a", "armeabi-v7a"]`                         |
+| nie wiadomo, na jakie urządzenia trafi aplikacja (jak dotąd)       | pole pominięte = wszystkie cztery                      |
+
+Architekturę konkretnego telefonu sprawdzisz po podłączeniu go kablem (z włączonym debugowaniem USB):
+
+```cmd
+"%ANDROID_HOME%\platform-tools\adb.exe" shell getprop ro.product.cpu.abilist
+```
+
+Wynik, np. `arm64-v8a,armeabi-v7a,armeabi`, to lista architektur, które telefon obsługuje – APK musi zawierać co
+najmniej jedną z nich. Telefon z `arm64-v8a` na liście uruchomi APK zbudowany tylko dla `arm64-v8a`.
+
+Zmiana listy architektur przy pełnym buildzie działa od razu. Przy `--from gradle` Gradle dobuduje tylko
+architektury, których jeszcze nie kompilował.
+
 ## 6. Podpis
 
 1. Keystore (raz, przechowuj bezpiecznie – utrata klucza = brak możliwości aktualizacji aplikacji w sklepie):
