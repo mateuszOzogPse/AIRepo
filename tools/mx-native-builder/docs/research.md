@@ -32,7 +32,8 @@ Różnice `.config` → `config.json`: w `.config` **brak `appVersion`** i `cook
 deployment/native/widgets/<Widget>.json       {"nativeDependencies": {"pakiet": "wersja"}}
 deployment/native/widgets/dependencies.json   licencje (NIE są to natywne zależności – pomijać)
 deployment/native/widgets/node_modules/...    kopie JS modułów widgetów (nie dotyczy szablonu)
-deployment/native/javascript-actions/         akcje JS użyte w natywnych nanoflow (tu: pusty, tylko .keep)
+deployment/native/javascript-actions/         w Mendix 11 zawsze pusty (tylko .keep) – patrz „Akcje JS” niżej
+deployment/native/nanoflows/*.js              skompilowane natywne nanoflow; akcje JS przez require(".../javascriptsource/<moduł>/actions/<Akcja>")
 ```
 
 Dowód na AIAppMobile:
@@ -45,14 +46,24 @@ Dowód na AIAppMobile:
 
 1. Uruchom MxBuild (`--native-packager`).
 2. Zbierz `nativeDependencies` ze wszystkich `deployment/native/widgets/*.json` z wyjątkiem `dependencies.json`.
-3. Zbierz `nativeDependencies` z akcji JS użytych natywnie (format w `deployment/native/javascript-actions/` – **do potwierdzenia**, patrz niżej).
+3. Zbierz `nativeDependencies` z akcji JS użytych natywnie: odwołania `require(".../javascriptsource/<moduł>/actions/<Akcja>")` w `deployment/native/nanoflows/*.js` → `<projekt>/javascriptsource/<moduł>/actions/<Akcja>.json` (brak pliku = akcja bez zależności). ✅ potwierdzone 2026-12-10 (niżej).
 4. Dodaj zależności włączonych capabilities z `.mx/known_dependencies.json` szablonu (push → `@react-native-firebase/app` + `messaging`, crashlytics → `@react-native-firebase/crashlytics`, maps → `react-native-maps`, local notifications → `react-native-notify-kit`).
 5. Scal; ta sama paczka w różnych wersjach → błąd z listą źródeł.
 6. Zapisz `.native_dependencies` (JSON, wcięcie 4 spacje) i dopisz brakujące pakiety do `dependencies` w `package.json`, sortując klucze alfabetycznie (tak robi builder).
 
 `.dependencies` w golden = `{}` – plik tworzony przez builder, bez treści w tym projekcie.
 
-**Do potwierdzenia na Windows (5 min):** dodać do dowolnej natywnej nanoflow akcję `SetStorageItemString` (NanoflowCommons), uruchomić MxBuild i sprawdzić, co pojawia się w `deployment/native/javascript-actions/` (oczekiwane: plik akcji + JSON z `nativeDependencies`). Środowisko chmurowe nie ma dostępu do `cdn.mendix.com`, więc MxBuild nie da się tu uruchomić.
+**Akcje JS – potwierdzone 2026-12-10 (3 projekty użytkownika, Mendix 11):** `deployment/native/javascript-actions/`
+zawiera zawsze tylko `.keep` – MxBuild nic tam nie zapisuje. Natywne nanoflow (`deployment/native/nanoflows/*.js`)
+odwołują się do akcji ścieżką bezwzględną, np.
+`"action": () => require("C:/DEV/mendix/<projekt>/javascriptsource/entities/actions/SendMobileSMS").SendMobileSMS`.
+Na projekcie „Portal Eksploatacji” (296 nanoflow, 52 akcje, 18 z `.json`, 7 widgetów z zależnościami, szablon v21.0.1)
+`.native_dependencies` Native Mobile Builder 1.0.147 = suma zależności widgetów i akcji (także pakietów już obecnych w
+szablonie), a `package.json` – szablon + te pakiety; przy różnicy wersji wygrywa wersja z modułu
+(`react-native-blob-util` 0.24.11 → 0.21.2). Kolejność kluczy `.native_dependencies` u buildera: capabilities/widgety,
+potem akcje – nieistotna funkcjonalnie (`mxnb` sortuje). Fikstura i test: `test/fixtures/native-deps-portal/`.
+Widget `NativePdfViewer` (`react-native-pdf-renderer`) był w `deployment`, ale nie w wyniku buildera – najpewniej
+dodany po ostatnim uruchomieniu buildera (do potwierdzenia przy okazji).
 
 ---
 

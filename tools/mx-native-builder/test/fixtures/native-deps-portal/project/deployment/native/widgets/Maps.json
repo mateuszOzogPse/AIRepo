@@ -1,0 +1,6 @@
+{
+  "nativeDependencies": {
+    "react-native-geocoder": "0.5.0",
+    "react-native-maps": "1.27.2"
+  }
+}

@@ -399,7 +399,7 @@ startowa).
 
 Wymaga Studio Pro i (11c) starego Native Mobile Builder. **Zawsze na kopii projektu** (`$B\src\…`).
 
-**11a – akcje JavaScript w natywnej nanoflow (T0.1):** w kopii projektu dodaj do dowolnej nanoflow używanej na
+**11a – akcje JavaScript w natywnej nanoflow (T0.1):** ✅ **rozstrzygnięte 2026-12-10** na projekcie Portal Eksploatacji (`research.md`, T0.1) – nie trzeba wykonywać. Opis pierwotny: w kopii projektu dodaj do dowolnej nanoflow używanej na
 stronie natywnej akcję `SetStorageItemString` (moduł NanoflowCommons), zapisz, zamknij Studio Pro, potem:
 
 ```powershell

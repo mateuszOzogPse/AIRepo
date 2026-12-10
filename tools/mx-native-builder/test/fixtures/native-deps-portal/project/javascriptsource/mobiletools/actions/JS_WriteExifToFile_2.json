@@ -1,0 +1,6 @@
+{
+  "nativeDependencies": {
+    "piexifjs": "1.0.6",
+    "react-native-blob-util": "0.21.2"
+  }
+}

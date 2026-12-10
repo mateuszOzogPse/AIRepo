@@ -18,7 +18,7 @@ T1.14 → T2.2 → T2.3 → T2.1 → T2.4 → T2.5 → T2.6 → T2.7 → T2.8 �
 
 | ID | Zadanie | Status | Kryterium akceptacji |
 |---|---|---|---|
-| T0.1 | Źródło natywnych zależności | 🟡 | Algorytm opisany w `research.md` i daje dla AIAppMobile dokładnie `.native_dependencies` z golden ✅. **Pozostaje:** format `deployment/native/javascript-actions/` przy użytej akcji JS (weryfikacja na Windows). |
+| T0.1 | Źródło natywnych zależności | ✅ | Algorytm opisany w `research.md` i daje dla AIAppMobile dokładnie `.native_dependencies` z golden ✅. Akcje JS (2026-12-10): z `require` w `deployment/native/nanoflows` → `javascriptsource/<moduł>/actions/<Akcja>.json`; zgodne z builderem na projekcie Portal Eksploatacji. |
 | T0.2 | Specyfikacja ikon i splash | 🟡 | Tabela wymiarów + manifesty w `resources/assets/` ✅. **Pozostaje:** sposób dopasowania splash (cover/contain) na projekcie z własnym splashem. |
 | T0.3 | Podział builder vs toolkit | ✅ | Lista plików, które zapisuje narzędzie, w `research.md`. |
 | T0.4 | Wymagania środowiska | 🟡 | `requirements.md` + `resources/requirements.json` ✅. **Pozostaje:** JDK dla Gradle (17 vs 25), CMake – weryfikacja na Windows. |
@@ -65,7 +65,7 @@ Akceptacja: testy 11.17.0→21.x, 11.13.0→20.x, 11.12.0→19.1.x, 11.10.0→19
 Opis: `mxbuild --java-home=… --java-exe-path=… --target=deploy --native-packager --loose-version-check <mpr>`; kopiowanie `deployment/native/bundle/android/assets/index.android.bundle` → `android/app/src/main/assets/`, `bundle/android/res/*` → `android/app/src/main/res/` (drawable-*, `raw/keep.xml`), `bundle/iOS/{index.ios.bundle,assets}` → `ios/Bundle/` (bez plików `.map`); `skipMxBuild: true` używa istniejącego `deployment/native/bundle`, błąd gdy brak.
 Akceptacja: na Windows z `AIAppMobile.mpr` powstaje bundle; lista skopiowanych plików = golden; błąd modelu MxBuild czytelnie pokazany. Test w chmurze: z `skipMxBuild` na `MendixProject/deployment`.
 
-**T1.11 Natywne zależności** 🟡 (zrobione; format `javascript-actions` i to, czy builder wpisuje pakiety capabilities do `.native_dependencies`, do potwierdzenia na Windows)
+**T1.11 Natywne zależności** 🟡 (zrobione; 2026-12-10 poprawka: akcje JS z natywnych nanoflow – zgodność z builderem potwierdzona danymi Portalu Eksploatacji; pozostaje: czy builder wpisuje pakiety capabilities do `.native_dependencies` – S11/11c)
 Opis: algorytm z `research.md` (T0.1): `deployment/native/widgets/*.json` (bez `dependencies.json`) + `javascript-actions` + capabilities z `.mx/known_dependencies.json`; konflikty wersji → błąd ze źródłami; zapis `.native_dependencies` (wcięcie 4), `.dependencies` (`{}`), dopisanie do `package.json` z sortowaniem `dependencies`; usunięcie `.mx/known_dependencies.json`. Kopie `native_dependencies.json` dla Android/iOS robi toolkit.
 Akceptacja: dla AIAppMobile = golden; test konfliktu; test „push włączony” dodaje pakiety Firebase w wersjach z `known_dependencies.json`.
 

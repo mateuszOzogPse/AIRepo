@@ -7,6 +7,8 @@ import os from 'node:os';
 import path from 'node:path';
 import {
   collectMxBuildDependencies,
+  collectNanoflowActionDependencies,
+  findJavaScriptActionRefs,
   capabilityDependencies,
   mergeDependencies,
   createNativeDepsStep,
@@ -17,6 +19,7 @@ const here = (rel) => fileURLToPath(new URL(rel, import.meta.url));
 const MPR = here('../../../../MendixProject/AIAppMobile.mpr');
 const GOLDEN = here('../golden/AIAppMobile/');
 const TEMPLATE = here('../fixtures/template-v21.0.1/');
+const PORTAL = here('../fixtures/native-deps-portal/');
 const KNOWN = JSON.parse(
   await readFile(path.join(TEMPLATE, '.mx/known_dependencies.json'), 'utf8'),
 );
@@ -160,4 +163,73 @@ test('zmiana wersji pakietu z szablonu → ostrzeżenie', async () => {
   const out = await step.run({ ...ctx(), log: (m, l) => logs.push(`${l}:${m}`) });
   assert.deepEqual(out.changed, ['react-native-device-info']);
   assert.ok(logs.some((l) => l.startsWith('warn:') && l.includes('15.0.2 → 16.0.0')));
+});
+
+test('akcje JS w nanoflow: format MxBuild 11 (/), ścieżka z \\, rozszerzenie .js, bez powtórzeń', () => {
+  const src = [
+    '"action": () => require("C:/DEV/mendix/P-1/javascriptsource/entities/actions/SendMobileSMS").SendMobileSMS,',
+    'require("C:\\\\DEV\\\\app\\\\javascriptsource\\\\nanoflowcommons\\\\actions\\\\SignIn.js").SignIn',
+    "require('/home/x/javascriptsource/entities/actions/SendMobileSMS')",
+    'require("C:/DEV/app/javascriptsource/mod/widgets/Inne")',
+    'require("mendix/native")',
+  ].join('\n');
+  assert.deepEqual(findJavaScriptActionRefs(src), [
+    { module: 'entities', action: 'SendMobileSMS' },
+    { module: 'nanoflowcommons', action: 'SignIn' },
+  ]);
+});
+
+test('Portal Eksploatacji: widgety + akcje JS z nanoflow = wynik Native Mobile Builder (package.json, .native_dependencies)', async () => {
+  const logs = [];
+  const step = createNativeDepsStep({
+    workDir,
+    mendix: { projectFile: path.join(PORTAL, 'project', 'Projekt.mpr') },
+    app: { capabilities: {} },
+  });
+  const out = await step.run({ ...ctx(), log: (m, l) => logs.push(`${l ?? 'info'}:${m}`) });
+  assert.equal(
+    await readFile(path.join(workDir, 'package.json'), 'utf8'),
+    await readFile(path.join(PORTAL, 'expected', 'package.json'), 'utf8'),
+  );
+  assert.deepEqual(
+    JSON.parse(await readFile(path.join(workDir, '.native_dependencies'), 'utf8')),
+    JSON.parse(await readFile(path.join(PORTAL, 'expected', '.native_dependencies'), 'utf8')),
+  );
+  // tylko z akcji JS (bez widgetów) – piexifjs, blob-util, geolokalizacja
+  assert.ok(out.added.includes('piexifjs'));
+  assert.ok(out.added.includes('react-native-nitro-geolocation'));
+  // wersja z modułu wygrywa z szablonem (jak builder: 0.24.11 → 0.21.2) – z ostrzeżeniem
+  assert.deepEqual(out.changed, ['react-native-blob-util']);
+  assert.ok(logs.some((l) => l.startsWith('warn:') && l.includes('0.24.11 → 0.21.2')));
+  assert.ok(
+    logs.some(
+      (l) =>
+        l.includes('piexifjs@1.0.6') &&
+        l.includes('javascriptsource/mobiletools/actions/JS_WriteExifToFile_2.json'),
+    ),
+  );
+});
+
+test('akcje JS: brak .json lub brak nativeDependencies → pominięte; zły JSON → błąd ze ścieżką', async () => {
+  const proj = path.join(tmp, 'proj');
+  const nf = path.join(proj, 'deployment', 'native', 'nanoflows');
+  const act = path.join(proj, 'javascriptsource', 'm', 'actions');
+  await mkdir(nf, { recursive: true });
+  await mkdir(act, { recursive: true });
+  await writeFile(
+    path.join(nf, 'M.N.js'),
+    ['A', 'B', 'C'].map((a) => `require("C:/p/javascriptsource/m/actions/${a}").${a}`).join('\n'),
+  );
+  await writeFile(path.join(act, 'B.json'), '\uFEFF{"inne": 1}');
+  await writeFile(path.join(act, 'C.json'), JSON.stringify({ nativeDependencies: { x: '1.0.0' } }));
+  assert.deepEqual(await collectNanoflowActionDependencies(proj), [
+    { name: 'x', version: '1.0.0', source: 'javascriptsource/m/actions/C.json' },
+  ]);
+  await writeFile(path.join(act, 'A.json'), '{ zły');
+  await assert.rejects(
+    collectNanoflowActionDependencies(proj),
+    (err) =>
+      err instanceof NativeDepsError && err.message.includes('javascriptsource/m/actions/A.json'),
+  );
+  assert.deepEqual(await collectNanoflowActionDependencies(path.join(tmp, 'brak')), []);
 });

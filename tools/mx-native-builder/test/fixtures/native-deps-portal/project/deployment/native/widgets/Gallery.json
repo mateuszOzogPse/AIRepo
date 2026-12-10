@@ -1,0 +1,5 @@
+{
+  "nativeDependencies": {
+    "react-native-device-info": "15.0.2"
+  }
+}

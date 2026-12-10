@@ -42,7 +42,8 @@ async function listJson(dir, recursive) {
 /**
  * Zbiera zależności natywne z wyniku MxBuild:
  * `deployment/native/widgets/*.json` (bez `dependencies.json` – to licencje) i
- * `deployment/native/javascript-actions/**\/*.json` (format jak widgetów – do potwierdzenia, T0.1).
+ * `deployment/native/javascript-actions/**\/*.json` (starsze wersje Mendixa; w 11.x katalog zawiera tylko `.keep` –
+ * akcje JS czyta {@link collectNanoflowActionDependencies}).
  * @returns {Promise<{name: string, version: string, source: string}[]>}
  */
 export async function collectMxBuildDependencies(nativeDir) {
@@ -65,6 +66,68 @@ export async function collectMxBuildDependencies(nativeDir) {
     const source = path.relative(nativeDir, file).split(path.sep).join('/');
     for (const [name, version] of Object.entries(deps))
       out.push({ name, version: String(version), source });
+  }
+  return out;
+}
+
+async function listFiles(dir, ext) {
+  let entries;
+  try {
+    entries = await readdir(dir, { withFileTypes: true });
+  } catch (err) {
+    if (err.code === 'ENOENT') return [];
+    throw err;
+  }
+  const out = [];
+  for (const e of entries) {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory() && e.name !== 'node_modules') out.push(...(await listFiles(p, ext)));
+    else if (e.isFile() && e.name.endsWith(ext)) out.push(p);
+  }
+  return out.sort();
+}
+
+/**
+ * Odwołania do akcji JavaScript w skompilowanych natywnych nanoflow, np.
+ * `require("C:/DEV/app/javascriptsource/nanoflowcommons/actions/SignIn").SignIn`.
+ * @returns {{module: string, action: string}[]} bez powtórzeń, w kolejności wystąpienia
+ */
+export function findJavaScriptActionRefs(source) {
+  const re =
+    /require\(\s*["'`][^"'`]*?javascriptsource[\\/]+([^\\/"'`]+)[\\/]+actions[\\/]+([^\\/"'`]+?)(?:\.js)?["'`]\s*\)/g;
+  const out = new Map();
+  for (const m of source.matchAll(re)) out.set(`${m[1]}/${m[2]}`, { module: m[1], action: m[2] });
+  return [...out.values()];
+}
+
+/**
+ * Zależności natywne akcji JavaScript użytych w natywnych nanoflow (tak robi Native Mobile Builder):
+ * akcje z `deployment/native/nanoflows/**\/*.js` → `nativeDependencies` z
+ * `<projekt>/javascriptsource/<moduł>/actions/<Akcja>.json` (brak pliku = akcja bez zależności).
+ * @returns {Promise<{name: string, version: string, source: string}[]>}
+ */
+export async function collectNanoflowActionDependencies(projectDir) {
+  const nanoflowDir = path.join(projectDir, 'deployment', 'native', 'nanoflows');
+  const refs = new Map();
+  for (const file of await listFiles(nanoflowDir, '.js')) {
+    for (const r of findJavaScriptActionRefs(await readFile(file, 'utf8')))
+      refs.set(`${r.module}/${r.action}`, r);
+  }
+  const out = [];
+  for (const key of [...refs.keys()].sort()) {
+    const { module, action } = refs.get(key);
+    const rel = `javascriptsource/${module}/actions/${action}.json`;
+    let json;
+    try {
+      json = await readJson(path.join(projectDir, ...rel.split('/')));
+    } catch (err) {
+      if (err.code === 'ENOENT') continue;
+      throw new NativeDepsError(`Niepoprawny JSON w ${rel}: ${err.message}`);
+    }
+    const deps = json?.nativeDependencies;
+    if (!deps || typeof deps !== 'object') continue;
+    for (const [name, version] of Object.entries(deps))
+      out.push({ name, version: String(version), source: rel });
   }
   return out;
 }
@@ -179,10 +242,14 @@ export function createNativeDepsStep(config) {
       }
       const entries = [
         ...(await collectMxBuildDependencies(nativeDeploymentDir(config.mendix.projectFile))),
+        ...(await collectNanoflowActionDependencies(path.dirname(config.mendix.projectFile))),
         ...capabilityDependencies(config.app.capabilities, known),
       ];
       const deps = mergeDependencies(entries);
-      for (const [n, v] of Object.entries(deps)) ctx.log(`  ${n}@${v}`);
+      for (const [n, v] of Object.entries(deps)) {
+        const sources = [...new Set(entries.filter((e) => e.name === n).map((e) => e.source))];
+        ctx.log(`  ${n}@${v} ← ${sources.join(', ')}`);
+      }
       const { added, changed } = await writeNativeDependencies(workDir, deps, { log: ctx.log });
       ctx.log(
         `Zależności natywne: ${Object.keys(deps).length} (nowe w package.json: ${added.length}, zmienione: ${changed.length}).`,

@@ -1,0 +1,21 @@
+{
+    "@react-native-firebase/app": "20.1.0",
+    "@react-native-firebase/messaging": "20.1.0",
+    "react-native-notify-kit": "10.4.7",
+    "react-native-maps": "1.27.2",
+    "@react-native-community/netinfo": "11.5.2",
+    "react-native-geocoder": "0.5.0",
+    "react-native-vision-camera-barcode-scanner": "5.2.3",
+    "react-native-vision-camera": "5.2.3",
+    "react-native-nitro-image": "0.15.2",
+    "react-native-nitro-modules": "0.37.0",
+    "react-native-device-info": "15.0.2",
+    "@react-native-vector-icons/material-icons": "13.1.4",
+    "react-native-view-shot": "5.1.0",
+    "react-native-localize": "3.7.0",
+    "react-native-blob-util": "0.21.2",
+    "react-native-nitro-geolocation": "2.0.3",
+    "react-native-permissions": "5.5.1",
+    "@react-native-async-storage/async-storage": "2.2.0",
+    "piexifjs": "1.0.6"
+}

@@ -1,0 +1,23 @@
+import { addEnumerations, t } from "mendix/native";
+export const steps = [
+  { "action": () => require("C:/DEV/mendix/Projekt/javascriptsource/entities/actions/JS_BlockBackButton").JS_BlockBackButton, "args": [] },
+  { "action": () => require("C:/DEV/mendix/Projekt/javascriptsource/entities/actions/SendMobileSMS").SendMobileSMS, "args": [] },
+  { "action": () => require("C:/DEV/mendix/Projekt/javascriptsource/mobiletools/actions/JS_GetByGuids").JS_GetByGuids, "args": [] },
+  { "action": () => require("C:/DEV/mendix/Projekt/javascriptsource/nanoflowcommons/actions/ClearCachedSessionData").ClearCachedSessionData, "args": [] },
+  { "action": () => require("C:/DEV/mendix/Projekt/javascriptsource/nanoflowcommons/actions/GetCurrentLocationMinimumAccuracy").GetCurrentLocationMinimumAccuracy, "args": [] },
+  { "action": () => require("C:/DEV/mendix/Projekt/javascriptsource/nanoflowcommons/actions/HideProgress").HideProgress, "args": [] },
+  { "action": () => require("C:/DEV/mendix/Projekt/javascriptsource/nanoflowcommons/actions/OpenURL").OpenURL, "args": [] },
+  { "action": () => require("C:/DEV/mendix/Projekt/javascriptsource/nanoflowcommons/actions/RequestLocationPermission").RequestLocationPermission, "args": [] },
+  { "action": () => require("C:/DEV/mendix/Projekt/javascriptsource/nanoflowcommons/actions/ShowProgress").ShowProgress, "args": [] },
+  { "action": () => require("C:/DEV/mendix/Projekt/javascriptsource/nanoflowcommons/actions/Wait").Wait, "args": [] },
+  { "action": () => require("C:/DEV/mendix/Projekt/javascriptsource/nativefiledocuments/actions/endLogListener").endLogListener, "args": [] },
+  { "action": () => require("C:/DEV/mendix/Projekt/javascriptsource/nativefiledocuments/actions/getUniqueDeviceID").getUniqueDeviceID, "args": [] },
+  { "action": () => require("C:/DEV/mendix/Projekt/javascriptsource/nativefiledocuments/actions/readDir").readDir, "args": [] },
+  { "action": () => require("C:/DEV/mendix/Projekt/javascriptsource/nativefiledocuments/actions/setLogLevel").setLogLevel, "args": [] },
+  { "action": () => require("C:/DEV/mendix/Projekt/javascriptsource/nativemobileresources/actions/GetPushNotificationToken").GetPushNotificationToken, "args": [] },
+  { "action": () => require("C:/DEV/mendix/Projekt/javascriptsource/nativemobileresources/actions/RegisterDeepLink").RegisterDeepLink, "args": [] },
+  { "action": () => require("C:/DEV/mendix/Projekt/javascriptsource/oidc/actions/JS_OpenURL").JS_OpenURL, "args": [] },
+  { "action": () => require("C:/DEV/mendix/Projekt/javascriptsource/synchronization/actions/JS_ContextSync_ConvertStringJsonToObj").JS_ContextSync_ConvertStringJsonToObj, "args": [] },
+  { "action": () => require("C:/DEV/mendix/Projekt/javascriptsource/entities/actions/JS_BlockBackButton").JS_BlockBackButton, "args": [] },
+  { "action": () => require("C:/DEV/mendix/Projekt/javascriptsource/entities/actions/JS_CalculateDistance").JS_CalculateDistance, "args": [] },
+];

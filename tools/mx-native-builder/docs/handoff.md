@@ -25,11 +25,22 @@ Ostatnia aktualizacja: 2026-12-08 – **T3.6 zakończone** (`docs/ci-integration
   GitHub w D23 – bez wpisu do `decisions.md` do czasu decyzji. V7 ✅ – Premium/Ultimate (pull mirroring dostępny); V8 ✅ – GitLab tylko wewnętrzny (brak w publicznym DNS) →
   G3/G4 odpadają, propozycja **G6** (GitLab co 10–15 min pyta Deploy API Mendixa o wdrożoną paczkę i buduje tę
   rewizję z kopii G1; pkt 14.6). Sprawdzenia u użytkownika: V10 (Deploy API), V6 (Team Server z sieci firmowej), V9 (runner Windows) – pkt 14.5.
+- ✅ **Poprawka T1.11 – zależności akcji JS** (2026-12-10): MxBuild 11 nie zapisuje nic w
+  `deployment/native/javascript-actions/` (tylko `.keep`, 3 projekty użytkownika); akcje JS są w natywnych nanoflow
+  (`require(".../javascriptsource/<moduł>/actions/<Akcja>")`). `native-deps.js`: `findJavaScriptActionRefs`,
+  `collectNanoflowActionDependencies` (→ `javascriptsource/<moduł>/actions/<Akcja>.json`), w logu źródło każdego pakietu.
+  Bez poprawki na projekcie Portal Eksploatacji brakowałoby 7 pakietów (m.in. geolokalizacja, Firebase, netinfo).
+  Fikstura `test/fixtures/native-deps-portal/` (dane użytkownika, ścieżki zanonimizowane): `package.json` bajtowo = wynik
+  Native Mobile Builder, `.native_dependencies` = ten sam zbiór; wersja z modułu wygrywa z szablonem (blob-util
+  0.24.11 → 0.21.2, ostrzeżenie – jak builder). S11/11a rozstrzygnięty. Testy 224 ✅ (2 pominięte), golden ✅.
+  Przy okazji (2026-12-10): PowerShell u użytkownika w trybie ograniczonym (Constrained Language Mode) – polecenia dla
+  niego bez wywołań .NET; dotyczy też przyszłego runnera CI. Test V10 (Deploy API): sieć firmowa dociera do
+  `deploy.mendix.com`, do powtórzenia na licencjonowanej aplikacji; V6 – PAT bez zakresu repozytorium.
 - ⏭️ **Następne: S11** (porównanie ze Studio Pro / starym builderem), potem T3.7 (kolejność do ustalenia), reszta M3
   (T3.1, T3.2, T3.4, T3.5), S10 na końcu.
 - Drobna niespójność do poprawy przy okazji: przy `--from dist` raport ma `signed: false`, a powód pochodzi z bieżącej decyzji podpisu.
 - U użytkownika `LongPathsEnabled` = 0 (do włączenia przez niego – polecenie w `docs/user-guide.md`, pkt 3.4).
-- Gałąź robocza: `claude/brave-allen-5w50hb` (wypchnięta, niezmergowana do `main`). Testy: 221 ✅, 2 pominięte; lint/prettier czyste.
+- Gałąź robocza: `claude/brave-allen-5w50hb` (wypchnięta, niezmergowana do `main`). Testy: 224 ✅, 2 pominięte; lint/prettier czyste.
 
 ## Dziennik M1
 

@@ -1,0 +1,22 @@
+import { addEnumerations, t } from "mendix/native";
+export const steps = [
+  { "action": () => require("C:/DEV/mendix/Projekt/javascriptsource/entities/actions/JS_UnblockBackButton").JS_UnblockBackButton, "args": [] },
+  { "action": () => require("C:/DEV/mendix/Projekt/javascriptsource/mobilesso/actions/RestartApp").RestartApp, "args": [] },
+  { "action": () => require("C:/DEV/mendix/Projekt/javascriptsource/nanoflowcommons/actions/CallPhoneNumber").CallPhoneNumber, "args": [] },
+  { "action": () => require("C:/DEV/mendix/Projekt/javascriptsource/nanoflowcommons/actions/GetCurrentLocation").GetCurrentLocation, "args": [] },
+  { "action": () => require("C:/DEV/mendix/Projekt/javascriptsource/nanoflowcommons/actions/GetStorageItemObject").GetStorageItemObject, "args": [] },
+  { "action": () => require("C:/DEV/mendix/Projekt/javascriptsource/nanoflowcommons/actions/NavigateTo").NavigateTo, "args": [] },
+  { "action": () => require("C:/DEV/mendix/Projekt/javascriptsource/nanoflowcommons/actions/RefreshObject").RefreshObject, "args": [] },
+  { "action": () => require("C:/DEV/mendix/Projekt/javascriptsource/nanoflowcommons/actions/ShowConfirmation").ShowConfirmation, "args": [] },
+  { "action": () => require("C:/DEV/mendix/Projekt/javascriptsource/nanoflowcommons/actions/SignOut").SignOut, "args": [] },
+  { "action": () => require("C:/DEV/mendix/Projekt/javascriptsource/nativefiledocuments/actions/deleteItem").deleteItem, "args": [] },
+  { "action": () => require("C:/DEV/mendix/Projekt/javascriptsource/nativefiledocuments/actions/getLogNodes").getLogNodes, "args": [] },
+  { "action": () => require("C:/DEV/mendix/Projekt/javascriptsource/nativefiledocuments/actions/mkdir").mkdir, "args": [] },
+  { "action": () => require("C:/DEV/mendix/Projekt/javascriptsource/nativefiledocuments/actions/saveToMendixFileDocument").saveToMendixFileDocument, "args": [] },
+  { "action": () => require("C:/DEV/mendix/Projekt/javascriptsource/nativemobileresources/actions/GetDeviceInfo").GetDeviceInfo, "args": [] },
+  { "action": () => require("C:/DEV/mendix/Projekt/javascriptsource/nativemobileresources/actions/ParseUrlToObject").ParseUrlToObject, "args": [] },
+  { "action": () => require("C:/DEV/mendix/Projekt/javascriptsource/nativemobileresources/actions/RequestNotificationPermission").RequestNotificationPermission, "args": [] },
+  { "action": () => require("C:/DEV/mendix/Projekt/javascriptsource/synchronization/actions/JS_ContextSync_ConvertObjToString").JS_ContextSync_ConvertObjToString, "args": [] },
+  { "action": () => require("C:/DEV/mendix/Projekt/javascriptsource/entities/actions/JS_BlockBackButton").JS_BlockBackButton, "args": [] },
+  { "action": () => require("C:/DEV/mendix/Projekt/javascriptsource/entities/actions/JS_CalculateDistance").JS_CalculateDistance, "args": [] },
+];
