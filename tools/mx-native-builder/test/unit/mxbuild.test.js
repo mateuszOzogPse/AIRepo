@@ -175,6 +175,7 @@ test('runMxBuild: błąd modelu (kod 3) → lista błędów z pliku --write-erro
         /\[CE1613\] Brak encji \(MyFirstModule → Page 'Home_Native' → List view\)/,
       );
       assert.equal(err.message.includes('Ostrzeżenie'), false);
+      assert.match(err.message, /Podpowiedź \(błędy w modelu Mendix\): .*View → Errors/);
       return true;
     },
   );
@@ -428,7 +429,21 @@ test('runMxBuild: „Failed to get the SHA-1” także przy ponowieniu → błą
   };
   await assert.rejects(
     runMxBuild({ mxbuild: 'mx', projectFile: mpr, javaHome: '/jdk', run }),
-    /Packaging iOS failed[\s\S]*Failed to get the SHA-1/,
+    /Packaging iOS failed[\s\S]*Failed to get the SHA-1[\s\S]*Podpowiedź \(Metro: „Failed to get the SHA-1”\)/,
   );
   assert.equal(calls, 2);
+});
+
+test('runMxBuild: zła wersja JDK w wyjściu → podpowiedź javaHome.mxbuild', async () => {
+  const mpr = await fakeProject();
+  const run = async (cmd, args, opts) => {
+    opts.onLine(
+      'Exception in thread "main" java.lang.UnsupportedClassVersionError: x has been compiled by a more recent version of the Java Runtime (class file version 69.0)',
+    );
+    throw new ProcessError('x', { code: 1 });
+  };
+  await assert.rejects(
+    runMxBuild({ mxbuild: 'mx', projectFile: mpr, javaHome: '/jdk', run }),
+    /Podpowiedź \(niewłaściwa wersja JDK\): MxBuild wymaga JDK 25 – ustaw javaHome\.mxbuild/,
+  );
 });

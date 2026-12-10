@@ -118,7 +118,7 @@ Akceptacja: przechodzi `docs/e2e-checklist.md` (instalacja, ikona, nazwa, splash
 ## M3 – dopracowanie
 
 **Kolejność (ustalona 2026-12-07, zmieniona 2026-12-08 – D21):** weryfikacja Windows S1–S7, S9 ✅ (S8 odłożony – D17) →
-**T3.6** (rozpoznanie integracji z pipeline Mendix) → S11 → reszta M3. S10 (test na urządzeniu) – na samym końcu (D19, D21).
+**T3.6** ✅ → S11 ✅ → reszta M3: T3.1 → T3.2 → T3.4 → T3.5 (T3.7 odłożone, D26). S10 (test na urządzeniu) – na samym końcu (D19, D21).
 
 **T3.6 Integracja z pipeline Mendix – rozpoznanie** ✅ (2026-12-08: `docs/ci-integration.md`, decyzje D22–D25; weryfikacje V1–V5 u użytkownika) – czy i jak połączyć `mxnb` z procesem CI/CD Mendixa: commit
 (Team Server Git) → automatyczny build aplikacji mobilnej dla danego środowiska (runtime URL środowiska). Do
@@ -132,9 +132,9 @@ agenta (dysk, czas 30–45 min, cache Gradle). Wynik: dokument `docs/ci-integrat
 narzędziu (np. nadpisywanie pól konfiguracji z CLI/zmiennych, tryb `--ci`, kody wyjścia). Akceptacja: rekomendacja
 zatwierdzona przez użytkownika, decyzja w `decisions.md`.
 
-**T3.7 Tryb CI i build mobilny z Mendix Pipelines** ⬜ (D22–D25; zmiany Z1–Z8, Z11 z `docs/ci-integration.md` pkt 10) – `--set <pole>=<wartość>`, `--ci` (autodetekcja `CI`), kody wyjścia wg kategorii, raport także po błędzie z `status`/`failedStep`/`environment`/`source`/`ci`, `MXNB_MASK_VARS`, obsługa `SIGTERM`/`--timeout`, podsumowanie dla `GITHUB_STEP_SUMMARY`; workflow GitHub Actions `mobile-build.yml` (self-hosted runner Windows, `workflow_dispatch`: środowisko, gałąź, rewizja) + `ci/build-config.<env>.json` + instrukcja kroków POST/GET w Mendix Pipelines i instalacji runnera. Akceptacja: testy jednostkowe nowych opcji i kodów; etap 1 – ręczny przebieg workflow daje podpisany APK jako artefakt; etap 2 – push na Team Server → pipeline Mendix (Deploy) → APK, status widoczny w Mendix (V5). Kolejność względem S11 / reszty M3 – do ustalenia z użytkownikiem.
+**T3.7 Tryb CI i build mobilny z Mendix Pipelines** ⏸️ odłożone (D26 – kolejna wersja narzędzia / osobny projekt) (D22–D25; zmiany Z1–Z8, Z11 z `docs/ci-integration.md` pkt 10) – `--set <pole>=<wartość>`, `--ci` (autodetekcja `CI`), kody wyjścia wg kategorii, raport także po błędzie z `status`/`failedStep`/`environment`/`source`/`ci`, `MXNB_MASK_VARS`, obsługa `SIGTERM`/`--timeout`, podsumowanie dla `GITHUB_STEP_SUMMARY`; workflow GitHub Actions `mobile-build.yml` (self-hosted runner Windows, `workflow_dispatch`: środowisko, gałąź, rewizja) + `ci/build-config.<env>.json` + instrukcja kroków POST/GET w Mendix Pipelines i instalacji runnera. Akceptacja: testy jednostkowe nowych opcji i kodów; etap 1 – ręczny przebieg workflow daje podpisany APK jako artefakt; etap 2 – push na Team Server → pipeline Mendix (Deploy) → APK, status widoczny w Mendix (V5). 
 
-**T3.1 Katalog znanych błędów** ⬜ – licencje SDK, długie ścieżki, zła wersja JDK, `npm ERESOLVE`, błędy modelu MxBuild, brak NDK/CMake, brak miejsca. Akceptacja: każdy błąd ma przykładowy log w testach → właściwa podpowiedź.
+**T3.1 Katalog znanych błędów** ✅ (2026-12-10: `src/core/known-errors.js` – 18 pozycji, podpięte w krokach gradle, configure (npm) i mxbuild; testy `test/unit/known-errors.test.js` – przykładowy log dla każdej pozycji; tabela w `docs/user-guide.md` pkt 8) – licencje SDK, długie ścieżki, zła wersja JDK, `npm ERESOLVE`, błędy modelu MxBuild, brak NDK/CMake, brak miejsca. Akceptacja: każdy błąd ma przykładowy log w testach → właściwa podpowiedź.
 
 **T3.2 Szybsze kolejne buildy** ⬜ – pominięcie `npm install`, gdy hash `package.json` + lockfile bez zmian; `--clean`. Akceptacja: drugi build bez zmian pomija `npm install` (widać w raporcie); `--clean` robi pełny build.
 

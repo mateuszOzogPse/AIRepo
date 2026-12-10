@@ -123,3 +123,50 @@ test('withHeartbeat: długie polecenie → okresowy postęp „trwa”, po zako�
   await new Promise((r) => setTimeout(r, 80));
   assert.equal(messages.length, n);
 });
+
+test('npm install: znany błąd (ERESOLVE) → ConfigureError z podpowiedzią; nieznany błąd → bez zmian', async () => {
+  const { ProcessError } = await import('../../src/core/process.js');
+  const failing = (lines) => async (cmd, args, opts) => {
+    lines.forEach((l) => opts.onLine(l, 'stderr'));
+    throw new ProcessError('Polecenie zakończyło się kodem 1: npm install', { code: 1, tail: [] });
+  };
+  await assert.rejects(
+    createConfigureStep(config, {
+      run: failing([
+        'npm error code ERESOLVE',
+        'npm error ERESOLVE unable to resolve dependency tree',
+      ]),
+    }).run(ctx()),
+    (err) => {
+      assert.ok(err instanceof ConfigureError);
+      assert.match(err.message, /^npm install nie powiódł się: Polecenie zakończyło się kodem 1/);
+      assert.match(err.message, /Podpowiedź \(konflikt wersji pakietów npm \(ERESOLVE\)\)/);
+      assert.equal(err.cause.code, 1);
+      return true;
+    },
+  );
+  await assert.rejects(
+    createConfigureStep(config, { run: failing(['npm error something odd']) }).run(ctx()),
+    (err) => {
+      assert.equal(err.name, 'ProcessError');
+      return true;
+    },
+  );
+});
+
+test('npm run configure: znany błąd z ogona procesu (proxy z certyfikatem) → podpowiedź', async () => {
+  const { ProcessError } = await import('../../src/core/process.js');
+  const run = async (cmd, args) => {
+    if (args[0] === 'install') return fakeInstall(config.workDir, '1.0.127');
+    throw new ProcessError('Polecenie zakończyło się kodem 1: npm run configure', {
+      code: 1,
+      tail: ['Error: unable to get local issuer certificate'],
+    });
+  };
+  await assert.rejects(createConfigureStep(config, { run }).run(ctx()), (err) => {
+    assert.ok(err instanceof ConfigureError);
+    assert.match(err.message, /^npm run configure nie powiódł się/);
+    assert.match(err.message, /npm config set cafile/);
+    return true;
+  });
+});

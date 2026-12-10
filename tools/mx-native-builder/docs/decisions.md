@@ -29,6 +29,7 @@ Decyzje podjęte z użytkownikiem. Zmiana którejkolwiek wymaga jego zgody.
 | D23 | 2026-12-08 | Odbiorca wywołania z Mendix Pipelines: **GitHub Actions** (workflow w repozytorium narzędzia) na **self-hosted runnerze Windows**; sekrety (keystore base64, hasła, PAT Team Servera) w GitHub Environments. | Decyzja użytkownika; runner łączy się wychodząco – może stać w sieci firmowej |
 | D24 | 2026-12-08 | Konfiguracja per środowisko: **osobne pliki** `build-config.<env>.json` (bez sekcji `environments` / `--env`); wartości z CI (numer builda, ścieżki klonu i keystore) przez nadpisanie z linii poleceń (`--set`). | Decyzja użytkownika (zamiast propozycji `environments` + `--env`) |
 | D25 | 2026-12-08 | Publikacja wyniku na start: **artefakt przebiegu CI** (APK, raport, log, sumy). MDM / Google Play – później (Google Play po D17). | Decyzja użytkownika |
+| D26 | 2026-12-10 | **T3.7 (tryb CI, build mobilny z Mendix Pipelines / GitLab) odłożone** do kolejnej wersji narzędzia albo osobnego projektu. Rozpoznanie (`docs/ci-integration.md`, D22–D25) zostaje jako materiał wejściowy. Teraz: reszta M3 (T3.1, T3.2, T3.4, T3.5), S10 na końcu. | Decyzja użytkownika |
 
 ## Propozycje oczekujące na akceptację
 

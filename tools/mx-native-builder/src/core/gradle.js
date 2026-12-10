@@ -5,6 +5,7 @@
  */
 import { chmod, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
+import { knownErrorHint } from './known-errors.js';
 import { runProcess } from './process.js';
 import { ENV_KEY_PASS, ENV_KEYSTORE_PASS } from './signing.js';
 
@@ -99,15 +100,9 @@ export function compactBlock(block) {
   ];
 }
 
-/** Podpowiedź do znanych przyczyn błędu. */
-export function failureHint(lines) {
-  if (lines.some((l) => /No space left on device|There is not enough space on the disk/i.test(l))) {
-    return (
-      'Brak miejsca na dysku w trakcie builda (kompilacja C++ wersji debug i release dla 4 architektur zajmuje ' +
-      'kilkanaście GB). Zwolnij miejsce albo wskaż workDir na innym dysku, potem wznów: mxnb run --from gradle.'
-    );
-  }
-  return null;
+/** Podpowiedzi do znanych przyczyn błędu Gradle (katalog T3.1) – tekst albo null. */
+export function failureHint(lines, ctx = {}) {
+  return knownErrorHint(lines, { ...ctx, step: 'gradle' });
 }
 
 /** Linie „Where” (plik:linia) – pomocne przy błędach skryptów. */
@@ -249,7 +244,7 @@ export function createGradleStep(config, deps = {}) {
         if (ctx.signal?.aborted) throw err;
         const summary = summarizeGradleFailure(all);
         const where = whereLines(all);
-        const hint = failureHint(all);
+        const hint = failureHint(all, { androidHome });
         const text = summary.length
           ? summary.map((s, i) => (summary.length > 1 ? `${i + 1}) ${s}` : s)).join('\n')
           : (err.message ?? String(err));

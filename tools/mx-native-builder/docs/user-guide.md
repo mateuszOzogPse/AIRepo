@@ -320,4 +320,30 @@ Po usunięciu przyczyny wznów od kroku, który padł (`--from <krok>`).
 | Błąd JSON przy wczytaniu konfiguracji                                                  | pojedynczy `\` w ścieżce – użyj `/` lub `\\`; sprawdź przecinki                                                                                                             |
 | Gradle: brak dostępu do sieci / pobierania zależności                                  | proxy firmowe – `HTTPS_PROXY`; pierwszy build wymaga internetu                                                                                                              |
 
+### Podpowiedzi przy błędach (katalog znanych błędów)
+
+Gdy Gradle, `npm` albo MxBuild zakończy się błędem, `mxnb` przegląda ich wyjście i pod komunikatem dopisuje
+linie `Podpowiedź (<przyczyna>): <co zrobić>` (maks. 3, najważniejsza pierwsza). Rozpoznawane przyczyny
+(`src/core/known-errors.js`):
+
+| Przyczyna | Przykładowy fragment wyjścia | Krok |
+| --- | --- | --- |
+| brak miejsca na dysku | `No space left on device`, `ENOSPC` | wszystkie |
+| niezaakceptowane licencje Android SDK | `some licences have not been accepted` | gradle |
+| brak NDK / CMake | `[CXX1101] NDK at … did not have a source.properties`, `[CXX1300] CMake '3.22.1' was not found` | gradle |
+| za długie ścieżki | `Filename longer than 260 characters`, `ENAMETOOLONG` | wszystkie |
+| pętla CMake | `build.ninja' still dirty after 100 tries` | gradle |
+| brak plików codegen | `fatal error: '…Spec.h' file not found` | gradle |
+| niewłaściwa wersja JDK | `Unsupported class file major version 69`, `UnsupportedClassVersionError` | gradle, mxbuild |
+| za mało pamięci Javy | `Java heap space`, `OutOfMemoryError` | gradle, mxbuild |
+| konflikt wersji npm | `npm error code ERESOLVE` | configure |
+| certyfikat proxy firmowego | `SELF_SIGNED_CERT_IN_CHAIN`, `PKIX path building failed` | configure, gradle |
+| brak sieci / proxy | `ETIMEDOUT`, `ENOTFOUND`, `Could not resolve all files`, `Could not GET` | configure, gradle |
+| plik zablokowany | `EBUSY`, `being used by another process`, `Unable to delete directory` | wszystkie |
+| błędy w modelu Mendix | błędy `CE…` z MxBuild | mxbuild |
+| brak .NET dla MxBuild | `You must install or update .NET` | mxbuild |
+| Metro „SHA-1” | `Failed to get the SHA-1 for` | mxbuild |
+
+Nowy powtarzający się błąd? Zgłoś fragment `build.log` – dopiszemy go do katalogu (z testem).
+
 Gdy problem nie pasuje do tabeli: zachowaj `<outputDir>\build.log` i `build-report.json` – są potrzebne do diagnozy.

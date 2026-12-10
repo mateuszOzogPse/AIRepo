@@ -1,6 +1,7 @@
 import { copyFile, mkdir, readdir, readFile, rm, stat } from 'node:fs/promises';
 import { realpathSync } from 'node:fs';
 import path from 'node:path';
+import { knownErrorHint } from './known-errors.js';
 import { runProcess, ProcessError } from './process.js';
 
 export const MXBUILD_TIMEOUT_MS = 30 * 60 * 1000;
@@ -216,8 +217,18 @@ export async function runMxBuild({
         2: 'niepoprawne opcje wiersza poleceń',
         3: 'wdrożenie aplikacji nie powiodło się',
       }[err.code];
+      // podpowiedzi z katalogu znanych błędów (T3.1): wyjście, logi pakowania, komunikaty błędów
+      const hint = knownErrorHint(
+        [
+          ...(modelErrors.length ? [`Błędy w modelu (${modelErrors.length})`] : []),
+          ...errors.map((p) => String(p.message ?? '')),
+          ...logsText.split(/\r?\n/),
+          ...lines,
+        ],
+        { step: 'mxbuild' },
+      );
       throw new MxBuildError(
-        `MxBuild zakończył się kodem ${err.code}${why ? ` (${why})` : ''}.\n${detail}`,
+        `MxBuild zakończył się kodem ${err.code}${why ? ` (${why})` : ''}.\n${detail}${hint ? `\n${hint}` : ''}`,
         { problems, cause: err },
       );
     }

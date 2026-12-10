@@ -270,3 +270,34 @@ test('compactBlock: długie wyjście ninja skrócone do linii z błędami; failu
   assert.match(failureHint(block), /Brak miejsca na dysku/);
   assert.equal(failureHint(['BUILD FAILED']), null);
 });
+
+test('krok gradle: znany błąd (licencje SDK) → podpowiedź z katalogu ze ścieżką SDK z preflight', async () => {
+  const out = [
+    '* What went wrong:',
+    "Could not determine the dependencies of task ':app:compileAppstoreReleaseJavaWithJavac'.",
+    '> Failed to install the following Android SDK packages as some licences have not been accepted.',
+    '',
+    'BUILD FAILED in 41s',
+  ];
+  const step = createGradleStep(
+    {},
+    {
+      platform: 'win32',
+      env: {},
+      run: async (cmd, args, opts) => {
+        out.forEach((l) => opts.onLine(l));
+        throw new Error('Polecenie zakończyło się kodem 1');
+      },
+    },
+  );
+  const c = ctx({ outputs: { preflight: { androidHome: 'C:\\Android\\Sdk' } } });
+  await assert.rejects(step.run(c.ctx), (err) => {
+    assert.ok(err instanceof GradleError);
+    assert.match(
+      err.message,
+      /Podpowiedź \(niezaakceptowane licencje Android SDK\): Zaakceptuj licencje Android SDK: "C:\\Android\\Sdk\\cmdline-tools\\latest\\bin\\sdkmanager\.bat" --licenses/,
+    );
+    assert.match(err.message, /\nPełne wyjście Gradle: build\.log\.$/);
+    return true;
+  });
+});

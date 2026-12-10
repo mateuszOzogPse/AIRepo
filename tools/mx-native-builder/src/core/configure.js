@@ -1,5 +1,6 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { knownErrorHint } from './known-errors.js';
 import { runProcess } from './process.js';
 import { REQUIREMENTS } from './preflight.js';
 import { serializeTemplateConfig } from './template-config.js';
@@ -75,6 +76,32 @@ export function createConfigureStep(config, deps = {}) {
         onLine: (l) => ctx.log(l, 'debug'),
         ...extra,
       });
+      // ostatnie linie wyjścia npm – do rozpoznania znanych błędów (katalog T3.1)
+      const seen = [];
+      const npm = async (label, args, onLine) => {
+        try {
+          return await run(
+            'npm',
+            args,
+            npmOpts({
+              onLine: (l, stream) => {
+                seen.push(l);
+                if (seen.length > 2000) seen.splice(0, seen.length - 2000);
+                onLine(l, stream);
+              },
+            }),
+          );
+        } catch (err) {
+          if (ctx.signal?.aborted) throw err;
+          const hint = knownErrorHint([...seen, ...(err.tail ?? []), String(err.message ?? '')], {
+            step: 'configure',
+          });
+          if (!hint) throw err;
+          throw new ConfigureError(`${label} nie powiódł się: ${err.message}\n${hint}`, {
+            cause: err,
+          });
+        }
+      };
 
       await writeFile(path.join(workDir, 'config.json'), serializeTemplateConfig(config), 'utf8');
       ctx.log('Zapisano config.json');
@@ -84,12 +111,7 @@ export function createConfigureStep(config, deps = {}) {
       await withHeartbeat(
         ctx,
         'npm install',
-        () =>
-          run(
-            'npm',
-            ['install', '--no-audit', '--no-fund'],
-            npmOpts({ onLine: (l) => ctx.log(l) }),
-          ),
+        () => npm('npm install', ['install', '--no-audit', '--no-fund'], (l) => ctx.log(l)),
         heartbeatMs,
       );
 
@@ -101,10 +123,10 @@ export function createConfigureStep(config, deps = {}) {
           `native-mobile-toolkit ${toolkit ?? '(brak)'} → przypięta wersja ${pinned}`,
           'warn',
         );
-        await run(
-          'npm',
+        await npm(
+          `npm install ${TOOLKIT_PACKAGE}@${pinned}`,
           ['install', '--no-save', '--no-audit', '--no-fund', `${TOOLKIT_PACKAGE}@${pinned}`],
-          npmOpts(),
+          (l) => ctx.log(l, 'debug'),
         );
         toolkit = await installedToolkitVersion(workDir);
       }
@@ -120,7 +142,7 @@ export function createConfigureStep(config, deps = {}) {
         );
 
       ctx.progress({ message: `native-mobile-toolkit ${toolkit} configure` });
-      await run('npm', ['run', 'configure'], npmOpts({ onLine: (l) => ctx.log(l) }));
+      await npm('npm run configure', ['run', 'configure'], (l) => ctx.log(l));
       return { toolkitVersion: toolkit };
     },
   };
