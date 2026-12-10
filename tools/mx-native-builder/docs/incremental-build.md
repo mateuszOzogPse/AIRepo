@@ -117,7 +117,7 @@ Pomiar pokaże, ile da wariant C. `--from` pomija krok `template`, więc katalog
    ```cmd
    npx mxnb run -c <plik> --unsigned
    ```
-   Zanotuj czas kroku `gradle` z podsumowania na końcu (albo `durationMs` kroku `gradle` w `build-report.json`).
+   Zanotuj czas z linii `✓ Build Gradle (APK) (… s)` na konsoli (albo `durationMs` kroku `gradle` w `build-report.json`).
 2. Ponownie, bez żadnych zmian – tylko Gradle:
    ```cmd
    npx mxnb run -c <plik> --unsigned --from gradle
