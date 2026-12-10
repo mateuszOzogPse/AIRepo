@@ -19,7 +19,7 @@ T1.14 → T2.2 → T2.3 → T2.1 → T2.4 → T2.5 → T2.6 → T2.7 → T2.8 �
 | ID | Zadanie | Status | Kryterium akceptacji |
 |---|---|---|---|
 | T0.1 | Źródło natywnych zależności | ✅ | Algorytm opisany w `research.md` i daje dla AIAppMobile dokładnie `.native_dependencies` z golden ✅. Akcje JS (2026-12-10): z `require` w `deployment/native/nanoflows` → `javascriptsource/<moduł>/actions/<Akcja>.json`; zgodne z builderem na projekcie Portal Eksploatacji. |
-| T0.2 | Specyfikacja ikon i splash | 🟡 | Tabela wymiarów + manifesty w `resources/assets/` ✅. **Pozostaje:** sposób dopasowania splash (cover/contain) na projekcie z własnym splashem. |
+| T0.2 | Specyfikacja ikon i splash | ✅ (2026-12-10: splash – cover, potwierdzone S11/11b) | Tabela wymiarów + manifesty w `resources/assets/` ✅. **Pozostaje:** sposób dopasowania splash (cover/contain) na projekcie z własnym splashem. |
 | T0.3 | Podział builder vs toolkit | ✅ | Lista plików, które zapisuje narzędzie, w `research.md`. |
 | T0.4 | Wymagania środowiska | 🟡 | `requirements.md` + `resources/requirements.json` ✅. **Pozostaje:** JDK dla Gradle (17 vs 25), CMake – weryfikacja na Windows. |
 

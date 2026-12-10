@@ -411,6 +411,13 @@ Get-Content "$B\AIAppMobile\.native_dependencies"
 
 Odeślij listę plików i treść JSON-ów – sprawdzamy założony format `{"nativeDependencies": {...}}`.
 
+**Wynik 11b + 11c (2026-12-10):** 11b ✅ builder przycina (cover) – jak `mxnb`. 11c ✅ pakiety capabilities trafiają
+do **obu** plików (`.native_dependencies` i `package.json`) – jak `mxnb`; `.native_dependencies`, `package.json` i
+`config.json` z `mxnb` dla tych samych ustawień są zgodne z builderem. Ustalenia dodatkowe: włączenie push w builderze
+**wymusza** „Local Notifications” (przełącznik zablokowany na On) i ustawia `firebaseAndroid` po wgraniu
+`google-services.json`; toolkit kopiuje plik z `assets/firebase/` do `android/app/` – `mxnb` tego jeszcze nie obsługuje
+(`research.md`, T1.11/T1.12).
+
 **11b + 11c – jedno uruchomienie starego Native Mobile Builder (2026-12-10)** – oba punkty sprawdza jedna
 konfiguracja na **kopii** AIAppMobile. Nie potrzeba telefonu ani Gradle: porównujemy pliki, które builder wygeneruje.
 

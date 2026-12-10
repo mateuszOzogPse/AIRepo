@@ -120,3 +120,21 @@ Otwarte: skąd builder bierze `mendixnative.cookieEncryption` w `gradle.properti
 ## T0.4 – wymagania środowiska ✅ (dwie pozycje do potwierdzenia)
 
 Szczegóły: [`docs/requirements.md`](requirements.md), dane dla preflight: [`resources/requirements.json`](../resources/requirements.json).
+
+## S11 – capabilities i ekran startowy (2026-12-10)
+
+Jedno uruchomienie Native Mobile Builder 1.0.147 na kopii AIAppMobile (szablon v21.0.1): splash
+`test/fixtures/splash/splash-test-3000.png`, capabilities Push (Android, fikcyjny `google-services.json`) i Maps (klucz `TEST`).
+
+- **Ekran startowy:** builder dopasowuje przez **przycięcie (cover)** – niebieskie pasy z boków obcięte, koło okrągłe.
+  Tak samo `mxnb` (T0.2 ✅).
+- **Pakiety capabilities** trafiają do `.native_dependencies` **i** `package.json` (kolejność u buildera: capabilities →
+  widgety → akcje). Zestaw z `mxnb` (push → `@react-native-firebase/app` + `messaging`, local notifications →
+  `react-native-notify-kit`, maps → `react-native-maps`) = builder.
+- **`config.json`** z `mxnb` dla tych samych capabilities = builder (także kolejność kluczy).
+- **Zależności w UI buildera:** włączenie *Push notifications* wymusza *Local Notifications* (zablokowane na On);
+  wgranie `google-services.json` ustawia `firebaseAndroid: true`. Zaznaczone „I want to use Apple Maps for iOS” →
+  `mapsIos: false`.
+- **Plik Firebase:** `native-mobile-toolkit` (1.0.127) kopiuje `assets/firebase/google-services.json` →
+  `android/app/google-services.json` (oraz `assets/firebase/GoogleService-Info.plist` → `ios/`), gdy plik istnieje.
+  `mxnb` nie ma dziś pola na ten plik → push / Crashlytics nie zadziałają (do poprawy).
