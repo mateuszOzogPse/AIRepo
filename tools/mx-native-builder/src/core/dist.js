@@ -104,6 +104,7 @@ export function buildReport({ config, outputs, artifacts, steps, now = new Date(
     aab: Boolean(outputs.gradle?.releaseAab),
     debug: Boolean(outputs.gradle?.debugApk),
   };
+  if (outputs.configure?.npmInstall) build.npmInstall = outputs.configure.npmInstall;
   if (sign.buildTools) build.buildTools = sign.buildTools;
   return {
     reportVersion: 1,

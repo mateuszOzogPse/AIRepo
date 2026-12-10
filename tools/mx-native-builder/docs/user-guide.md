@@ -200,7 +200,7 @@ npx mxnb run -c C:\dev\mxnb\build-config.json
 | `-c, --config <plik>` | plik konfiguracji (domyślnie `build-config.json` w bieżącym katalogu)                              |
 | `--from <krok>`       | wznów od kroku (np. `--from gradle` po poprawce, bez ponownego MxBuild i `npm install`)            |
 | `--dry-run`           | pokaż kroki bez wykonywania                                                                        |
-| `--clean`             | zacznij od pustego katalogu roboczego                                                              |
+| `--clean`             | zacznij od pustego katalogu roboczego (także pełny `npm install`)                                  |
 | `--sign` / `--unsigned` | podpisz / nie podpisuj (nadpisuje `signing.mode`)                                                |
 | `--aab`               | zbuduj też `.aab`                                                                                  |
 | `--debug`             | zbuduj też `debug.apk`                                                                             |
@@ -219,6 +219,13 @@ npx mxnb run -c C:\dev\mxnb\build-config.json
 | plik do Google Play                               | `npx mxnb run -c <plik> --aab --bump`                        |
 | wersję do testów z lokalnym runtime (`http://`)   | `npx mxnb run -c <plik> --debug`                             |
 | zacząć od zera (np. po zmianie wersji szablonu)   | `npx mxnb run -c <plik> --clean`                             |
+
+**Kolejne buildy są szybsze.** Katalog `node_modules` zostaje między buildami, a `npm install` jest pomijany, gdy
+od ostatniej udanej instalacji nie zmieniły się `package.json` (szablon + zależności natywne widgetów, akcji JS
+i capabilities), `package-lock.json`, `.npmrc`, łatki (`patches\`) ani wersja Node. W logu widać wtedy
+„npm install pominięty…”, a w `build-report.json` pole `build.npmInstall` = `"skipped"` (`"done"` przy instalacji).
+Nowy widget z zależnościami natywnymi, zmiana capabilities czy nowa wersja szablonu → instalacja wykona się sama.
+Gdy `node_modules` wydaje się uszkodzony – `--clean`.
 
 ### 5.3 Wyniki
 

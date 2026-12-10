@@ -56,7 +56,7 @@ const baseOutputs = (gradle, extra = {}) => ({
   template: { templateVersion: 'v21.0.1' },
   mxbuild: { copied: 40, skipped: false },
   'native-deps': { dependencies: { 'react-native-device-info': '15.0.2' } },
-  configure: { toolkitVersion: '1.0.127' },
+  configure: { toolkitVersion: '1.0.127', npmInstall: 'skipped' },
   gradle,
   ...extra,
 });
@@ -164,6 +164,7 @@ test('z podpisem i AAB: komplet plików, odcisk w raporcie; ponowny build bez po
   assert.equal(report.signing.certSha256, CERT);
   assert.equal(report.build.buildTools, '37.0.0');
   assert.equal(report.build.aab, true);
+  assert.equal(report.build.npmInstall, 'skipped');
   assert.deepEqual(
     report.artifacts.map((a) => [a.file, a.signed]),
     [

@@ -79,6 +79,7 @@
         "gradleTasks": { "type": "array", "items": { "type": "string" } },
         "aab": { "type": "boolean" },
         "debug": { "type": "boolean" },
+        "npmInstall": { "enum": ["done", "skipped"] },
         "buildTools": { "type": "string" }
       }
     },

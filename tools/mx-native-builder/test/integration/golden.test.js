@@ -53,11 +53,20 @@ test(
       const pipeline = new Pipeline({ steps, workDir });
       pipeline.on('step:start', (e) => console.log(`# ${e.title}`));
       pipeline.on('step:log', (e) => e.level !== 'debug' && console.log(`#   ${e.message}`));
-      await pipeline.run();
+      const first = await pipeline.run();
+      assert.equal(first.state.outputs.configure.npmInstall, 'done');
 
       const res = await compareTrees(workDir, GOLDEN);
       console.log(formatReport(res).replace(/^/gm, '# '));
       assert.equal(res.differences.length, 0, formatReport(res));
+
+      // T3.2: kolejny pełny build bez zmian – szablon od nowa, npm install pominięty, wynik ten sam
+      console.log('# --- drugi przebieg (bez zmian) ---');
+      const second = await pipeline.run();
+      assert.equal(second.state.outputs.configure.npmInstall, 'skipped');
+      const res2 = await compareTrees(workDir, GOLDEN);
+      console.log(formatReport(res2).replace(/^/gm, '# '));
+      assert.equal(res2.differences.length, 0, formatReport(res2));
     } finally {
       if (process.env.MXNB_GOLDEN_KEEP === '1') console.log(`# katalog roboczy: ${workDir}`);
       else await rm(workDir, { recursive: true, force: true, maxRetries: 3 });

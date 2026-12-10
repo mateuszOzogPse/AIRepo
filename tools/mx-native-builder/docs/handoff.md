@@ -1,12 +1,21 @@
 # Handoff – stan prac
 
-Ostatnia aktualizacja: 2026-12-10 – **T3.7 odłożone (D26)**, **T3.1 zakończone** (katalog znanych błędów); następne: **T3.2** (szybsze kolejne buildy).
+Ostatnia aktualizacja: 2026-12-10 – **T3.1 i T3.2 zakończone** (katalog znanych błędów, pomijanie `npm install`); T3.7 odłożone (D26); następne: **T3.4** (CI narzędzia).
 
 ## Gdzie jesteśmy
 
 - ⏸️ **T3.7 odłożone (D26, 2026-12-10)** – tryb CI / build z Mendix Pipelines lub GitLaba przechodzi do kolejnej
   wersji narzędzia albo osobnego projektu; materiał: `docs/ci-integration.md`. Teraz reszta M3: T3.1 → T3.2 → T3.4 →
   T3.5, S10 na końcu.
+- ✅ **T3.2 (2026-12-10)** – krok `configure` pomija `npm install`, gdy hash wejść (`package.json`, `package-lock.json`,
+  `.npmrc`, `patches/`, wersja Node, platforma) = hash z ostatniej udanej instalacji (`node_modules/.mxnb-install.json`;
+  znacznik usuwany przed instalacją, więc przerwana instalacja się nie liczy). Przy pominięciu: `npm run preinstall`
+  (`stale_files` szablonu) i przywrócenie `package-lock.json` po instalacji (`node_modules/.mxnb-package-lock.json`);
+  `--from configure` też pomija (lockfile przepisany przez npm liczony jak sprzed instalacji). Raport:
+  `build.npmInstall` = `done`/`skipped`. `--clean` = pełna instalacja. Test golden ma drugi przebieg (pominięcie + zgodność
+  210 plików). Biblioteki natywne budują się przyrostowo już dziś (ich `build`/`.cxx` są w `node_modules`); katalog
+  `android\app\build` znika przy każdym rozpakowaniu szablonu – możliwe dalsze przyspieszenie (poza zakresem T3.2).
+  Testy: 265 pass, 2 skipped.
 - ✅ **T3.1 (2026-12-10)** – `src/core/known-errors.js`: 18 znanych błędów (miejsce, licencje SDK, NDK, CMake, długie
   ścieżki, pętla CMake, codegen, JDK, pamięć Javy, npm ERESOLVE, certyfikat proxy npm/Java, sieć npm/Gradle, zablokowane
   pliki, błędy modelu, .NET, Metro SHA-1) → linie `Podpowiedź (…): …` w komunikatach kroków gradle (zamiast dawnego
