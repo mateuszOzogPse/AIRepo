@@ -1,9 +1,18 @@
 # Handoff – stan prac
 
-Ostatnia aktualizacja: 2026-12-08 – **T3.6 zakończone** (`docs/ci-integration.md`, D22–D25); następne: **S11**.
+Ostatnia aktualizacja: 2026-12-10 – **T3.7 odłożone (D26)**, **T3.1 zakończone** (katalog znanych błędów); następne: **T3.2** (szybsze kolejne buildy).
 
 ## Gdzie jesteśmy
 
+- ⏸️ **T3.7 odłożone (D26, 2026-12-10)** – tryb CI / build z Mendix Pipelines lub GitLaba przechodzi do kolejnej
+  wersji narzędzia albo osobnego projektu; materiał: `docs/ci-integration.md`. Teraz reszta M3: T3.1 → T3.2 → T3.4 →
+  T3.5, S10 na końcu.
+- ✅ **T3.1 (2026-12-10)** – `src/core/known-errors.js`: 18 znanych błędów (miejsce, licencje SDK, NDK, CMake, długie
+  ścieżki, pętla CMake, codegen, JDK, pamięć Javy, npm ERESOLVE, certyfikat proxy npm/Java, sieć npm/Gradle, zablokowane
+  pliki, błędy modelu, .NET, Metro SHA-1) → linie `Podpowiedź (…): …` w komunikatach kroków gradle (zamiast dawnego
+  `failureHint` tylko dla miejsca), configure (npm install / npm run configure – `ConfigureError` z przyczyną w `cause`;
+  nierozpoznany błąd npm bez zmian) i mxbuild. Pozycje mają `steps` (np. ERESOLVE tylko w configure). Testy: przykład
+  logu dla każdej pozycji + test pokrycia katalogu; tabela w `user-guide.md` pkt 8. Testy: 262 pass, 2 skipped.
 - ✅ **M0, M1** zakończone; ✅ **M2** zaimplementowane i zweryfikowane na Windows (pełne buildy release, podpis, `--bump`).
 - **Weryfikacja Windows** (`docs/windows-verification.md`): S1–S7 ✅, S9 ✅, S8 (AAB) odłożony (D17), **S11 ✅ (2026-12-10), S10 na końcu** (D21; S10 na samym końcu – D19).
 - Poprawki z weryfikacji (2026-12-07/08): schema raportu (`minItems: 1`), format `V3.0 Signer` apksignera, komunikaty Gradle,
