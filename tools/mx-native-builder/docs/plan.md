@@ -140,7 +140,9 @@ zatwierdzona przez użytkownika, decyzja w `decisions.md`.
 
 **T3.3 README i dokumentacja** 🟡 (przewodnik użytkownika `docs/user-guide.md` – 2026-12-07; README do uporządkowania przy wydaniu) – instalacja wymagań na Windows, przykładowa konfiguracja, zmienne `MXNB_*` (`setx` = jawny tekst w rejestrze vs zmienna tylko w sesji PowerShell), kroki i opcje CLI, rozwiązywanie problemów, uwaga: Google Play wymaga AAB. Akceptacja: osoba spoza projektu buduje APK na czystym Windows według README.
 
-**T3.4 CI narzędzia** ⬜ – GitHub Actions: lint, testy, test golden na `ubuntu-latest` i `windows-latest`. Akceptacja: workflow zielony na PR; złamanie golden blokuje PR.
+**T3.4 CI narzędzia** ⏸️ wstrzymane (użytkownik, 2026-12-10) – GitHub Actions: lint, testy, test golden na `ubuntu-latest` i `windows-latest`. Akceptacja: workflow zielony na PR; złamanie golden blokuje PR.
+
+**T3.8 Build przyrostowy** 🔎 analiza (2026-12-10: `docs/incremental-build.md`; czeka na pomiary z Windows i decyzję) – generowanie do katalogu pośredniego + synchronizacja tylko zmienionych plików (zachowane katalogi Gradle), opcjonalnie pomijanie MxBuild przy niezmienionym modelu i Gradle bez zmian. Akceptacja: drugi build bez zmian – 0 zmienionych plików, Gradle bez kompilacji C++; test golden z trzema przebiegami.
 
 **T3.5 Wydanie 1.0** ⬜ – `mxnb --version`, `CHANGELOG.md`, tag `mx-native-builder-v1.0.0`, paczka zip. Akceptacja: instalacja z zip + pełny build AIAppMobile.
 

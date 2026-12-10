@@ -1,12 +1,18 @@
 # Handoff – stan prac
 
-Ostatnia aktualizacja: 2026-12-10 – **T3.1 i T3.2 zakończone** (katalog znanych błędów, pomijanie `npm install`); T3.7 odłożone (D26); następne: **T3.4** (CI narzędzia).
+Ostatnia aktualizacja: 2026-12-10 – T3.1, T3.2 ✅; T3.4 wstrzymane (użytkownik); **analiza buildu przyrostowego** (`docs/incremental-build.md`) – czeka na pomiary z Windows i decyzję.
 
 ## Gdzie jesteśmy
 
 - ⏸️ **T3.7 odłożone (D26, 2026-12-10)** – tryb CI / build z Mendix Pipelines lub GitLaba przechodzi do kolejnej
   wersji narzędzia albo osobnego projektu; materiał: `docs/ci-integration.md`. Teraz reszta M3: T3.1 → T3.2 → T3.4 →
   T3.5, S10 na końcu.
+- 🔎 **Analiza buildu przyrostowego (2026-12-10)** – `docs/incremental-build.md`. Eksperyment: generowanie jest
+  powtarzalne (poza `project.pbxproj`), toolkit idempotentny i działa w katalogu pośrednim z junction `node_modules`.
+  Rekomendacja: wariant C – generowanie do `workDir/.mxnb/stage` + synchronizacja tylko zmienionych plików
+  (zachowane `android/app/build`, `.cxx`, `.gradle` i daty modyfikacji → Gradle przyrostowo); opcjonalnie D (pomijanie
+  MxBuild przy niezmienionym modelu) i E (pomijanie Gradle). Do zrobienia: pomiary użytkownika (pkt 5), decyzja,
+  potem zadanie T3.8. T3.4 wstrzymane na prośbę użytkownika.
 - ✅ **T3.2 (2026-12-10)** – krok `configure` pomija `npm install`, gdy hash wejść (`package.json`, `package-lock.json`,
   `.npmrc`, `patches/`, wersja Node, platforma) = hash z ostatniej udanej instalacji (`node_modules/.mxnb-install.json`;
   znacznik usuwany przed instalacją, więc przerwana instalacja się nie liczy). Przy pominięciu: `npm run preinstall`
