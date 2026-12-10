@@ -181,6 +181,13 @@ test('krok gradle (Windows): gradlew.bat, JAVA_HOME/ANDROID_HOME z preflight, wy
   });
   assert.ok(calls[0].opts.timeoutMs >= 60 * 60 * 1000);
   assert.deepEqual(out.tasks, ['assembleAppstoreRelease', 'assembleAppstoreDebug']);
+  // bez „architectures” – właściwość nie jest przekazywana (domyślne cztery z wtyczki React Native)
+  assert.equal(
+    calls[0].args.some((a) => a.startsWith('-PreactNativeArchitectures')),
+    false,
+  );
+  assert.deepEqual(out.architectures, ['armeabi-v7a', 'arm64-v8a', 'x86', 'x86_64']);
+  assert.ok(logs.some(([, m]) => /^Architektury: wszystkie/.test(m)));
   assert.match(out.releaseApk, /app-appstore-release-unsigned\.apk$/);
   assert.match(out.debugApk, /app-appstore-debug\.apk$/);
   assert.equal(out.releaseAab, undefined);
@@ -300,4 +307,32 @@ test('krok gradle: znany błąd (licencje SDK) → podpowiedź z katalogu ze śc
     assert.match(err.message, /\nPełne wyjście Gradle: build\.log\.$/);
     return true;
   });
+});
+
+test('architektury (D27): -PreactNativeArchitectures w wywołaniu Gradle, w wyniku kroku i w logu', async () => {
+  assert.deepEqual(gradleArgs({ architectures: ['arm64-v8a', 'x86_64'] }), [
+    'assembleAppstoreRelease',
+    '-PreactNativeArchitectures=arm64-v8a,x86_64',
+    '--no-daemon',
+    '--no-configure-on-demand',
+    '--console=plain',
+  ]);
+  let args;
+  const step = createGradleStep(
+    { architectures: ['arm64-v8a'] },
+    {
+      platform: 'win32',
+      env: {},
+      run: async (cmd, a) => {
+        args = a;
+        await makeOutputs(['release']);
+        return { code: 0 };
+      },
+    },
+  );
+  const { ctx: c, logs } = ctx();
+  const out = await step.run(c);
+  assert.ok(args.includes('-PreactNativeArchitectures=arm64-v8a'));
+  assert.deepEqual(out.architectures, ['arm64-v8a']);
+  assert.ok(logs.some(([, m]) => m === 'Architektury: arm64-v8a'));
 });

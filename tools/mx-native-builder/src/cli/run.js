@@ -10,7 +10,7 @@ import { createAssetsStep } from '../core/assets.js';
 import { createConfigureStep } from '../core/configure.js';
 import { createSigningStep, SigningError } from '../core/signing.js';
 import { createKeystoreVerifier, KeystoreError } from '../core/keystore.js';
-import { createGradleStep } from '../core/gradle.js';
+import { ARCHITECTURES, createGradleStep } from '../core/gradle.js';
 import { createSignStep } from '../core/sign-step.js';
 import { createDistStep, LOG_FILE } from '../core/dist.js';
 import { statSync } from 'node:fs';
@@ -44,6 +44,28 @@ export function createSteps(config, deps = {}) {
 }
 
 /**
+ * `--arch arm64-v8a,x86_64` → lista architektur (bez powtórzeń) albo błąd.
+ * @returns {{ value?: string[], error?: string }}
+ */
+export function parseArchitectures(text) {
+  const value = [
+    ...new Set(
+      String(text)
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean),
+    ),
+  ];
+  if (!value.length) return { error: `podaj co najmniej jedną z: ${ARCHITECTURES.join(', ')}` };
+  const bad = value.filter((a) => !ARCHITECTURES.includes(a));
+  if (bad.length)
+    return {
+      error: `nieznana architektura ${bad.join(', ')} – dozwolone: ${ARCHITECTURES.join(', ')}`,
+    };
+  return { value };
+}
+
+/**
  * Polecenie `mxnb run`.
  * @param {{configPath: string, from?: string, dryRun?: boolean, clean?: boolean,
  *   stdout: {write(s: string): void}, stderr: {write(s: string): void},
@@ -58,6 +80,7 @@ export async function runCommand({
   signingMode,
   aab,
   debug,
+  arch,
   bump,
   strictVersion,
   interactive = false,
@@ -80,6 +103,14 @@ export async function runCommand({
   const { config, warnings } = loaded;
   if (aab) config.aab = true;
   if (debug) config.debugApk = true;
+  if (arch !== undefined) {
+    const list = parseArchitectures(arch);
+    if (list.error) {
+      stderr.write(`Błąd: --arch: ${list.error}\n`);
+      return 2;
+    }
+    config.architectures = list.value;
+  }
   const logFile = dryRun ? undefined : path.join(config.outputDir, LOG_FILE);
   // dziennik jest dopisywany – zapamiętaj początek bieżącego uruchomienia (kopia do katalogu wersji)
   const logStart = logFile ? (statSync(logFile, { throwIfNoEntry: false })?.size ?? 0) : 0;

@@ -470,6 +470,33 @@ i zrzut ekranu capabilities. Porównanie z wynikiem `mxnb` dla tych samych ustaw
 
 ---
 
+## S12. Wybór architektur (D27, T3.9)
+
+Cel: potwierdzić, że `--arch` skraca build Gradle i że APK zawiera tylko wybrane architektury. Najpierw
+`git pull` w katalogu narzędzia. Użyj tej samej konfiguracji co w S6/S9 (ten sam `workDir`).
+
+1. Pełny build tylko dla nowszych telefonów:
+   ```cmd
+   npx mxnb run -c <plik> --unsigned --clean --arch arm64-v8a
+   ```
+   Oczekiwane: w logu `Architektury: arm64-v8a`; zadania `buildCMake…[arm64-v8a]`, brak `[x86]`, `[x86_64]`,
+   `[armeabi-v7a]`. Zanotuj czas z linii `✓ Build Gradle (APK) (… s)` i porównaj z pełnym buildem z S6.
+2. Zawartość APK (cmd, `tar` jest w Windows 10/11):
+   ```cmd
+   tar -tf "<outputDir>\<appName>\<wersja>-b<numer>\release-unsigned.apk" | findstr /b "lib/"
+   ```
+   Oczekiwane: tylko ścieżki `lib/arm64-v8a/…`.
+3. Raport:
+   ```cmd
+   findstr /c:"architectures" "<outputDir>\<appName>\<wersja>-b<numer>\build-report.json"
+   ```
+   Oczekiwane: `"architectures": ["arm64-v8a"]` (w jednej linii lub kilku).
+4. (Opcjonalnie) Instalacja na telefonie i uruchomienie – razem z S10.
+
+Do odesłania: czas kroku Gradle z pkt 1 (i z pełnego buildu dla porównania), wynik pkt 2, rozmiar APK.
+
+---
+
 ## Szablon odpowiedzi
 
 ```

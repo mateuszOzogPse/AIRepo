@@ -144,6 +144,8 @@ zatwierdzona przez użytkownika, decyzja w `decisions.md`.
 
 **T3.8 Build przyrostowy** 🔎 analiza (2026-12-10: `docs/incremental-build.md`; czeka na pomiary z Windows i decyzję) – generowanie do katalogu pośredniego + synchronizacja tylko zmienionych plików (zachowane katalogi Gradle), opcjonalnie pomijanie MxBuild przy niezmienionym modelu i Gradle bez zmian. Akceptacja: drugi build bez zmian – 0 zmienionych plików, Gradle bez kompilacji C++; test golden z trzema przebiegami.
 
+**T3.9 Wybór architektur** ✅ (2026-12-10, D27) – `architectures` w `build-config.json`, `--arch`, pytanie w `mxnb init`, `-PreactNativeArchitectures` w wywołaniu Gradle, `build.architectures` w raporcie, `user-guide.md` pkt 5.5. Akceptacja: testy jednostkowe; na Windows – S12 (czas buildu i zawartość `lib/` w APK).
+
 **T3.5 Wydanie 1.0** ⬜ – `mxnb --version`, `CHANGELOG.md`, tag `mx-native-builder-v1.0.0`, paczka zip. Akceptacja: instalacja z zip + pełny build AIAppMobile.
 
 ## v2 – GUI (do rozpisania po v1)

@@ -318,3 +318,18 @@ test('Firebase: plik musi mieć rozszerzenie .json (schemat)', () => {
   const raw = base({ assets: { firebaseAndroid: 'google-services.txt' } });
   assert.ok(check(raw).errors.some((e) => e.path === 'assets.firebaseAndroid'));
 });
+
+test('reguła: architectures – znane wartości, bez powtórzeń, co najmniej jedna (D27)', () => {
+  assert.equal(check(base()).config.architectures, undefined);
+  assert.deepEqual(check(base({ architectures: ['arm64-v8a', 'x86_64'] })).config.architectures, [
+    'arm64-v8a',
+    'x86_64',
+  ]);
+  for (const bad of [['arm64'], [], ['x86', 'x86']]) {
+    const { errors } = check(base({ architectures: bad }));
+    assert.ok(
+      errors.some((e) => e.path.startsWith('architectures')),
+      `${JSON.stringify(bad)}: ${JSON.stringify(errors)}`,
+    );
+  }
+});

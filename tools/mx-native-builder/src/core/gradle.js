@@ -10,6 +10,13 @@ import { runProcess } from './process.js';
 import { ENV_KEY_PASS, ENV_KEYSTORE_PASS } from './signing.js';
 
 export const GRADLE_TIMEOUT_MS = 90 * 60 * 1000;
+/** Architektury Androida obsługiwane przez React Native (kolejność jak w szablonie). */
+export const ARCHITECTURES = ['armeabi-v7a', 'arm64-v8a', 'x86', 'x86_64'];
+/**
+ * Właściwość Gradle czytana przez wtyczkę React Native (`ndk.abiFilters` aplikacji) i biblioteki z kodem C++
+ * (reanimated, worklets, op-sqlite, screens…) – D27.
+ */
+export const ARCH_PROPERTY = 'reactNativeArchitectures';
 const PROGRESS_INTERVAL_MS = 15_000;
 
 /** Błąd buildu Gradle ze streszczeniem („What went wrong”). */
@@ -38,8 +45,17 @@ export function gradleTasks({ aab = false, debug = false } = {}) {
  * (codegen przed CMake). Przy konfiguracji na żądanie biblioteki nie są jeszcze skonfigurowane, zależność nie
  * powstaje i `:app:buildCMake*` startuje bez nagłówków codegen (Windows: brak `rnpicker/Props.h`, `RNFastImageSpec.h`).
  */
-export function gradleArgs(opts) {
-  return [...gradleTasks(opts), '--no-daemon', '--no-configure-on-demand', '--console=plain'];
+export function gradleArgs(opts = {}) {
+  const arch = opts.architectures?.length
+    ? [`-P${ARCH_PROPERTY}=${opts.architectures.join(',')}`]
+    : [];
+  return [
+    ...gradleTasks(opts),
+    ...arch,
+    '--no-daemon',
+    '--no-configure-on-demand',
+    '--console=plain',
+  ];
 }
 
 /**
@@ -182,6 +198,7 @@ export function createGradleStep(config, deps = {}) {
     async run(ctx) {
       const aab = deps.aab ?? Boolean(config.aab);
       const debug = deps.debug ?? Boolean(config.debugApk);
+      const architectures = config.architectures?.length ? [...config.architectures] : null;
       const env = deps.env ?? process.env;
       const androidDir = path.join(ctx.workDir, 'android');
       const isWin = platform === 'win32';
@@ -204,7 +221,10 @@ export function createGradleStep(config, deps = {}) {
         childEnv.ANDROID_HOME = androidHome;
         childEnv.ANDROID_SDK_ROOT = androidHome;
       }
-      const args = gradleArgs({ aab, debug });
+      const args = gradleArgs({ aab, debug, architectures });
+      ctx.log(
+        `Architektury: ${architectures ? architectures.join(', ') : `wszystkie (${ARCHITECTURES.join(', ')})`}`,
+      );
       ctx.log(
         `JAVA_HOME=${javaHome ?? '(z systemu)'}, ANDROID_HOME=${androidHome ?? '(z systemu)'}`,
       );
@@ -266,7 +286,12 @@ export function createGradleStep(config, deps = {}) {
         );
       }
       for (const [k, v] of Object.entries(outputs)) ctx.log(`${k}: ${v}`);
-      return { tasks: gradleTasks({ aab, debug }), durationMs: now() - started, ...outputs };
+      return {
+        tasks: gradleTasks({ aab, debug }),
+        architectures: architectures ?? [...ARCHITECTURES],
+        durationMs: now() - started,
+        ...outputs,
+      };
     },
   };
 }

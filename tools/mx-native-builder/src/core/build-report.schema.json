@@ -80,6 +80,7 @@
         "aab": { "type": "boolean" },
         "debug": { "type": "boolean" },
         "npmInstall": { "enum": ["done", "skipped"] },
+        "architectures": { "type": "array", "items": { "type": "string" } },
         "buildTools": { "type": "string" }
       }
     },

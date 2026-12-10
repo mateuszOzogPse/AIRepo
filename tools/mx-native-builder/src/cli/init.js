@@ -4,6 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DEFAULT_PERMISSIONS, DEFAULT_CAPABILITIES, validateConfig } from '../config/config.js';
+import { ARCHITECTURES } from '../core/gradle.js';
 
 const SCHEMA_PATH = fileURLToPath(new URL('../config/build-config.schema.json', import.meta.url));
 
@@ -293,6 +294,21 @@ export async function runInitWizard(
     validate: dirExists,
   });
 
+  const ARCH_LABELS = {
+    'armeabi-v7a': 'armeabi-v7a – starsze telefony 32-bitowe',
+    'arm64-v8a': 'arm64-v8a – telefony z ostatnich lat',
+    x86: 'x86 – stare emulatory',
+    x86_64: 'x86_64 – emulator na komputerze',
+  };
+  const architectures = await p.multiselect({
+    id: 'architectures',
+    message:
+      'Architektury w APK (mniej = szybszy build i mniejszy plik; telefony z ostatnich lat: arm64-v8a, emulator: x86_64)',
+    choices: ARCHITECTURES.map((a) => ({ value: a, label: ARCH_LABELS[a] })),
+    default: [...ARCHITECTURES],
+    validate: (v) => (v.length ? null : 'Wybierz co najmniej jedną architekturę.'),
+  });
+
   const config = {};
   if (existsSync(SCHEMA_PATH) && P === path) {
     const rel = path.relative(configDir, SCHEMA_PATH).split(path.sep).join('/');
@@ -310,6 +326,10 @@ export async function runInitWizard(
         }
       : {}),
     workDir,
+    // wszystkie cztery = domyślne (pole pomijane, jak w Native Mobile Builder)
+    ...(architectures.length < ARCHITECTURES.length && {
+      architectures: ARCHITECTURES.filter((a) => architectures.includes(a)),
+    }),
     app: {
       appName,
       appIdentifier,

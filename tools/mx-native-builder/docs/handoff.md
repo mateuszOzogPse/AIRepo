@@ -1,12 +1,19 @@
 # Handoff – stan prac
 
-Ostatnia aktualizacja: 2026-12-10 – T3.1, T3.2 ✅; T3.4 wstrzymane (użytkownik); **analiza buildu przyrostowego** (`docs/incremental-build.md`) – czeka na pomiary z Windows i decyzję.
+Ostatnia aktualizacja: 2026-12-10 – T3.1, T3.2, **T3.9 (wybór architektur, D27)** ✅; analiza buildu przyrostowego czeka na pomiary; weryfikacja **S12** u użytkownika.
 
 ## Gdzie jesteśmy
 
 - ⏸️ **T3.7 odłożone (D26, 2026-12-10)** – tryb CI / build z Mendix Pipelines lub GitLaba przechodzi do kolejnej
   wersji narzędzia albo osobnego projektu; materiał: `docs/ci-integration.md`. Teraz reszta M3: T3.1 → T3.2 → T3.4 →
   T3.5, S10 na końcu.
+- ✅ **T3.9 (2026-12-10, D27)** – wybór architektur: pole `architectures` (schemat: enum, `minItems` 1, `uniqueItems`;
+  nowe polskie komunikaty dla `minItems`/`uniqueItems`), opcja `--arch a,b` (`parseArchitectures` w `run.js`, błąd → kod
+  2), pytanie `architectures` w `mxnb init` (multiselect z walidacją – prompter ma teraz `validate` także w
+  `multiselect`; wszystkie cztery = pole pomijane). Gradle: `-PreactNativeArchitectures=…` (czyta je wtyczka RN 0.88 –
+  `ndk.abiFilters` aplikacji – i biblioteki C++), log „Architektury: …”, wynik kroku i raport `build.architectures`.
+  Przykład `examples/build-config.example.json` ma `["arm64-v8a"]`. Dokumentacja: `user-guide.md` pkt 4 i 5.5,
+  weryfikacja **S12** w `windows-verification.md`. Testy: 269 pass.
 - 🔎 **Analiza buildu przyrostowego (2026-12-10)** – `docs/incremental-build.md`. Eksperyment: generowanie jest
   powtarzalne (poza `project.pbxproj`), toolkit idempotentny i działa w katalogu pośrednim z junction `node_modules`.
   Rekomendacja: wariant C – generowanie do `workDir/.mxnb/stage` + synchronizacja tylko zmienionych plików

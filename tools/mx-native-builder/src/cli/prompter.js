@@ -15,7 +15,7 @@ export class PromptAbortedError extends Error {
  * @property {(q: {id: string, message: string, default?: boolean}) => Promise<boolean>} confirm
  * @property {(q: {id: string, message: string, optional?: boolean}) => Promise<string>} password  bez echa w terminalu
  * @property {(q: {id: string, message: string, choices: {value: string, label: string}[], default?: string}) => Promise<string>} select
- * @property {(q: {id: string, message: string, choices: {value: string, label: string}[], default?: string[]}) => Promise<string[]>} multiselect
+ * @property {(q: {id: string, message: string, choices: {value: string, label: string}[], default?: string[], validate?: (v: string[]) => string|null}) => Promise<string[]>} multiselect
  * @property {(text: string) => void} say
  * @property {() => void} close
  */
@@ -119,15 +119,19 @@ export function createReadlinePrompter({ input = process.stdin, output = process
         return { error: `Podaj liczbę od 1 do ${choices.length}.` };
       });
     },
-    async multiselect({ message, choices, default: def = [] }) {
+    async multiselect({ message, choices, default: def = [], validate }) {
       write(`${message}\n`);
       choices.forEach((c, i) =>
         write(`  ${i + 1}) ${c.label}${def.includes(c.value) ? ' *' : ''}\n`),
       );
       const defHint = def.length ? 'Enter = zaznaczone *' : 'Enter = żadne';
+      const checked = (value) => {
+        const error = validate?.(value);
+        return error ? { error } : { value };
+      };
       return ask(`Numery oddzielone przecinkami, „-” = żadne (${defHint}): `, (raw) => {
-        if (raw === '') return { value: [...def] };
-        if (raw === '-') return { value: [] };
+        if (raw === '') return checked([...def]);
+        if (raw === '-') return checked([]);
         const nums = raw
           .split(/[\s,]+/)
           .filter(Boolean)
@@ -135,7 +139,7 @@ export function createReadlinePrompter({ input = process.stdin, output = process
         if (nums.some((n) => !Number.isInteger(n) || n < 1 || n > choices.length)) {
           return { error: `Podaj numery od 1 do ${choices.length}.` };
         }
-        return { value: [...new Set(nums)].sort((x, y) => x - y).map((n) => choices[n - 1].value) };
+        return checked([...new Set(nums)].sort((x, y) => x - y).map((n) => choices[n - 1].value));
       });
     },
     close: () => rl.close(),
@@ -178,7 +182,10 @@ export function createScriptedPrompter(answers = {}) {
       return v;
     },
     async multiselect(q) {
-      return pick(q, q.default ?? []);
+      const v = pick(q, q.default ?? []);
+      const err = q.validate?.(v);
+      if (err) throw new Error(`Odpowiedź na ${q.id} odrzucona: ${err}`);
+      return v;
     },
     close: () => {},
   };

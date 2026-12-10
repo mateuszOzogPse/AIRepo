@@ -126,7 +126,7 @@ test('mxnb run: preflight OK → kod 0, build.log i stan zapisane', async () => 
     gradle,
   });
   assert.equal(
-    await main(['run', '-c', cfgPath, '--aab', '--debug'], o),
+    await main(['run', '-c', cfgPath, '--aab', '--debug', '--arch', 'arm64-v8a, x86_64'], o),
     0,
     out.stderr + out.stdout,
   );
@@ -144,7 +144,7 @@ test('mxnb run: preflight OK → kod 0, build.log i stan zapisane', async () => 
   assert.deepEqual(calls, [
     'npm install --no-audit --no-fund',
     'npm run configure',
-    'gradlew assembleAppstoreRelease assembleAppstoreDebug bundleAppstoreRelease --no-daemon --no-configure-on-demand --console=plain',
+    'gradlew assembleAppstoreRelease assembleAppstoreDebug bundleAppstoreRelease -PreactNativeArchitectures=arm64-v8a,x86_64 --no-daemon --no-configure-on-demand --console=plain',
   ]);
   assert.match(state.outputs.gradle.releaseApk, /app-appstore-release-unsigned\.apk$/);
   assert.match(state.outputs.gradle.releaseAab, /app-appstore-release\.aab$/);
@@ -166,6 +166,8 @@ test('mxnb run: preflight OK → kod 0, build.log i stan zapisane', async () => 
   assert.equal(report.toolkit.version, '1.0.127');
   assert.equal(report.signing.signed, false);
   assert.equal(report.build.debug, true);
+  assert.deepEqual(report.build.architectures, ['arm64-v8a', 'x86_64']);
+  assert.equal(report.build.npmInstall, 'done');
   assert.deepEqual(
     report.steps.map((x) => x.id),
     [
@@ -221,6 +223,17 @@ test('mxnb run: --sign i --unsigned razem → błąd użycia', async () => {
   const { out, io: o } = io();
   assert.equal(await main(['run', '-c', cfgPath, '--sign', '--unsigned'], o), 2);
   assert.match(out.stderr, /nie można używać razem/);
+});
+
+test('mxnb run: --arch z nieznaną albo pustą architekturą → błąd użycia (kod 2)', async () => {
+  for (const [arch, re] of [
+    ['arm64', /nieznana architektura arm64/],
+    [' , ', /co najmniej jedną/],
+  ]) {
+    const { out, io: o } = io();
+    assert.equal(await main(['run', '-c', cfgPath, '--dry-run', '--arch', arch], o), 2);
+    assert.match(out.stderr, re);
+  }
 });
 
 test('mxnb run: ask bez haseł w trybie nieinteraktywnym → błąd przed MxBuild, bez --from', async () => {

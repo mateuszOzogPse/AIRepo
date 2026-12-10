@@ -91,6 +91,16 @@ function translate(err) {
       return { path: toFieldPath(err.instancePath), message: `wartość musi być ≥ ${p.limit}` };
     case 'maximum':
       return { path: toFieldPath(err.instancePath), message: `wartość musi być ≤ ${p.limit}` };
+    case 'minItems':
+      return {
+        path: toFieldPath(err.instancePath),
+        message: `lista musi mieć co najmniej ${p.limit} ${p.limit === 1 ? 'element' : 'elementy'}`,
+      };
+    case 'uniqueItems':
+      return {
+        path: toFieldPath(err.instancePath),
+        message: `wartości nie mogą się powtarzać (pozycje ${p.j + 1} i ${p.i + 1})`,
+      };
     case 'pattern': {
       const fp = toFieldPath(err.instancePath);
       const custom = PATTERN_MESSAGES.find(([re]) => re.test(fp));

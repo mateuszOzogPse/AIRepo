@@ -80,6 +80,7 @@ test('kreator pyta o sekcje jak builder (kolejność pytań)', async () => {
     'workDir',
     'javaHomeMxbuild',
     'javaHomeGradle',
+    'architectures',
   ]);
 });
 
@@ -192,6 +193,8 @@ test('mxnb init z wejściem potokowym (readline): ponowienie pytania po złej od
     '', // workDir
     '', // JDK mxbuild
     '', // JDK gradle
+    '-', // architektury: żadna – odrzucone
+    '2,4', // architektury: arm64-v8a, x86_64
   ];
   const stdin = new PassThrough();
   stdin.end(answers.join('\n') + '\n');
@@ -205,6 +208,8 @@ test('mxnb init z wejściem potokowym (readline): ponowienie pytania po złej od
   assert.deepEqual(raw.app.deviceTarget, { phone: true, tablet: true });
   assert.equal(raw.app.hermesEnabled, false);
   assert.equal(raw.signing.mode, 'unsigned');
+  assert.match(out.text, /Wybierz co najmniej jedną architekturę/);
+  assert.deepEqual(raw.architectures, ['arm64-v8a', 'x86_64']);
 });
 
 test('mxnb init: koniec wejścia w trakcie → przerwanie z kodem 1', async () => {
@@ -302,4 +307,24 @@ test('readline prompter w terminalu: hasło – po przerysowaniu linii pytanie z
   p.close();
   assert.equal(output.text.includes('Taj'), false, JSON.stringify(output.text));
   assert.ok(output.text.split('Hasło keystore: ').length >= 3, JSON.stringify(output.text));
+});
+
+test('kreator: wszystkie architektury (domyślnie) → pole pomijane; wybrane → zapisane w kolejności', async () => {
+  const all = await runInitWizard(createScriptedPrompter({ ...AIAPP_ANSWERS }), {
+    configDir: tmp,
+    platform: 'linux',
+  });
+  assert.equal(all.architectures, undefined);
+  const one = await runInitWizard(
+    createScriptedPrompter({ ...AIAPP_ANSWERS, architectures: ['x86_64', 'arm64-v8a'] }),
+    { configDir: tmp, platform: 'linux' },
+  );
+  assert.deepEqual(one.architectures, ['arm64-v8a', 'x86_64']);
+  await assert.rejects(
+    runInitWizard(createScriptedPrompter({ ...AIAPP_ANSWERS, architectures: [] }), {
+      configDir: tmp,
+      platform: 'linux',
+    }),
+    /co najmniej jedną architekturę/,
+  );
 });

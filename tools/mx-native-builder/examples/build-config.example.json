@@ -13,6 +13,7 @@
   "outputDir": "dist",
   "aab": false,
   "debugApk": false,
+  "architectures": ["arm64-v8a"],
   "app": {
     "appName": "AIAppMobile",
     "appIdentifier": "myapp.aiappmobile",

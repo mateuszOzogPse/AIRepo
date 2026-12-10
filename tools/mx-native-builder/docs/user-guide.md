@@ -165,6 +165,7 @@ konfiguracji.
 | `templateVersion`              | wymuszona wersja native-template, np. `v21.0.1`                                                              | najnowsza zgodna z wersją Mendix             |
 | `aab`                          | `true` – buduj też Android App Bundle (Google Play)                                                         | `false`                                      |
 | `debugApk`                     | `true` – buduj też `debug.apk` (jedyna wersja łącząca się z runtime po `http://`)                            | `false`                                      |
+| `architectures`                | architektury procesora w APK, np. `["arm64-v8a"]` albo `["arm64-v8a", "x86_64"]` – patrz pkt 5.5           | wszystkie 4                                  |
 | `app.appName` *                | nazwa aplikacji (pod ikoną)                                                                                  | –                                            |
 | `app.appIdentifier` *          | identyfikator aplikacji, np. `pl.firma.aplikacja` – po publikacji **nie zmieniaj**                           | –                                            |
 | `app.appVersion` *             | wersja dla użytkownika (`versionName`), `X.Y.Z`                                                              | –                                            |
@@ -204,6 +205,7 @@ npx mxnb run -c C:\dev\mxnb\build-config.json
 | `--sign` / `--unsigned` | podpisz / nie podpisuj (nadpisuje `signing.mode`)                                                |
 | `--aab`               | zbuduj też `.aab`                                                                                  |
 | `--debug`             | zbuduj też `debug.apk`                                                                             |
+| `--arch <lista>`      | architektury, np. `--arch arm64-v8a` lub `--arch arm64-v8a,x86_64` (nadpisuje `architectures`)    |
 | `--bump`              | zwiększ `app.buildNumber` o 1 i zapisz w konfiguracji (tylko pełny build, bez `--from`)           |
 | `--strict-version`    | błąd zamiast ostrzeżenia, gdy numer builda nie jest większy od ostatnio zbudowanego               |
 | `-h, --help`, `-v, --version` | pomoc, wersja                                                                              |
@@ -219,6 +221,8 @@ npx mxnb run -c C:\dev\mxnb\build-config.json
 | plik do Google Play                               | `npx mxnb run -c <plik> --aab --bump`                        |
 | wersję do testów z lokalnym runtime (`http://`)   | `npx mxnb run -c <plik> --debug`                             |
 | zacząć od zera (np. po zmianie wersji szablonu)   | `npx mxnb run -c <plik> --clean`                             |
+| szybki build tylko na nowsze telefony            | `npx mxnb run -c <plik> --arch arm64-v8a`                    |
+| build na telefon i emulator na PC                 | `npx mxnb run -c <plik> --arch arm64-v8a,x86_64`             |
 
 **Kolejne buildy są szybsze.** Katalog `node_modules` zostaje między buildami, a `npm install` jest pomijany, gdy
 od ostatniej udanej instalacji nie zmieniły się `package.json` (szablon + zależności natywne widgetów, akcji JS
@@ -250,6 +254,27 @@ usuwa pliki, których to uruchomienie nie wytworzyło (np. podpisany APK po buil
 ostatnio zbudowany numer na tej stacji (`%LOCALAPPDATA%\mxnb\build-numbers.json`) i ostrzega, gdy nowy nie jest
 większy. Najprościej: każde wydanie z `--bump`.
 
+
+### 5.5 Architektury procesora (`architectures`, `--arch`)
+
+Gradle kompiluje kod natywny (C++ React Native i bibliotek, np. reanimated, op-sqlite) osobno dla każdej
+architektury. Domyślnie – jak Native Mobile Builder – dla czterech, co jest główną przyczyną długiego pierwszego
+buildu i dużego APK.
+
+| Architektura   | Urządzenia                                                                    |
+| -------------- | ----------------------------------------------------------------------------- |
+| `arm64-v8a`    | telefony i tablety z Androidem z ostatnich lat (64-bitowe) – **prawie wszystkie** |
+| `armeabi-v7a`  | starsze lub najtańsze urządzenia 32-bitowe                                    |
+| `x86_64`       | emulator Android Studio na komputerze z Windows (Intel/AMD)                   |
+| `x86`          | stare emulatory 32-bitowe                                                     |
+
+Można wybrać jedną lub kilka, w pliku konfiguracji (`"architectures": ["arm64-v8a", "x86_64"]`), w kreatorze
+`mxnb init` albo jednorazowo opcją `--arch arm64-v8a,x86_64`. Mniej architektur = krótszy build i mniejszy APK.
+**APK bez danej architektury nie zainstaluje się** na urządzeniu, które tylko ją obsługuje (Android zgłosi
+niezgodność). Wybór jest w logu („Architektury: …”) i w `build-report.json` (`build.architectures`).
+
+Po zmianie listy architektur kolejny build Gradle kompiluje tylko nowe architektury (wyniki pozostałych zostają przy
+`--from gradle`/`--from mxbuild`).
 ## 6. Podpis
 
 1. Keystore (raz, przechowuj bezpiecznie – utrata klucza = brak możliwości aktualizacji aplikacji w sklepie):
