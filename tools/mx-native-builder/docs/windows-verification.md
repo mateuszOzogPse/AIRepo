@@ -411,14 +411,55 @@ Get-Content "$B\AIAppMobile\.native_dependencies"
 
 Odeślij listę plików i treść JSON-ów – sprawdzamy założony format `{"nativeDependencies": {...}}`.
 
-**11b – splash (T0.2):** w konfiguracji ustaw `"assets": { "splash": "<własny PNG o proporcjach innych niż ekran, np. kwadrat 2000×2000 z napisem przy krawędziach>" }`
-(T1.12 wymaga ≥ 1440×2562 – użyj np. 3000×3000), zbuduj, zainstaluj i porównaj z tym samym obrazkiem w starym
-builderze. Odeślij zrzuty: czy builder przycina obraz (cover), czy dopasowuje z tłem (contain).
+**11b + 11c – jedno uruchomienie starego Native Mobile Builder (2026-12-10)** – oba punkty sprawdza jedna
+konfiguracja na **kopii** AIAppMobile. Nie potrzeba telefonu ani Gradle: porównujemy pliki, które builder wygeneruje.
 
-**11c – capabilities a `.native_dependencies` (T1.11):** w starym Native Mobile Builder na kopii projektu włącz
-„Push notifications”, zrób „Configure locally” i odeślij `.native_dependencies` oraz sekcję `dependencies` z
-`package.json` wygenerowanego projektu – czy pakiety `@react-native-firebase/*` są w obu plikach, czy tylko w
-`package.json`.
+- **11b – ekran startowy (T0.2):** czy builder dopasowuje obraz o innych proporcjach niż ekran przez przycięcie
+  (cover – tak robi `mxnb`), dopasowanie z tłem (contain) czy rozciągnięcie. Obraz testowy:
+  `tools\mx-native-builder\test\fixtures\splash\splash-test-3000.png` (3000×3000: niebieskie pasy po bokach, zielone
+  u góry i u dołu, czarne koło w środku). Odczyt wyniku: **cover** – brak niebieskich pasów, koło okrągłe; **contain** –
+  niebieskie pasy widoczne, nad i pod obrazem puste tło; **rozciągnięcie** – koło jako elipsa.
+- **11c – capabilities (T1.11):** czy po włączeniu capability (push, mapy) builder wpisuje pakiety
+  (`@react-native-firebase/*`, `react-native-maps`) do `.native_dependencies`, do `package.json`, czy do obu.
+  AIAppMobile nie używa natywnie widgetów Notifications ani Maps, więc pakiety mogą pochodzić tylko z capabilities.
+
+**Krok 1 – kopia projektu i pliki testowe** (PowerShell, działa w trybie ograniczonym):
+
+```powershell
+cd C:\DEV\github\AIRepo; git pull
+Copy-Item -Recurse C:\DEV\github\AIRepo\MendixProject C:\DEV\mendix\AIAppMobile-S11
+Copy-Item C:\DEV\github\AIRepo\tools\mx-native-builder\test\fixtures\splash\splash-test-3000.png C:\DEV\mendix\
+```
+
+Fikcyjny `google-services.json` (wymagany przez builder przy push; tylko do konfiguracji – nie łączy się z Firebase):
+
+```powershell
+Set-Content -Encoding utf8 C:\DEV\mendix\google-services.json '{"project_info":{"project_number":"000000000000","project_id":"mxnb-test","storage_bucket":"mxnb-test.appspot.com"},"client":[{"client_info":{"mobilesdk_app_id":"1:000000000000:android:0000000000000000","android_client_info":{"package_name":"myapp.aiappmobile"}},"oauth_client":[],"api_key":[{"current_key":"AIzaSyDUMMYDUMMYDUMMYDUMMYDUMMYDUMMY00"}],"services":{"appinvite_service":{"other_platform_oauth_client":[]}}}],"configuration_version":"1"}'
+```
+
+Oczekiwane: katalog `C:\DEV\mendix\AIAppMobile-S11` z `AIAppMobile.mpr`, pliki `splash-test-3000.png` i
+`google-services.json` w `C:\DEV\mendix`.
+
+**Krok 2 – Studio Pro + stary builder:** otwórz `C:\DEV\mendix\AIAppMobile-S11\AIAppMobile.mpr` w Studio Pro,
+uruchom Native Mobile Builder dla tej kopii i ustaw (resztę zostaw bez zmian):
+
+1. **Splash screens** – wgraj `C:\DEV\mendix\splash-test-3000.png` (jeśli builder odrzuci rozmiar – zanotuj komunikat).
+2. **Capabilities** – włącz **Push notifications** (Android; plik `C:\DEV\mendix\google-services.json`; jeśli
+   builder wymaga pliku iOS – pomiń iOS albo zanotuj) oraz **Maps** / Google Maps (Android) z kluczem `TEST`.
+   Zrób zrzut ekranu listy capabilities (przyda się do kreatora `mxnb init`).
+3. Wygeneruj projekt natywny tak samo jak przy golden („Configure locally” / build lokalny) – **bez** budowania APK.
+
+Zanotuj katalog, w którym builder utworzył projekt natywny (ten z `package.json`, `android\`, `ios\`), i ustaw:
+
+```powershell
+$N = "<katalog projektu natywnego wygenerowanego przez builder>"
+$out = "$env:USERPROFILE\Desktop\mxnb-s11.txt"
+& { "### .native_dependencies"; Get-Content "$N\.native_dependencies" -Raw; "### package.json"; Get-Content "$N\package.json" -Raw; "### config.json"; Get-Content "$N\config.json" -Raw; "### splash"; Get-ChildItem "$N\assets\splashScreens" | Select-Object Name, Length } | Out-File $out -Encoding utf8
+notepad $out
+```
+
+**Co odesłać:** plik `mxnb-s11.txt` z pulpitu, plik `$N\assets\splashScreens\drawable-xxhdpi-splash.png` (załącznik)
+i zrzut ekranu capabilities. Porównanie z wynikiem `mxnb` dla tych samych ustawień wykonam w chmurze.
 
 ---
 

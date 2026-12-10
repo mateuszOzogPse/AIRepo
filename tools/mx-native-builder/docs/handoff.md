@@ -36,6 +36,8 @@ Ostatnia aktualizacja: 2026-12-08 – **T3.6 zakończone** (`docs/ci-integration
   Przy okazji (2026-12-10): PowerShell u użytkownika w trybie ograniczonym (Constrained Language Mode) – polecenia dla
   niego bez wywołań .NET; dotyczy też przyszłego runnera CI. Test V10 (Deploy API): sieć firmowa dociera do
   `deploy.mendix.com`, do powtórzenia na licencjonowanej aplikacji; V6 – PAT bez zakresu repozytorium.
+- S11: 11b + 11c rozpisane jako jedno uruchomienie starego buildera na kopii AIAppMobile (obraz testowy
+  `test/fixtures/splash/splash-test-3000.png`, fikcyjny `google-services.json`) – czeka na użytkownika.
 - ⏭️ **Następne: S11** (porównanie ze Studio Pro / starym builderem), potem T3.7 (kolejność do ustalenia), reszta M3
   (T3.1, T3.2, T3.4, T3.5), S10 na końcu.
 - Drobna niespójność do poprawy przy okazji: przy `--from dist` raport ma `signed: false`, a powód pochodzi z bieżącej decyzji podpisu.
