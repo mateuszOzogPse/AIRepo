@@ -100,10 +100,11 @@ test('workDir domyślnie %USERPROFILE%\\mxnb\\<appName> na Windows', () => {
 
 test('capabilities użytkownika scalane z domyślnymi', () => {
   const raw = base();
-  raw.app.capabilities = { pushNotifications: { enabled: true } };
+  raw.app.capabilities = { maps: { enabled: true, value: 'KLUCZ' } };
   const { config } = check(raw);
-  assert.equal(config.app.capabilities.pushNotifications.enabled, true);
-  assert.equal(config.app.capabilities.maps.enabled, false);
+  assert.equal(config.app.capabilities.maps.enabled, true);
+  assert.equal(config.app.capabilities.maps.value, 'KLUCZ');
+  assert.equal(config.app.capabilities.pushNotifications.enabled, false);
   assert.equal(config.app.capabilities.deepLink.android.webLinks.length, 1);
 });
 
@@ -270,4 +271,50 @@ test('loadConfig: brak pliku i niepoprawny JSON → ConfigError po polsku', asyn
 test('toFieldPath', () => {
   assert.equal(toFieldPath('/app/permissions/0/name'), 'app.permissions[0].name');
   assert.equal(toFieldPath('', 'mendix'), 'mendix');
+});
+
+const gsJson = (...names) =>
+  JSON.stringify({
+    client: names.map((n) => ({ client_info: { android_client_info: { package_name: n } } })),
+  });
+const withFile = (text) => ({ ...allExist, readText: () => text });
+
+test('Firebase: push bez google-services.json → błąd; z plikiem → firebaseAndroid i localNotifications włączone', () => {
+  const raw = base();
+  raw.app.capabilities = { pushNotifications: { enabled: true } };
+  assert.match(errorFor(raw, 'assets.firebaseAndroid'), /google-services\.json.*pushNotifications/);
+
+  raw.assets = { firebaseAndroid: 'firebase/google-services.json' };
+  const { config, errors, warnings } = check(raw, {
+    fs: withFile('\uFEFF' + gsJson('com.firma.apka')),
+  });
+  assert.deepEqual(errors, []);
+  assert.equal(config.assets.firebaseAndroid, '/cfg/firebase/google-services.json');
+  assert.equal(config.app.capabilities.firebaseAndroid.enabled, true);
+  assert.equal(config.app.capabilities.localNotifications.enabled, true);
+  assert.ok(warnings.some((w) => w.path === 'app.capabilities.localNotifications'));
+});
+
+test('Firebase: crashlytics bez pliku → błąd; plik bez appIdentifier / zły JSON → błąd; brak capabilities → OK', () => {
+  const raw = base();
+  raw.app.capabilities = { crashlytics: { enabled: true } };
+  assert.match(errorFor(raw, 'assets.firebaseAndroid'), /crashlytics/);
+
+  raw.assets = { firebaseAndroid: 'gs.json' };
+  assert.match(
+    errorFor(raw, 'assets.firebaseAndroid', { fs: withFile(gsJson('com.inna.apka')) }),
+    /brak aplikacji „com\.firma\.apka”.*com\.inna\.apka/,
+  );
+  assert.match(
+    errorFor(raw, 'assets.firebaseAndroid', { fs: withFile('{ zły') }),
+    /niepoprawny JSON/,
+  );
+  assert.match(errorFor(raw, 'assets.firebaseAndroid', { fs: noneExist }), /plik nie istnieje/);
+  assert.deepEqual(check(base()).errors, []);
+  assert.equal(check(base()).config.app.capabilities.localNotifications.enabled, false);
+});
+
+test('Firebase: plik musi mieć rozszerzenie .json (schemat)', () => {
+  const raw = base({ assets: { firebaseAndroid: 'google-services.txt' } });
+  assert.ok(check(raw).errors.some((e) => e.path === 'assets.firebaseAndroid'));
 });

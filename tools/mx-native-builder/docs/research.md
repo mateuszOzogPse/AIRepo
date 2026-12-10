@@ -137,4 +137,6 @@ Jedno uruchomienie Native Mobile Builder 1.0.147 na kopii AIAppMobile (szablon v
   `mapsIos: false`.
 - **Plik Firebase:** `native-mobile-toolkit` (1.0.127) kopiuje `assets/firebase/google-services.json` →
   `android/app/google-services.json` (oraz `assets/firebase/GoogleService-Info.plist` → `ios/`), gdy plik istnieje.
-  `mxnb` nie ma dziś pola na ten plik → push / Crashlytics nie zadziałają (do poprawy).
+  **Poprawione 2026-12-10:** pole `assets.firebaseAndroid` (plik kopiowany do `assets/firebase/`), push → automatycznie
+  `localNotifications`, push / Crashlytics bez pliku → błąd konfiguracji, plik bez `appIdentifier` → błąd. Test
+  `test/fixtures/s11-capabilities/`: `config.json`, `package.json`, `.native_dependencies` = builder.

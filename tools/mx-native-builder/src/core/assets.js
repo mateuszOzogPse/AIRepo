@@ -153,12 +153,13 @@ export async function writeManifests(assetsDir) {
 
 /**
  * Przygotowuje `<workDir>/assets` (ikony, ekrany startowe, czcionki) wg `config.assets`.
- * @returns {Promise<{icons: string, splash: string, fonts: string[]}>} źródła (generated|ready|default)
+ * Przygotowuje także `assets/firebase/google-services.json` (gdy `assets.firebaseAndroid`).
+ * @returns {Promise<{icons: string, splash: string, fonts: string[], firebase: boolean}>} źródła (generated|ready|default)
  */
 export async function prepareAssets(config) {
   const assetsDir = path.join(config.workDir, 'assets');
   const a = config.assets ?? {};
-  for (const sub of ['icons', 'splashScreens', 'fonts']) {
+  for (const sub of ['icons', 'splashScreens', 'fonts', 'firebase']) {
     await rm(path.join(assetsDir, sub), { recursive: true, force: true });
   }
   const iconsDir = path.join(assetsDir, 'icons');
@@ -187,7 +188,14 @@ export async function prepareAssets(config) {
     await copyFile(f, path.join(assetsDir, 'fonts', path.basename(f)));
     fonts.push(path.basename(f));
   }
-  return { icons, splash, fonts };
+  // toolkit kopiuje assets/firebase/google-services.json → android/app/ (jak Native Mobile Builder)
+  let firebase = false;
+  if (a.firebaseAndroid) {
+    await mkdir(path.join(assetsDir, 'firebase'), { recursive: true });
+    await copyFile(a.firebaseAndroid, path.join(assetsDir, 'firebase', 'google-services.json'));
+    firebase = true;
+  }
+  return { icons, splash, fonts, firebase };
 }
 
 const LABEL = { generated: 'wygenerowane', ready: 'gotowe PNG', default: 'domyślne buildera' };
@@ -200,7 +208,8 @@ export function createAssetsStep(config) {
     async run(ctx) {
       const res = await prepareAssets(config);
       ctx.log(
-        `Ikony: ${LABEL[res.icons]}, ekran startowy: ${LABEL[res.splash]}, czcionki: ${res.fonts.length}`,
+        `Ikony: ${LABEL[res.icons]}, ekran startowy: ${LABEL[res.splash]}, czcionki: ${res.fonts.length}` +
+          (res.firebase ? ', Firebase (Android): google-services.json' : ''),
       );
       return res;
     },

@@ -5,7 +5,7 @@ Ostatnia aktualizacja: 2026-12-08 – **T3.6 zakończone** (`docs/ci-integration
 ## Gdzie jesteśmy
 
 - ✅ **M0, M1** zakończone; ✅ **M2** zaimplementowane i zweryfikowane na Windows (pełne buildy release, podpis, `--bump`).
-- **Weryfikacja Windows** (`docs/windows-verification.md`): S1–S7 ✅, S9 ✅, S8 (AAB) odłożony (D17), **S11 – następny, S10 na końcu** (D21; S10 na samym końcu – D19).
+- **Weryfikacja Windows** (`docs/windows-verification.md`): S1–S7 ✅, S9 ✅, S8 (AAB) odłożony (D17), **S11 ✅ (2026-12-10), S10 na końcu** (D21; S10 na samym końcu – D19).
 - Poprawki z weryfikacji (2026-12-07/08): schema raportu (`minItems: 1`), format `V3.0 Signer` apksignera, komunikaty Gradle,
   JDK 21 dopuszczony (D18), prompt `init` przy przerysowaniu linii (także ukryte hasło), błędy ogólne MxBuild + fragment logu,
   normalizacja wielkości liter ścieżki projektu (Metro „Failed to get the SHA-1”) + jedno ponowienie, `exitGraceMs` (MxBuild
@@ -36,13 +36,18 @@ Ostatnia aktualizacja: 2026-12-08 – **T3.6 zakończone** (`docs/ci-integration
   Przy okazji (2026-12-10): PowerShell u użytkownika w trybie ograniczonym (Constrained Language Mode) – polecenia dla
   niego bez wywołań .NET; dotyczy też przyszłego runnera CI. Test V10 (Deploy API): sieć firmowa dociera do
   `deploy.mendix.com`, do powtórzenia na licencjonowanej aplikacji; V6 – PAT bez zakresu repozytorium.
-- S11: 11b + 11c rozpisane jako jedno uruchomienie starego buildera na kopii AIAppMobile (obraz testowy
-  `test/fixtures/splash/splash-test-3000.png`, fikcyjny `google-services.json`) – czeka na użytkownika.
-- ⏭️ **Następne: S11** (porównanie ze Studio Pro / starym builderem), potem T3.7 (kolejność do ustalenia), reszta M3
+- ✅ **S11 zakończony** (2026-12-10): 11a – akcje JS (wyżej); 11b – splash `cover` = builder; 11c – capabilities:
+  pakiety w `.native_dependencies` i `package.json`, `config.json` = builder. Poprawka (zgoda użytkownika): pole
+  `assets.firebaseAndroid` (`google-services.json` → `assets/firebase/`, toolkit kopiuje do `android/app/`; ustawia
+  `firebaseAndroid`), push → automatycznie `localNotifications` (ostrzeżenie), push / Crashlytics bez pliku → błąd,
+  plik bez `appIdentifier` → błąd (zamiast „No matching client found” po 40 min Gradle); kreator `init` pyta o plik.
+  Fikstury `test/fixtures/s11-capabilities/`, `test/fixtures/splash/`. Testy 229 ✅ (2 pominięte).
+- ⏭️ **Następne:** T3.7 (tryb CI) – kolejność względem reszty M3 do potwierdzenia; sprawdzenia CI u użytkownika:
+  V10 na licencjonowanej aplikacji, V6 (nowy PAT z zakresem repozytorium), V9 (runner Windows). (porównanie ze Studio Pro / starym builderem), potem T3.7 (kolejność do ustalenia), reszta M3
   (T3.1, T3.2, T3.4, T3.5), S10 na końcu.
 - Drobna niespójność do poprawy przy okazji: przy `--from dist` raport ma `signed: false`, a powód pochodzi z bieżącej decyzji podpisu.
 - U użytkownika `LongPathsEnabled` = 0 (do włączenia przez niego – polecenie w `docs/user-guide.md`, pkt 3.4).
-- Gałąź robocza: `claude/brave-allen-5w50hb` (wypchnięta, niezmergowana do `main`). Testy: 224 ✅, 2 pominięte; lint/prettier czyste.
+- Gałąź robocza: `claude/brave-allen-5w50hb` (wypchnięta, niezmergowana do `main`). Testy: 229 ✅, 2 pominięte; lint/prettier czyste.
 
 ## Dziennik M1
 

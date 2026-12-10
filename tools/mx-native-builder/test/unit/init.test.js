@@ -99,11 +99,19 @@ test('domyślny plik .mpr z katalogu konfiguracji, nazwa i identyfikator z nazwy
 test('wybrane capabilities, uprawnienia, podpis i JDK', async () => {
   const keystore = path.join(tmp, 'k.jks');
   await writeFile(keystore, 'x');
+  const gs = path.join(tmp, 'google-services.json');
+  await writeFile(
+    gs,
+    JSON.stringify({
+      client: [{ client_info: { android_client_info: { package_name: 'myapp.aiappmobile' } } }],
+    }),
+  );
   const cfg = await runInitWizard(
     createScriptedPrompter({
       projectFile: MPR,
       capabilities: ['deepLink', 'pushNotifications'],
       deepLinkScheme: 'mojaapka',
+      firebaseAndroid: gs,
       permissions: ['android.permission.CAMERA'],
       signingMode: 'sign',
       keystore,
@@ -115,6 +123,10 @@ test('wybrane capabilities, uprawnienia, podpis i JDK', async () => {
   assert.equal(cfg.app.capabilities.deepLink.enabled, true);
   assert.equal(cfg.app.capabilities.deepLink.value, 'mojaapka');
   assert.equal(cfg.app.capabilities.pushNotifications.enabled, true);
+  // jak builder: push → lokalne powiadomienia i Firebase (Android) z plikiem
+  assert.equal(cfg.app.capabilities.localNotifications.enabled, true);
+  assert.equal(cfg.app.capabilities.firebaseAndroid.enabled, true);
+  assert.equal(cfg.assets.firebaseAndroid, gs);
   const android = cfg.app.permissions.filter((x) => x.platform === 'android').map((x) => x.name);
   assert.deepEqual(android, [
     'android.permission.CAMERA',

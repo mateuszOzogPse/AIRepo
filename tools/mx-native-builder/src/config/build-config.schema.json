@@ -179,6 +179,12 @@
           "type": "string",
           "minLength": 1
         },
+        "firebaseAndroid": {
+          "description": "Plik google-services.json z konsoli Firebase (Android) – wymagany przy pushNotifications / crashlytics; ustawia capability firebaseAndroid.",
+          "type": "string",
+          "pattern": "\\.json$",
+          "minLength": 1
+        },
         "fonts": {
           "description": "Pliki czcionek .ttf/.otf.",
           "type": "array",

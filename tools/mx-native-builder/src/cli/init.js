@@ -171,6 +171,26 @@ export async function runInitWizard(
   if (capabilities.maps) {
     capabilities.maps.value = await p.text({ id: 'mapsApiKey', message: 'Klucz Google Maps API' });
   }
+  // jak Native Mobile Builder: push wymusza lokalne powiadomienia; Firebase wymaga google-services.json
+  if (capabilities.pushNotifications && !capabilities.localNotifications) {
+    capabilities.localNotifications = {
+      ...structuredClone(DEFAULT_CAPABILITIES.localNotifications ?? {}),
+      enabled: true,
+    };
+    p.say('Powiadomienia push włączają też powiadomienia lokalne (jak w Native Mobile Builder).');
+  }
+  let firebaseAndroid;
+  if (capabilities.pushNotifications || capabilities.crashlytics || capabilities.firebaseAndroid) {
+    firebaseAndroid = await p.text({
+      id: 'firebaseAndroid',
+      message: 'Plik google-services.json z konsoli Firebase (Android)',
+      validate: fileExists,
+    });
+    capabilities.firebaseAndroid = {
+      ...structuredClone(DEFAULT_CAPABILITIES.firebaseAndroid ?? {}),
+      enabled: true,
+    };
+  }
 
   // --- Permissions ---
   p.say('\n== Uprawnienia (Permissions) ==');
@@ -310,6 +330,7 @@ export async function runInitWizard(
     assets: {
       ...(icon && { icon }),
       ...(splash && { splash }),
+      ...(firebaseAndroid && { firebaseAndroid }),
       fonts: fontsRaw
         ? fontsRaw
             .split(';')

@@ -223,6 +223,7 @@ export function validateConfig(
   a.splash = checkFile('assets.splash', a.splash);
   a.splashDir = checkFile('assets.splashDir', a.splashDir, 'dir');
   a.fonts = a.fonts.map((f, i) => checkFile(`assets.fonts[${i}]`, f));
+  checkFirebase(app, a, { checkFile, fs, errors, warnings });
 
   // --- podpis ---
   const s = config.signing;
@@ -242,7 +243,56 @@ export function validateConfig(
   return { config: errors.length ? null : config, errors, warnings };
 }
 
+/**
+ * Firebase (Android) jak w Native Mobile Builder: wgrany `google-services.json` → `firebaseAndroid` włączone;
+ * push wymusza lokalne powiadomienia (w builderze przełącznik zablokowany na On); push / Crashlytics bez pliku → błąd;
+ * plik bez klienta dla `appIdentifier` → błąd (Gradle: „No matching client found for package name”).
+ */
+function checkFirebase(app, a, { checkFile, fs, errors, warnings }) {
+  const caps = app.capabilities;
+  if (caps.pushNotifications?.enabled && !caps.localNotifications?.enabled) {
+    caps.localNotifications = { ...(caps.localNotifications ?? {}), enabled: true };
+    warnings.push({
+      path: 'app.capabilities.localNotifications',
+      message:
+        'włączone automatycznie – wymagane przez pushNotifications (jak w Native Mobile Builder)',
+    });
+  }
+  const needs = ['pushNotifications', 'crashlytics', 'firebaseAndroid'].filter(
+    (k) => caps[k]?.enabled,
+  );
+  if (!a.firebaseAndroid) {
+    if (needs.length) {
+      errors.push({
+        path: 'assets.firebaseAndroid',
+        message: `wymagany plik google-services.json z konsoli Firebase (włączone: ${needs.join(', ')})`,
+      });
+    }
+    return;
+  }
+  a.firebaseAndroid = checkFile('assets.firebaseAndroid', a.firebaseAndroid);
+  caps.firebaseAndroid = { ...(caps.firebaseAndroid ?? {}), enabled: true };
+  if (!fs.isFile(a.firebaseAndroid) || !fs.readText) return;
+  let json;
+  try {
+    json = JSON.parse(fs.readText(a.firebaseAndroid).replace(/^\uFEFF/, ''));
+  } catch (err) {
+    errors.push({ path: 'assets.firebaseAndroid', message: `niepoprawny JSON: ${err.message}` });
+    return;
+  }
+  const names = (json?.client ?? [])
+    .map((c) => c?.client_info?.android_client_info?.package_name)
+    .filter(Boolean);
+  if (!names.includes(app.appIdentifier)) {
+    errors.push({
+      path: 'assets.firebaseAndroid',
+      message: `brak aplikacji „${app.appIdentifier}” w google-services.json (są: ${names.join(', ') || 'brak'}) – dodaj ją w konsoli Firebase i pobierz plik ponownie`,
+    });
+  }
+}
+
 const realFs = {
+  readText: (p) => readFileSync(p, 'utf8'),
   isFile: (p) => statSync(p, { throwIfNoEntry: false })?.isFile() ?? false,
   isDir: (p) => statSync(p, { throwIfNoEntry: false })?.isDirectory() ?? false,
 };

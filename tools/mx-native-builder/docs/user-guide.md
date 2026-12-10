@@ -176,10 +176,11 @@ konfiguracji.
 | `app.hermesEnabled`            | silnik JavaScript Hermes                                                                                     | `true`                                       |
 | `app.cookieEncryptionEnabled`  | szyfrowanie ciasteczek                                                                                       | `false`                                      |
 | `app.permissions`              | lista uprawnień Androida                                                                                     | domyślna lista Native Mobile Builder         |
-| `app.capabilities`             | capabilities (format `config.json` native-template)                                                         | wszystkie wyłączone                          |
+| `app.capabilities`             | capabilities (format `config.json` native-template); `pushNotifications` włącza automatycznie `localNotifications` (jak builder) | wszystkie wyłączone                          |
 | `assets.icon` / `assets.iconsDir` | ikona PNG ≥ 1024×1024 albo katalog z gotowymi ikonami                                                     | ikona domyślna buildera                      |
 | `assets.splash` / `assets.splashDir` | obraz ekranu startowego PNG albo katalog z gotowymi                                                    | domyślny buildera                            |
 | `assets.fonts`                 | pliki `.ttf` / `.otf`                                                                                        | brak                                         |
+| `assets.firebaseAndroid`       | plik `google-services.json` z konsoli Firebase – **wymagany** przy `pushNotifications` / `crashlytics`; musi zawierać aplikację o identyfikatorze `app.appIdentifier`; włącza `firebaseAndroid` | –                                            |
 | `signing.mode`                 | `sign` / `unsigned` / `ask` (pkt 6)                                                                          | `ask`                                        |
 | `signing.keystore`             | plik keystore `.jks` / `.keystore`                                                                           | –                                            |
 | `signing.alias`                | alias klucza w keystore                                                                                      | –                                            |
@@ -314,6 +315,8 @@ Po usunięciu przyczyny wznów od kroku, który padł (`--from <krok>`).
 | Po „BUILD FAILED” MxBuild program „wisi”                                               | procesy poboczne MxBuild (watchman, demon Gradle) trzymały wyjście – poprawione 2026-12-08 (`git pull`)                                                                        |
 | Krzaczki zamiast polskich znaków przy `type build-report.json`                         | `cmd` w stronie kodowej 852 – `chcp 65001` przed `type` (plik jest poprawny)                                                                                                |
 | Aplikacja (release) nie łączy się z serwerem                                            | `runtimeUrl` z `http://` – użyj `https://` albo `--debug`                                                                                                                   |
+| Konfiguracja: `assets.firebaseAndroid: wymagany plik google-services.json`             | włączone powiadomienia push / Crashlytics – pobierz `google-services.json` z konsoli Firebase (Project settings → Android app) i wpisz ścieżkę |
+| Konfiguracja: `brak aplikacji „…” w google-services.json`                              | w projekcie Firebase dodaj aplikację Android o identyfikatorze `app.appIdentifier` i pobierz plik ponownie (inaczej Gradle zgłosi „No matching client found”) |
 | Błąd JSON przy wczytaniu konfiguracji                                                  | pojedynczy `\` w ścieżce – użyj `/` lub `\\`; sprawdź przecinki                                                                                                             |
 | Gradle: brak dostępu do sieci / pobierania zależności                                  | proxy firmowe – `HTTPS_PROXY`; pierwszy build wymaga internetu                                                                                                              |
 

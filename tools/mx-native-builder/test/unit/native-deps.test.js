@@ -233,3 +233,35 @@ test('akcje JS: brak .json lub brak nativeDependencies → pominięte; zły JSON
   );
   assert.deepEqual(await collectNanoflowActionDependencies(path.join(tmp, 'brak')), []);
 });
+
+test('S11/11c: capabilities jak w Native Mobile Builder (push + maps) → .native_dependencies, package.json i config.json = builder', async () => {
+  const S11 = here('../fixtures/s11-capabilities/');
+  const { validateConfig } = await import('../../src/config/config.js');
+  const { serializeTemplateConfig } = await import('../../src/core/template-config.js');
+  const raw = JSON.parse(await readFile(here('../fixtures/aiappmobile.build-config.json'), 'utf8'));
+  delete raw.assets;
+  raw.app.buildNumber = 2;
+  // jak w UI buildera: włączone tylko Push i Maps + plik Firebase; reszta – automatycznie
+  raw.app.capabilities = {
+    maps: { value: 'TEST', enabled: true },
+    pushNotifications: { enabled: true },
+  };
+  raw.assets = { firebaseAndroid: path.join(S11, 'google-services.json') };
+  const { config, errors } = validateConfig(raw, { configDir: here('../fixtures/') });
+  assert.deepEqual(errors, []);
+  assert.equal(
+    serializeTemplateConfig(config),
+    await readFile(path.join(S11, 'config.json'), 'utf8'),
+  );
+
+  const step = createNativeDepsStep({ ...config, workDir });
+  await step.run(ctx());
+  assert.equal(
+    await readFile(path.join(workDir, 'package.json'), 'utf8'),
+    await readFile(path.join(S11, 'package.json'), 'utf8'),
+  );
+  assert.deepEqual(
+    JSON.parse(await readFile(path.join(workDir, '.native_dependencies'), 'utf8')),
+    JSON.parse(await readFile(path.join(S11, '.native_dependencies'), 'utf8')),
+  );
+});

@@ -48,7 +48,7 @@ const colorType = async (f) => (await readFile(f))[25];
 test('domyślne zasoby (bez icon/splash) = golden bajtowo, łącznie z manifestami', async () => {
   const workDir = path.join(tmp, 'w');
   const res = await prepareAssets({ workDir, assets: { fonts: [] } });
-  assert.deepEqual(res, { icons: 'default', splash: 'default', fonts: [] });
+  assert.deepEqual(res, { icons: 'default', splash: 'default', fonts: [], firebase: false });
   for (const sub of ['icons', 'splashScreens']) {
     const files = (await readdir(path.join(GOLDEN, 'assets', sub))).sort();
     assert.deepEqual((await readdir(path.join(workDir, 'assets', sub))).sort(), files);
@@ -171,10 +171,33 @@ test('czcionki → assets/fonts; krok assets', async () => {
   });
   const logs = [];
   const out = await step.run({ log: (m) => logs.push(m) });
-  assert.deepEqual(out, { icons: 'generated', splash: 'default', fonts: ['Moja Czcionka.ttf'] });
+  assert.deepEqual(out, {
+    icons: 'generated',
+    splash: 'default',
+    fonts: ['Moja Czcionka.ttf'],
+    firebase: false,
+  });
   assert.equal(
     await readFile(path.join(tmp, 'w', 'assets', 'fonts', 'Moja Czcionka.ttf'), 'utf8'),
     'font',
   );
   assert.match(logs[0], /Ikony: wygenerowane, ekran startowy: domyślne buildera, czcionki: 1/);
+});
+
+test('Firebase (Android): google-services.json → assets/firebase; bez pliku katalog usunięty', async () => {
+  const gs = path.join(tmp, 'moj-google-services.json');
+  await writeFile(gs, '{"client":[]}');
+  const workDir = path.join(tmp, 'w');
+  await mkdir(workDir, { recursive: true });
+  const step = createAssetsStep({ workDir, assets: { fonts: [], firebaseAndroid: gs } });
+  const logs = [];
+  const out = await step.run({ log: (m) => logs.push(m) });
+  assert.equal(out.firebase, true);
+  const dest = path.join(workDir, 'assets', 'firebase', 'google-services.json');
+  assert.equal(await readFile(dest, 'utf8'), '{"client":[]}');
+  assert.match(logs[0], /Firebase \(Android\): google-services\.json/);
+  // kolejny build bez Firebase – stary plik nie może zostać
+  const res = await prepareAssets({ workDir, assets: { fonts: [] } });
+  assert.equal(res.firebase, false);
+  assert.equal(existsSync(path.join(workDir, 'assets', 'firebase')), false);
 });
