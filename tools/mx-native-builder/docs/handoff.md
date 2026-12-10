@@ -80,6 +80,8 @@ Ostatnia aktualizacja: 2026-12-10 – T3.1, T3.2, **T3.9 (wybór architektur, D2
 - U użytkownika `LongPathsEnabled` = 0 (do włączenia przez niego – polecenie w `docs/user-guide.md`, pkt 3.4).
 - Gałąź robocza: `claude/brave-allen-5w50hb` (wypchnięta, niezmergowana do `main`). Testy: 229 ✅, 2 pominięte; lint/prettier czyste.
 
+- **Materiały dla zespołu** (`docs/prezentacja/`): `mxnb-prezentacja.pptx` (13 slajdów: rozpoznanie, testy, zgodność, dokumentacja, zysk, co dalej) i `mxnb-dokumentacja-uzytkownika.docx` (przewodnik użytkownika + Załącznik A: przygotowanie stacji, Załącznik B: test na urządzeniu). Źródłem prawdy pozostają pliki `.md` – przy zmianach w przewodniku Word trzeba wygenerować ponownie.
+
 ## Dziennik M1
 
 - **T1.1 (szkielet)** – `package.json` (ESM, `engines.node >=24`, bin `mxnb`), `bin/mxnb.js` → `src/cli/main.js` (`main(argv, io)` zwraca kod wyjścia; `parseArgs`, komunikaty po polsku; `init`/`run` – zaślepki z kodem 1), `src/core/version.js`, ESLint 9 (flat config) + Prettier, testy `node:test` w `test/unit/**/*.test.js` (jawny glob – domyślne wzorce `node --test` łapałyby JS z `test/golden`). `npx mxnb --help` działa na Linux; Windows do sprawdzenia (pkt 5 listy weryfikacji).
