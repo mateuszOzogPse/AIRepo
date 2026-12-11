@@ -85,8 +85,10 @@ istnieje → krok `mxbuild` pomijany („MxBuild pominięty – model bez zmian�
 - ➕ oszczędza kilka minut, gdy zmienia się tylko konfiguracja (numer builda, `runtimeUrl`, ikony, podpis).
 - ➖ ryzyko pominięcia zmiany, której skrót nie obejmuje (np. plik w innym katalogu projektu, ustawienia Studio Pro
   poza `.mpr`) – stąd potrzebne `--force-mxbuild` / `--clean` i jasny komunikat w logu.
-- ➖ do sprawdzenia: czy MxBuild przy tym samym modelu daje **bajtowo ten sam** bundle (jeśli nie, wariant C i tak
-  ograniczy pracę Gradle do spakowania nowego bundla).
+- **Sprawdzone (S13, M6, 11.12.2026): MxBuild przy niezmienionym modelu daje *inny* bundle** (różne SHA-256
+  `index.android.bundle`). Skutki: (1) bez D każdy build ma „nowy” bundle, więc Gradle zawsze ponownie pakuje APK
+  (ok. 3 min, jak w M5); (2) pominięcia MxBuild nie da się oprzeć na porównaniu wyniku – tylko na skrócie wejść;
+  (3) E (pomijanie Gradle) ma sens wyłącznie razem z D.
 
 ### E. Pomijanie Gradle, gdy nic się nie zmieniło (opcjonalnie)
 
@@ -136,6 +138,20 @@ Pomiar pokaże, ile da wariant C. `--from` pomija krok `template`, więc katalog
    (ważne dla D).
 
 Do odesłania: czasy kroku `gradle` i `mxbuild` z pkt 1–3 i dwa skróty z pkt 4.
+
+## 5a. Wyniki pomiarów (S13, 11.12.2026, AIAppMobile)
+
+| Scenariusz | MxBuild | npm install | Gradle | Razem |
+|---|---|---|---|---|
+| M1 pełny, 4 architektury | 228 s | 101 s | 3808 s | ok. 69 min |
+| M2 `--from gradle`, bez zmian | – | – | 296 s (67/1121 zadań) | ok. 5 min |
+| M3 zwykły kolejny build (dziś) | 219 s | 7 s (pominięty) | 2880 s | ok. 52 min |
+| M4 pełny, `arm64-v8a` | 202 s | 104 s | 1316 s | ok. 27 min |
+| M5 zmiana modelu, `--from mxbuild`, `arm64-v8a` | 172 s | 6 s | 190 s (33/1085 zadań) | ok. 6 min |
+| M6 MxBuild bez zmian modelu | – | – | – | bundle różny bajtowo |
+
+Wniosek: wariant C (zachowanie katalogów Gradle) skraca kolejny build z ok. 52 do ok. 5–6 min; D dałby dodatkowo
+ok. 3 min przy zmianach samej konfiguracji.
 
 ## 6. Zakres zmian w narzędziu (propozycja – nowe zadanie T3.8)
 
