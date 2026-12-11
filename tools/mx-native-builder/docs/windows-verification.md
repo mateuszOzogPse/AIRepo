@@ -533,6 +533,20 @@ certutil -hashfile "<katalog projektu Mendix>\deployment\native\bundle\android\a
 Do odesłania: tabela z P dla M1–M6, wynik `tar` i rozmiary APK z M1 i M4, dwa skróty z M6. Jeśli któryś krok się
 nie powiedzie – `build.log` z katalogu wyniku (lub z `workDir`).
 
+**Wyniki (11.12.2026, AIAppMobile, `examples/build-config.aiappmobile-pomiary.json`):**
+
+| Krok | MxBuild | configure | Gradle | Zadania Gradle | APK |
+|---|---|---|---|---|---|
+| M1 `--clean` | 228 s | 101 s | 3808 s (63,5 min) | 1121 wykonanych | 146,9 MB |
+| M2 `--from gradle` | – | – | **296 s (4,9 min)** | 67 wykonanych, 1054 aktualnych | 140,1 MiB |
+| M3 zwykły | 219 s | **7 s** (npm install pominięty) | 2880 s (48 min) | 1111 wykonanych, 10 aktualnych | – |
+| M4 `--clean --arch arm64-v8a` | 202 s | 104 s | **1316 s (21,9 min)** | 1085 wykonanych | **66,4 MB**, tylko `lib/arm64-v8a` (23 pliki) |
+| M5, M6 | do wykonania | | | | |
+
+S12 ✅. Wnioski: zachowanie katalogów Gradle (T3.8) ≈ 13× krótszy Gradle; jedna architektura ≈ 2,9× krótszy Gradle
+i APK o 55% mniejszy. Uwagi do poprawki: w `build-report.json` krok `dist` ma status `running`, a kroki pominięte
+przez `--from` pokazują czasy z poprzedniego uruchomienia.
+
 ---
 
 ## Szablon odpowiedzi
