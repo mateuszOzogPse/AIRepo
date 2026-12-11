@@ -541,7 +541,8 @@ nie powiedzie – `build.log` z katalogu wyniku (lub z `workDir`).
 | M2 `--from gradle` | – | – | **296 s (4,9 min)** | 67 wykonanych, 1054 aktualnych | 140,1 MiB |
 | M3 zwykły | 219 s | **7 s** (npm install pominięty) | 2880 s (48 min) | 1111 wykonanych, 10 aktualnych | – |
 | M4 `--clean --arch arm64-v8a` | 202 s | 104 s | **1316 s (21,9 min)** | 1085 wykonanych | **66,4 MB**, tylko `lib/arm64-v8a` (23 pliki) |
-| M5, M6 | do wykonania | | | | |
+| M5 zmiana modelu, `--from mxbuild --arch arm64-v8a` | 172 s | 6 s (pominięty) | **190 s (3,2 min)** | 33 wykonanych, 1052 aktualnych | – |
+| M6 | do wykonania | | | | |
 
 S12 ✅. Wnioski: zachowanie katalogów Gradle (T3.8) ≈ 13× krótszy Gradle; jedna architektura ≈ 2,9× krótszy Gradle
 i APK o 55% mniejszy. Uwagi do poprawki: w `build-report.json` krok `dist` ma status `running`, a kroki pominięte
