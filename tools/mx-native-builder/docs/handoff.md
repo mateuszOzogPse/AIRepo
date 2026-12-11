@@ -80,6 +80,7 @@ Ostatnia aktualizacja: 2026-12-10 – T3.1, T3.2, **T3.9 (wybór architektur, D2
 - U użytkownika `LongPathsEnabled` = 0 (do włączenia przez niego – polecenie w `docs/user-guide.md`, pkt 3.4).
 - Gałąź robocza: `claude/brave-allen-5w50hb` (wypchnięta, niezmergowana do `main`). Testy: 229 ✅, 2 pominięte; lint/prettier czyste.
 
+- **Następny krok – sesja pomiarowa S13** (`windows-verification.md`): M1–M6 łączą S12 i pomiary T3.8; po wynikach decyzja o zakresie T3.8 i podmiana szacunków w prezentacji. Potem S10 i T3.5.
 - **Materiały dla zespołu** (`docs/prezentacja/`): `mxnb-prezentacja.pptx` (13 slajdów: rozpoznanie, testy, zgodność, dokumentacja, zysk, co dalej) i `mxnb-dokumentacja-uzytkownika.docx` (przewodnik użytkownika + Załącznik A: przygotowanie stacji, Załącznik B: test na urządzeniu). Źródłem prawdy pozostają pliki `.md` – przy zmianach w przewodniku Word trzeba wygenerować ponownie.
 
 ## Dziennik M1

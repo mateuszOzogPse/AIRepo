@@ -495,6 +495,44 @@ Cel: potwierdzić, że `--arch` skraca build Gradle i że APK zawiera tylko wybr
 
 Do odesłania: czas kroku Gradle z pkt 1 (i z pełnego buildu dla porównania), wynik pkt 2, rozmiar APK.
 
+## S13. Sesja pomiarowa: czasy buildów (S12 + T3.8)
+
+Jedna sesja zamiast osobnych pomiarów S12 i `incremental-build.md` pkt 5. Ta sama konfiguracja i ten sam `workDir`
+we wszystkich krokach, bez innych ciężkich programów w tle. Po każdym kroku zapisz czasy poleceniem P (niżej).
+
+| Krok | Polecenie (cmd, w katalogu narzędzia) | Co mierzy | Oczekiwane |
+|---|---|---|---|
+| M1 | `npx mxnb run -c <plik> --unsigned --clean` | pełny build od zera, 4 architektury (punkt odniesienia) | czas jak w S6 (30–45 min) |
+| M2 | `npx mxnb run -c <plik> --unsigned --from gradle` | sam Gradle bez zmian (wariant C, górna granica zysku) | większość zadań `UP-TO-DATE`, minuty |
+| M3 | `npx mxnb run -c <plik> --unsigned` | zwykły kolejny build dziś (T3.2) | w logu „npm install pominięty”; Gradle znów długo (katalogi kasowane) |
+| M4 | `npx mxnb run -c <plik> --unsigned --clean --arch arm64-v8a` | pełny build, 1 architektura (S12) | `Architektury: arm64-v8a`; Gradle wyraźnie krócej niż M1 |
+| M5 | zmiana tekstu na stronie natywnej w Studio Pro (zapisz), potem `npx mxnb run -c <plik> --unsigned --from mxbuild --arch arm64-v8a` | zmiana modelu bez kasowania Gradle | `buildCMake…` `UP-TO-DATE` |
+| M6 | skrót bundla (polecenie H), `npx mxnb run -c <plik> --unsigned --from mxbuild --arch arm64-v8a` bez zmian, znów H | powtarzalność MxBuild (wariant D) | ten sam skrót przed i po |
+
+Po M4 dodatkowo (S12):
+```cmd
+tar -tf "<katalog wyniku>\release-unsigned.apk" | findstr /b "lib/"
+```
+Oczekiwane: tylko `lib/arm64-v8a/…`. Rozmiar APK porównaj z M1.
+
+**P – czasy kroków z ostatniego raportu** (PowerShell, działa w trybie ograniczonym):
+```powershell
+$r = Get-ChildItem "<outputDir>" -Recurse -Filter build-report.json | Sort-Object LastWriteTime | Select-Object -Last 1
+```
+```powershell
+(Get-Content $r.FullName -Raw | ConvertFrom-Json).steps | Format-Table id, status, @{n='sekundy';e={[int]($_.durationMs / 1000)}}
+```
+Oczekiwane: tabela kroków z czasami w sekundach. Raport jest nadpisywany przez kolejny build z tym samym numerem,
+więc uruchom P przed następnym krokiem.
+
+**H – skrót bundla:**
+```cmd
+certutil -hashfile "<katalog projektu Mendix>\deployment\native\bundle\android\assets\index.android.bundle" SHA256
+```
+
+Do odesłania: tabela z P dla M1–M6, wynik `tar` i rozmiary APK z M1 i M4, dwa skróty z M6. Jeśli któryś krok się
+nie powiedzie – `build.log` z katalogu wyniku (lub z `workDir`).
+
 ---
 
 ## Szablon odpowiedzi
