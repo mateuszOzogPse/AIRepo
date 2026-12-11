@@ -1,0 +1,36 @@
+{
+  "configVersion": 1,
+  "mendix": {
+    "projectFile": "C:/DEV/mxnbtest/src/AIAppMobile/AIAppMobile.mpr",
+    "skipMxBuild": false
+  },
+  "javaHome": {
+    "mxbuild": "C:/Program Files/Eclipse Adoptium/jdk-25.0.5.11-hotspot",
+    "gradle": "C:/Program Files/Eclipse Adoptium/jdk-21.0.2.13-hotspot"
+  },
+  "androidHome": "C:/DEV/Sdk",
+  "workDir": "C:/DEV/mxnbtest/AIAppMobile",
+  "outputDir": "C:/DEV/mxnbtest/dist",
+  "aab": false,
+  "debugApk": false,
+  "app": {
+    "appName": "AIAppMobile",
+    "appIdentifier": "myapp.aiappmobile",
+    "bundleName": { "main": "AIAppMobile", "dev": "AIAppMobileDev" },
+    "appVersion": "1.1.1",
+    "buildNumber": 2,
+    "runtimeUrl": "http://localhost:8080/",
+    "deviceTarget": { "phone": true, "tablet": false },
+    "orientation": { "portrait": true, "landscape": true },
+    "hermesEnabled": true,
+    "cookieEncryptionEnabled": false
+  },
+  "assets": {
+    "icon": "C:/DEV/mxnbtest/src/AIAppMobile/nativemobile/assets/icons/appstore@1x.png",
+    "splash": "C:/DEV/mxnbtest/src/AIAppMobile/nativemobile/assets/splashScreens/drawable-xxhdpi-splash.png",
+    "fonts": []
+  },
+  "signing": {
+    "mode": "unsigned"
+  }
+}
