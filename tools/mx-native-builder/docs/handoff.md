@@ -15,7 +15,7 @@ Ostatnia aktualizacja: 2026-12-10 – T3.1, T3.2, **T3.9 (wybór architektur, D2
   Przykład `examples/build-config.example.json` ma `["arm64-v8a"]`. Dokumentacja: `user-guide.md` pkt 4 i 5.5,
   weryfikacja **S12** w `windows-verification.md`. Testy: 269 pass.
 - 🔎 **Analiza buildu przyrostowego (2026-12-10)** – `docs/incremental-build.md`. Eksperyment: generowanie jest
-  powtarzalne (poza `project.pbxproj`), toolkit idempotentny i działa w katalogu pośrednim z junction `node_modules`.
+  powtarzalne (poza `project.pbxproj`), toolkit idempotentny i działa w katalogu pośrednim (junction `node_modules` – nie działa z `npm install`, zob. T3.8).
   Rekomendacja: wariant C – generowanie do `workDir/.mxnb/stage` + synchronizacja tylko zmienionych plików
   (zachowane `android/app/build`, `.cxx`, `.gradle` i daty modyfikacji → Gradle przyrostowo); opcjonalnie D (pomijanie
   MxBuild przy niezmienionym modelu) i E (pomijanie Gradle). Do zrobienia: pomiary użytkownika (pkt 5), decyzja,
@@ -80,6 +80,15 @@ Ostatnia aktualizacja: 2026-12-10 – T3.1, T3.2, **T3.9 (wybór architektur, D2
 - U użytkownika `LongPathsEnabled` = 0 (do włączenia przez niego – polecenie w `docs/user-guide.md`, pkt 3.4).
 - Gałąź robocza: `claude/brave-allen-5w50hb` (wypchnięta, niezmergowana do `main`). Testy: 229 ✅, 2 pominięte; lint/prettier czyste.
 
+- ✅ **T3.8 build przyrostowy (2026-12-11, D28)** – `src/core/stage.js`: kroki template … configure generują do
+  `workDir/.mxnb/stage` (`inStage` – kopia konfiguracji z `workDir` = stage), nowy krok `sync` (8/11) kopiuje do
+  `workDir` tylko pliki nowe/zmienione, usuwa pliki z poprzedniej synchronizacji (`.mxnb/sync.json`), wyniki Gradle
+  zostają. `node_modules` przenoszony do stage na czas `configure` (junction nie działa: npm zastępuje dowiązanie
+  katalogiem). Pełne odtworzenie: brak `sync.json`, inna wersja szablonu/mxnb, `--clean`. `project.pbxproj`
+  porównywany bez losowych identyfikatorów. Raport: `build.sync`, `dist` = `done`, pominięte kroki = `skipped`.
+  Testy: 280 pass (`stage.test.js` 10, pipeline, dist), golden – 3 przebiegi ✅. Dokumentacja: `user-guide.md`
+  (11 kroków, „Build przyrostowy”), `incremental-build.md` pkt 7. **Następny krok: S14 na Windows** (I1–I4), potem
+  S10 i T3.5.
 - **S13 (11.12.2026): M1–M4 wykonane, S12 ✅** – Gradle: pełny 63,5 min, kolejny dziś 48 min, `--from gradle` 4,9 min (13×), tylko arm64-v8a 21,9 min, APK 147 → 66 MB; npm install pominięty 101 → 7 s. Szczegóły w `windows-verification.md` (S13); prezentacja zaktualizowana zmierzonymi czasami. M5 (zmiana modelu, katalogi zachowane, arm64-v8a): MxBuild 172 s, Gradle 190 s, razem ok. 6 min. M6: bundle bajtowo różny przy tym samym modelu (pominięcie MxBuild tylko na skrócie wejść). S13 zakończony. **Decyzja D28: T3.8 = tylko wariant C** (+ poprawka raportu); D/E/F odłożone. **Następny krok: realizacja T3.8**, potem S10 i T3.5; do poprawki raport (`dist` = running, czasy kroków pominiętych).
 - **Wcześniej – sesja pomiarowa S13** (`windows-verification.md`): M1–M6 łączą S12 i pomiary T3.8; po wynikach decyzja o zakresie T3.8 i podmiana szacunków w prezentacji. Potem S10 i T3.5.
 - **Materiały dla zespołu** (`docs/prezentacja/`): `mxnb-prezentacja.pptx` (13 slajdów: rozpoznanie, testy, zgodność, dokumentacja, zysk, co dalej) i `mxnb-dokumentacja-uzytkownika.docx` (przewodnik użytkownika + Załącznik A: przygotowanie stacji, Załącznik B: test na urządzeniu). Źródłem prawdy pozostają pliki `.md` – przy zmianach w przewodniku Word trzeba wygenerować ponownie.

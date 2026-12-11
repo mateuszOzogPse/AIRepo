@@ -13,7 +13,8 @@ buduje APK przez Gradle i opcjonalnie go podpisuje. Całość to jedno polecenie
 npx mxnb run -c C:\dev\mxnbtest\build-config.json
 ```
 
-Budowanie przechodzi przez 10 kroków. Każdy można wznowić (`--from <krok>`):
+Budowanie przechodzi przez 11 kroków. Każdy można wznowić (`--from <krok>`). Kroki 3–7 przygotowują projekt
+natywny w katalogu pośrednim (`<workDir>\.mxnb\stage`), krok 8 przenosi do katalogu roboczego tylko zmiany:
 
 | Nr  | Krok          | Co robi                                                                                         | Czas (orientacyjnie)              |
 | --- | ------------- | ----------------------------------------------------------------------------------------------- | --------------------------------- |
@@ -23,10 +24,11 @@ Budowanie przechodzi przez 10 kroków. Każdy można wznowić (`--from <krok>`):
 | 4   | `mxbuild`     | uruchamia MxBuild i kopiuje bundle JavaScript (albo używa gotowego – `skipMxBuild`)             | kilka min / < 1 s                 |
 | 5   | `native-deps` | dopisuje natywne zależności widgetów i akcji JavaScript                                         | < 1 s                             |
 | 6   | `assets`      | ikony, ekran startowy, czcionki                                                                 | < 1 s                             |
-| 7   | `configure`   | `config.json`, `npm install`, `native-mobile-toolkit configure`                                 | ok. 1–3 min                       |
-| 8   | `gradle`      | `gradlew.bat assembleAppstoreRelease` (opcjonalnie debug, AAB)                                  | pierwszy build 30–45 min, potem mniej |
-| 9   | `sign`        | `zipalign` + `apksigner` (APK), `jarsigner` (AAB)                                               | kilka s                           |
-| 10  | `dist`        | katalog wynikowy, sumy kontrolne, raport                                                        | < 1 s                             |
+| 7   | `configure`   | `config.json`, `npm install` (pomijany bez zmian), `native-mobile-toolkit configure`            | ok. 1–3 min / kilka s             |
+| 8   | `sync`        | kopiuje do `workDir` tylko pliki nowe i zmienione, usuwa zbędne; wyniki Gradle zostają          | kilka s                           |
+| 9   | `gradle`      | `gradlew.bat assembleAppstoreRelease` (opcjonalnie debug, AAB)                                  | pierwszy 22–63 min, kolejne 3–5 min |
+| 10  | `sign`        | `zipalign` + `apksigner` (APK), `jarsigner` (AAB)                                               | kilka s                           |
+| 11  | `dist`        | katalog wynikowy, sumy kontrolne, raport                                                        | < 1 s                             |
 
 ## 2. Wymagania
 
@@ -231,6 +233,25 @@ i capabilities), `package-lock.json`, `.npmrc`, łatki (`patches\`) ani wersja N
 Nowy widget z zależnościami natywnymi, zmiana capabilities czy nowa wersja szablonu → instalacja wykona się sama.
 Gdy `node_modules` wydaje się uszkodzony – `--clean`.
 
+**Build przyrostowy (krok `sync`).** Projekt natywny jest za każdym razem generowany od nowa, ale w katalogu
+pośrednim `<workDir>\.mxnb\stage`. Do katalogu roboczego trafiają tylko pliki nowe i o innej zawartości, a pliki,
+których już nie ma, są usuwane. Niezmienione pliki i wyniki Gradle (`android\app\build`, `.cxx`, `.gradle`) zostają,
+więc Gradle nie kompiluje ponownie kodu C++. W logu widać listę zmian, np. `Zmienione pliki: 3, nowe: 0, usunięte: 0`
+albo `Projekt bez zmian`, a w `build-report.json` pole `build.sync`. Zmierzone na AIAppMobile (Windows):
+
+| Sytuacja                                             | Gradle      | Cały build (z MxBuild) |
+| ---------------------------------------------------- | ----------- | ---------------------- |
+| pierwszy build / `--clean`, 4 architektury           | ok. 63 min  | ok. 69 min             |
+| pierwszy build / `--clean`, tylko `arm64-v8a`        | ok. 22 min  | ok. 27 min             |
+| kolejny build, 4 architektury                        | ok. 5 min   | ok. 9 min              |
+| kolejny build po zmianie w modelu, `arm64-v8a`       | ok. 3 min   | ok. 6 min              |
+
+Przed T3.8 kolejny build trwał prawie tyle co pierwszy (ok. 52 min), bo wyniki Gradle były kasowane.
+
+Pełne odtworzenie (z usunięciem wyników Gradle) następuje samo przy pierwszym buildzie, po zmianie wersji szablonu
+native-template lub mxnb, a także przy `--clean`. Zwykłe `mxnb run` jest więc bezpieczne po każdej zmianie –
+`--from` nie jest potrzebne, żeby build był szybki.
+
 ### 5.3 Wyniki
 
 Katalog `<outputDir>\<appName>\<appVersion>-b<buildNumber>\`, np. `dist\AIAppMobile\1.1.1-b2\`:
@@ -291,8 +312,8 @@ Architekturę konkretnego telefonu sprawdzisz po podłączeniu go kablem (z wł�
 Wynik, np. `arm64-v8a,armeabi-v7a,armeabi`, to lista architektur, które telefon obsługuje – APK musi zawierać co
 najmniej jedną z nich. Telefon z `arm64-v8a` na liście uruchomi APK zbudowany tylko dla `arm64-v8a`.
 
-Zmiana listy architektur przy pełnym buildzie działa od razu. Przy `--from gradle` Gradle dobuduje tylko
-architektury, których jeszcze nie kompilował.
+Zmiana listy architektur działa od razu. Gradle dobuduje tylko architektury, których jeszcze nie kompilował
+(wyniki pozostałych zostają w katalogu roboczym).
 
 ## 6. Podpis
 
@@ -333,10 +354,10 @@ maskowane w konsoli i dziennikach. Sprawdzenie podpisu:
 
 - **`http://` w `runtimeUrl`** – Android blokuje nieszyfrowany ruch: wersja release się nie połączy. Do testów z
   lokalnym runtime użyj `--debug` i `debug.apk`; do wydania – adres `https://`.
-- **Pierwszy build** pobiera zależności Gradle i kompiluje kod C++ dla 4 architektur – 30–45 min. Kolejne
-  (`--from gradle`) są szybsze.
-- **Nie edytuj ręcznie** katalogu roboczego – jest nadpisywany przy pełnym buildzie. Zmiany wprowadzaj w
-  konfiguracji albo w projekcie Mendix.
+- **Pierwszy build** pobiera zależności Gradle i kompiluje kod C++ dla 4 architektur – 30–65 min (z `--arch
+  arm64-v8a` ok. 25 min). Kolejne buildy trwają ok. 6–9 min (pkt 5.2, „Build przyrostowy”).
+- **Nie edytuj ręcznie** katalogu roboczego – każdy build przywraca w nim pliki projektu natywnego z katalogu
+  pośredniego. Zmiany wprowadzaj w konfiguracji albo w projekcie Mendix.
 - **Proxy firmowe:** ustaw `HTTPS_PROXY` i `NODE_USE_ENV_PROXY=1` (Node 24 albo 22.21+).
 
 ## 8. Problemy i rozwiązania
@@ -354,6 +375,8 @@ Po usunięciu przyczyny wznów od kroku, który padł (`--from <krok>`).
 | „Długie ścieżki (LongPathsEnabled)” – ostrzeżenie, błędy „Filename longer than 260”    | pkt 3.4 + krótki `workDir`                                                                                                                                                  |
 | Node.js – „wymagana wersja ≥ 22.13.0”                                                  | zaktualizuj Node, nowe okno, `npm install`                                                                                                                                  |
 | „Nie można wznowić od kroku …: wcześniejsze kroki nie zostały ukończone”               | katalog roboczy usunięty lub inny `workDir` – uruchom bez `--from`                                                                                                          |
+| „brak katalogu pośredniego … uruchom mxnb run bez --from”                               | pierwszy build po aktualizacji mxnb (lub po usunięciu `.mxnb\stage`) – uruchom bez `--from`                                                                                 |
+| Gradle: dziwne błędy po zmianach, których nie da się wyjaśnić                          | `--clean` – pełny build od zera (usuwa też wyniki Gradle)                                                                                                                    |
 | Podpis: „nieprawidłowe hasło keystore” / „nie ma aliasu” / „nieprawidłowe hasło klucza” / „nie znaleziono pliku keystore” | popraw `MXNB_KEYSTORE_PASS`, `signing.alias`, `MXNB_KEY_PASS`, `signing.keystore`; zmienne ustaw w tym samym oknie |
 | Ostrzeżenie: „numer builda N nie jest większy od ostatnio zbudowanego”                 | przy wydaniu użyj `--bump`; przy testach można zignorować                                                                                                                   |
 | `--bump wymaga pełnego buildu`                                                          | uruchom bez `--from`                                                                                                                                                        |

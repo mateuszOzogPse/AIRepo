@@ -13,6 +13,7 @@ import { createKeystoreVerifier, KeystoreError } from '../core/keystore.js';
 import { ARCHITECTURES, createGradleStep } from '../core/gradle.js';
 import { createSignStep } from '../core/sign-step.js';
 import { createDistStep, LOG_FILE } from '../core/dist.js';
+import { createSyncStep, inStage, stageDir } from '../core/stage.js';
 import { statSync } from 'node:fs';
 import {
   BuildNumberError,
@@ -26,17 +27,21 @@ import { open, writeFile } from 'node:fs/promises';
  * Lista kroków budowania (kolejność jak w planie: krok 0 = preflight + decyzja o podpisie, przed MxBuild).
  */
 export function createSteps(config, deps = {}) {
+  // T3.8: projekt natywny generowany w katalogu pośrednim, do workDir trafiają tylko zmiany (krok sync)
+  const gen = { ...config, workDir: stageDir(config.workDir) };
+  const stage = (step) => inStage(step, config);
   return [
     createPreflightStep(config, deps.preflight),
     createSigningStep(config, {
       verify: createKeystoreVerifier(config, deps.keystore),
       ...deps.signing,
     }),
-    createTemplateStep(config, deps.template),
-    createMxBuildStep(config, deps.mxbuild),
-    createNativeDepsStep(config),
-    createAssetsStep(config),
-    createConfigureStep(config, deps.configure),
+    stage(createTemplateStep(gen, deps.template)),
+    stage(createMxBuildStep(gen, deps.mxbuild)),
+    stage(createNativeDepsStep(gen)),
+    stage(createAssetsStep(gen)),
+    stage(createConfigureStep(gen, deps.configure)),
+    createSyncStep(config, deps.sync),
     createGradleStep(config, deps.gradle),
     createSignStep(config, deps.sign),
     createDistStep(config, deps.dist),

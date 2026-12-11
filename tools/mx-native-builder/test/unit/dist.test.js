@@ -118,6 +118,9 @@ test('bez podpisu: release-unsigned.apk, debug.apk, sumy i raport zgodny ze sche
   assert.deepEqual(report.nativeDependencies, { 'react-native-device-info': '15.0.2' });
   assert.deepEqual(report.signing, { signed: false, reason: 'opcja --unsigned' });
   assert.deepEqual(report.steps[0], steps()[0]);
+  // T3.8: dist w raporcie jest zakończony (raport powstaje w trakcie tego kroku)
+  assert.equal(report.steps[1].status, 'done');
+  assert.equal(report.steps[1].finishedAt, '2026-12-07T10:00:00.000Z');
   assert.equal(report.artifacts[0].size, 7);
 });
 

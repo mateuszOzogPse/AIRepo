@@ -63,10 +63,10 @@ const passingPreflight = {
 test('mxnb run --dry-run pokazuje kroki i nic nie tworzy', async () => {
   const { out, io: o } = io();
   assert.equal(await main(['run', '-c', cfgPath, '--dry-run'], o), 0, out.stderr);
-  assert.match(out.stdout, /\[1\/10\] Sprawdzenie środowiska \(dry-run/);
+  assert.match(out.stdout, /\[1\/11\] Sprawdzenie środowiska \(dry-run/);
   assert.match(
     out.stdout,
-    /zaplanowane kroki: preflight, signing, template, mxbuild, native-deps, assets, configure, gradle, sign, dist/,
+    /zaplanowane kroki: preflight, signing, template, mxbuild, native-deps, assets, configure, sync, gradle, sign, dist/,
   );
   assert.equal(existsSync(path.join(tmp, 'work')), false);
   assert.equal(existsSync(path.join(tmp, 'dist')), false);
@@ -178,11 +178,16 @@ test('mxnb run: preflight OK → kod 0, build.log i stan zapisane', async () => 
       'native-deps',
       'assets',
       'configure',
+      'sync',
       'gradle',
       'sign',
       'dist',
     ],
   );
+  // T3.8: raport – dist zakończony, synchronizacja pełna przy pierwszym buildzie
+  assert.equal(report.steps.at(-1).status, 'done');
+  assert.equal(report.build.sync.mode, 'full');
+  assert.ok(report.build.sync.added > 0);
   const distLog = await readFile(path.join(dist, 'build.log'), 'utf8');
   assert.match(distLog, /Gotowe\. Wyniki:/);
   assert.match(out.stdout, /Gotowe\. Wyniki: .*1\.0\.0-b1/);
@@ -245,8 +250,8 @@ test('mxnb run: ask bez haseł w trybie nieinteraktywnym → błąd przed MxBuil
     o.interactive = false;
     assert.equal(await main(['run', '-c', cfgPath], o), 1);
     assert.match(out.stderr, /Błąd: podpis: brak hasła do keystore.*nieinteraktywny/s);
-    assert.match(out.stdout, /\[2\/10\] Decyzja o podpisie/);
-    assert.equal(out.stdout.includes('[3/10]'), false, 'szablon/MxBuild nie mogą ruszyć');
+    assert.match(out.stdout, /\[2\/11\] Decyzja o podpisie/);
+    assert.equal(out.stdout.includes('[3/11]'), false, 'szablon/MxBuild nie mogą ruszyć');
     assert.equal(out.stdout.includes('--from'), false);
   } finally {
     if (saved !== undefined) process.env.MXNB_KEYSTORE_PASS = saved;
@@ -313,7 +318,7 @@ test('mxnb run: złe hasło keystore → komunikat i stop przed szablonem/MxBuil
   o.interactive = false;
   assert.equal(await main(['run', '-c', cfgPath], o), 1);
   assert.match(out.stderr, /Błąd: keystore: nieprawidłowe hasło keystore .*MXNB_KEYSTORE_PASS/);
-  assert.equal(out.stdout.includes('[3/10]'), false);
+  assert.equal(out.stdout.includes('[3/11]'), false);
   assert.equal((out.stdout + out.stderr).includes('zle-haslo-123'), false);
 });
 
@@ -330,7 +335,7 @@ test('mxnb run: --strict-version przy powtórzonym numerze → błąd przed krok
     r.out.stderr,
     /numer builda 1 nie jest większy od ostatnio zbudowanego.*--strict-version/s,
   );
-  assert.equal(r.out.stdout.includes('[1/10]'), false);
+  assert.equal(r.out.stdout.includes('[1/11]'), false);
 
   r = io();
   assert.equal(await main(['run', '-c', cfgPath, '--dry-run', '--bump'], r.io), 0);

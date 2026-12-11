@@ -234,3 +234,20 @@ test('ctx.steps(): stan wcześniejszych kroków w kolejności pipeline’u', asy
   );
   assert.equal(typeof seen[0].durationMs, 'number');
 });
+
+test('ctx.steps(): kroki pominięte przez --from → „skipped”, bez czasów z poprzedniego uruchomienia', async () => {
+  let seen;
+  const steps = makeSteps([], {
+    c: async (ctx) => {
+      seen = ctx.steps();
+    },
+  });
+  const p = new Pipeline({ steps, workDir: tmp });
+  await p.run();
+  await p.run({ from: 'c' });
+  assert.deepEqual(seen, [
+    { id: 'a', title: 'Krok a', status: 'skipped' },
+    { id: 'b', title: 'Krok b', status: 'skipped' },
+    { id: 'c', title: 'Krok c', status: 'running', startedAt: seen[2].startedAt },
+  ]);
+});

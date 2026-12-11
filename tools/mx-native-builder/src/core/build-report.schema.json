@@ -81,6 +81,20 @@
         "debug": { "type": "boolean" },
         "npmInstall": { "enum": ["done", "skipped"] },
         "architectures": { "type": "array", "items": { "type": "string" } },
+        "sync": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["mode", "added", "changed", "removed", "unchanged"],
+          "properties": {
+            "mode": { "enum": ["full", "incremental"] },
+            "reason": { "type": "string" },
+            "added": { "type": "integer", "minimum": 0 },
+            "changed": { "type": "integer", "minimum": 0 },
+            "removed": { "type": "integer", "minimum": 0 },
+            "unchanged": { "type": "integer", "minimum": 0 },
+            "changedFiles": { "type": "array", "items": { "type": "string" } }
+          }
+        },
         "buildTools": { "type": "string" }
       }
     },
@@ -124,7 +138,7 @@
         "properties": {
           "id": { "type": "string" },
           "title": { "type": "string" },
-          "status": { "enum": ["done", "running", "failed"] },
+          "status": { "enum": ["done", "running", "failed", "skipped"] },
           "startedAt": { "type": "string" },
           "finishedAt": { "type": "string" },
           "durationMs": { "type": "number", "minimum": 0 }

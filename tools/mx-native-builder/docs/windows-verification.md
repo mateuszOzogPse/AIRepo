@@ -550,6 +550,29 @@ przez `--from` pokazują czasy z poprzedniego uruchomienia.
 
 ---
 
+## S14. Build przyrostowy (T3.8, D28)
+
+Cel: potwierdzić, że zwykłe `mxnb run` po T3.8 zachowuje wyniki Gradle i trwa minuty. Konfiguracja jak w S13
+(`%CFG%` = `C:\DEV\mxnbtest\build-config-aiappmobile.json`), okno cmd w katalogu narzędzia, po `git pull`.
+Odczyt czasów – polecenie P z S13.
+
+| Krok | Polecenie | Oczekiwane |
+|---|---|---|
+| I1 | `npx mxnb run -c %CFG% --unsigned --arch arm64-v8a` | pierwszy build po aktualizacji: w kroku `[8/11]` „Pełne odtworzenie projektu (pierwsza synchronizacja)”, Gradle ok. 22 min |
+| I2 | `npx mxnb run -c %CFG% --unsigned --arch arm64-v8a` (bez zmian) | `npm install pominięty`, w `[8/11]` „Projekt bez zmian” albo kilka plików (bundle), Gradle kilka min; cały build ok. 6–8 min |
+| I3 | zmiana tekstu na stronie natywnej w kopii projektu (zapisz, zamknij Studio Pro), potem jak I2 | w `[8/11]` zmienione pliki bundla (`index.android.bundle` …), Gradle kilka min |
+| I4 | zmiana `app.buildNumber` w `%CFG%` (np. 3), potem jak I2 | w `[8/11]` m.in. `config.json`, `android/app/build.gradle`; Gradle kilka min; w raporcie `versionCode` 3 |
+
+Po każdym kroku dodatkowo:
+```cmd
+findstr /c:"actionable tasks" /c:"BUILD SUCCESSFUL" /c:"Zmienione pliki" /c:"Projekt bez zmian" /c:"Pełne odtworzenie" C:\DEV\mxnbtest\dist\build.log
+```
+
+Do odesłania: tabela P i ostatnie linie `findstr` dla I1–I4. Na koniec (opcjonalnie) zainstaluj APK z I4 na
+telefonie – razem z S10.
+
+---
+
 ## Szablon odpowiedzi
 
 ```

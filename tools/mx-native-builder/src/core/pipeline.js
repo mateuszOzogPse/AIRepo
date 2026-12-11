@@ -126,6 +126,7 @@ export class Pipeline extends EventEmitter {
     }
 
     state = this.#initState(state, toRun);
+    const runIds = new Set(toRun.map((s) => s.id));
     await this.#writeState(state);
 
     const executed = [];
@@ -144,10 +145,15 @@ export class Pipeline extends EventEmitter {
         outputs: state.outputs,
         signal,
         options,
+        // kroki pominięte w tym uruchomieniu (--from) – „skipped”, bez czasów z poprzedniego uruchomienia
         steps: () =>
           this.steps
             .filter((s) => state.steps[s.id])
-            .map((s) => ({ id: s.id, title: s.title, ...state.steps[s.id] })),
+            .map((s) =>
+              runIds.has(s.id)
+                ? { id: s.id, title: s.title, ...state.steps[s.id] }
+                : { id: s.id, title: s.title, status: 'skipped' },
+            ),
         log: (message, level = 'info') => this.emit('step:log', { id: step.id, level, message }),
         progress: ({ message, fraction } = {}) =>
           this.emit('step:progress', { id: step.id, message, fraction }),

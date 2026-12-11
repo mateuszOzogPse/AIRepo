@@ -82,6 +82,16 @@ export function plannedArtifacts(outputs, dir) {
   return list;
 }
 
+/**
+ * Raport powstaje w trakcie ostatniego kroku (dist) – w raporcie jest on już zakończony (czas do teraz).
+ */
+const finishRunning = (now) => (s) => {
+  if (s.status !== 'running') return s;
+  const ms = now - new Date(s.startedAt);
+  const durationMs = Number.isFinite(ms) ? Math.max(0, ms) : undefined;
+  return { ...s, status: 'done', finishedAt: now.toISOString(), durationMs };
+};
+
 /** Buduje obiekt raportu. */
 export function buildReport({ config, outputs, artifacts, steps, now = new Date() }) {
   const sign = outputs.sign ?? {};
@@ -106,6 +116,7 @@ export function buildReport({ config, outputs, artifacts, steps, now = new Date(
   };
   if (outputs.configure?.npmInstall) build.npmInstall = outputs.configure.npmInstall;
   if (outputs.gradle?.architectures) build.architectures = outputs.gradle.architectures;
+  if (outputs.sync?.mode) build.sync = outputs.sync;
   if (sign.buildTools) build.buildTools = sign.buildTools;
   return {
     reportVersion: 1,
@@ -134,13 +145,15 @@ export function buildReport({ config, outputs, artifacts, steps, now = new Date(
     build,
     signing,
     artifacts,
-    steps: steps.map(({ id, title, status, startedAt, finishedAt, durationMs }) =>
-      Object.fromEntries(
-        Object.entries({ id, title, status, startedAt, finishedAt, durationMs }).filter(
-          ([, v]) => v !== undefined,
+    steps: steps
+      .map(finishRunning(now))
+      .map(({ id, title, status, startedAt, finishedAt, durationMs }) =>
+        Object.fromEntries(
+          Object.entries({ id, title, status, startedAt, finishedAt, durationMs }).filter(
+            ([, v]) => v !== undefined,
+          ),
         ),
       ),
-    ),
   };
 }
 

@@ -32,7 +32,7 @@ nie zmieniły.
 | Sprawdzenie | Wynik |
 | --- | --- |
 | Dwa pełne generowania do tego samego `workDir` | identyczna zawartość wszystkich plików poza `ios/…/project.pbxproj` (losowe identyfikatory obiektów, znane z T0.3; dla Androida bez znaczenia) |
-| Generowanie do **osobnego katalogu pośredniego** z `node_modules` jako dowiązaniem (junction) do `workDir/node_modules` | toolkit działa, wynik identyczny jak w `workDir` (poza `project.pbxproj`); czas 1,4 s |
+| Generowanie do **osobnego katalogu pośredniego** z `node_modules` jako dowiązaniem (junction) do `workDir/node_modules` | toolkit działa, wynik identyczny jak w `workDir` (poza `project.pbxproj`); czas 1,4 s. **Uwaga (T3.8):** `npm install` dowiązania nie zachowuje – zob. pkt 7 |
 | `npm run configure` drugi raz na już skonfigurowanym projekcie | zero zmian (toolkit jest idempotentny) |
 | Włączenie capability (Maps) + `buildNumber` 2 → toolkit w miejscu vs świeże generowanie | pliki toolkitu (`build.gradle`, `AndroidManifest.xml`, `capabilities.*.json`, `Info.plist`) identyczne; różnice tylko w plikach, które piszą kroki `mxnb` (`package.json`, `.native_dependencies`, `native_dependencies.json`) |
 | Wyłączenie Maps w miejscu | wraca dokładnie do stanu wyjściowego |
@@ -155,7 +155,7 @@ ok. 3 min przy zmianach samej konfiguracji.
 
 ## 6. Zakres zadania T3.8 (zatwierdzony – D28: tylko wariant C)
 
-1. Krok `template` generuje do `workDir/.mxnb/stage` (z junction `node_modules`), kroki `mxbuild` (kopiowanie
+1. Krok `template` generuje do `workDir/.mxnb/stage` (`node_modules` – zob. pkt 7), kroki `mxbuild` (kopiowanie
    bundla), `native-deps`, `assets`, `configure` piszą do `stage`.
 2. Nowy krok `sync` (po `configure`, przed `gradle`): porównanie skrótów, kopiowanie zmienionych, usuwanie zbędnych,
    lista zmian w logu i raporcie (`build.changedFiles`).
@@ -166,3 +166,23 @@ ok. 3 min przy zmianach samej konfiguracji.
    test golden – trzy przebiegi (pełny, bez zmian = 0 plików zmienionych, ze zmianą capability = tylko oczekiwane
    pliki).
 6. `--from` działa jak dziś; dokumentacja w `user-guide.md` (kiedy `--clean`).
+
+## 7. Realizacja (2026-12-11)
+
+- `src/core/stage.js`: `stageDir`, `syncProject`, krok `sync`, `inStage` (kroki template … configure dostają kopię
+  konfiguracji z `workDir` = `stage`), przenoszenie `node_modules`.
+- **Zmiana względem analizy:** junction `stage/node_modules` → `workDir/node_modules` **nie działa z npm** –
+  `npm install` zastępuje dowiązanie zwykłym katalogiem (sprawdzone: npm 10). Eksperyment z pkt 2 przeszedł, bo
+  toolkit nie instaluje pakietów. Zamiast tego `node_modules` jest na czas kroku `configure` **przenoszony** do
+  `stage` (zmiana nazwy w obrębie dysku – natychmiastowa, z ponowieniami przy blokadzie przez antywirus) i wraca
+  do `workDir` także po błędzie; `template` i `sync` przywracają go po przerwanym uruchomieniu.
+- Usuwane są tylko pliki z poprzedniej synchronizacji (`.mxnb/sync.json`), więc wszystko, co tworzy Gradle
+  (`android/app/build`, `.cxx`, `.gradle`, `.kotlin` …), zostaje bez listy wyjątków.
+- Odcisk generatora: wersja szablonu i `mxnb` (toolkit jest przypięty do wersji szablonu).
+- `project.pbxproj` (iOS) porównywany po zamianie losowych identyfikatorów – bez fałszywej „zmiany” przy każdym
+  buildzie.
+- Raport: `build.sync` (`mode`, `reason`, liczby, `changedFiles` do 500), krok `dist` = `done`, kroki pominięte
+  przez `--from` = `skipped`.
+- Testy: 11 jednostkowych (`stage.test.js`, pipeline, dist), test golden w trzech przebiegach – pełny (= golden),
+  bez zmian (0 zmienionych plików, npm install pominięty, wyniki Gradle zachowane), `buildNumber` 2 + Maps
+  (11 oczekiwanych plików, workDir = świeże generowanie). Weryfikacja na Windows: S14.
