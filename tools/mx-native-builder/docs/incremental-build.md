@@ -52,7 +52,7 @@ nie zmieniły.
 - ➖ poprawność zależy od tego, czy **każda** zmiana jest odwracalna w miejscu (sprawdzone tylko dla Maps);
   pliki usunięte z nowej wersji szablonu zostałyby w `workDir`; trudno to udowodnić testem.
 
-### C. Katalog pośredni + synchronizacja (**rekomendacja**)
+### C. Katalog pośredni + synchronizacja (**wybrany – D28**)
 
 1. Wygenerować projekt jak dziś, ale do katalogu pośredniego `workDir/.mxnb/stage` (szablon z cache, bundle,
    zasoby, `config.json`, `package.json`, toolkit) z `node_modules` jako junction do `workDir/node_modules`.
@@ -76,7 +76,7 @@ nie zmieniły.
 Pełne odtworzenie (`stage` → `workDir` bez zachowania katalogów Gradle) – przy `--clean`, zmianie wersji szablonu,
 toolkitu albo `mxnb` (zapisane w stanie `.mxnb`).
 
-### D. Pomijanie MxBuild, gdy model się nie zmienił (opcjonalnie)
+### D. Pomijanie MxBuild, gdy model się nie zmienił (odłożone – D28)
 
 Skrót wejść MxBuild: `.mpr` i `mprcontents/` (format Mendix 11), `widgets/`, `javascriptsource/`, `themesource/`,
 `theme/`, ścieżka i wersja MxBuild. Gdy skrót = skrót z ostatniego udanego MxBuild i `deployment/native/bundle`
@@ -90,13 +90,13 @@ istnieje → krok `mxbuild` pomijany („MxBuild pominięty – model bez zmian�
   (ok. 3 min, jak w M5); (2) pominięcia MxBuild nie da się oprzeć na porównaniu wyniku – tylko na skrócie wejść;
   (3) E (pomijanie Gradle) ma sens wyłącznie razem z D.
 
-### E. Pomijanie Gradle, gdy nic się nie zmieniło (opcjonalnie)
+### E. Pomijanie Gradle, gdy nic się nie zmieniło (odłożone – D28)
 
 Jeśli synchronizacja (C) nie zmieniła ani jednego pliku, a w `android/app/build/outputs` są wyniki poprzedniego
 buildu z tymi samymi zadaniami → użyć ich bez uruchamiania Gradle. Zysk: 1–3 min (start Gradle i sprawdzenie
 aktualności). W praktyce rzadkie – zwykle zmienia się choćby numer builda (`--bump`), więc mały priorytet.
 
-### F. Pamięć podręczna Gradle (`org.gradle.caching=true`)
+### F. Pamięć podręczna Gradle (`org.gradle.caching=true`) (odłożone – D28)
 
 Pozwala odzyskać wyniki zadań także po `--clean` lub w innym `workDir`. Szablon tego nie włącza; zadania C++
 (CMake) nie korzystają z cache Gradle, więc zysk mniejszy niż w C. Do rozważenia później.
@@ -153,14 +153,15 @@ Do odesłania: czasy kroku `gradle` i `mxbuild` z pkt 1–3 i dwa skróty z pkt 
 Wniosek: wariant C (zachowanie katalogów Gradle) skraca kolejny build z ok. 52 do ok. 5–6 min; D dałby dodatkowo
 ok. 3 min przy zmianach samej konfiguracji.
 
-## 6. Zakres zmian w narzędziu (propozycja – nowe zadanie T3.8)
+## 6. Zakres zadania T3.8 (zatwierdzony – D28: tylko wariant C)
 
 1. Krok `template` generuje do `workDir/.mxnb/stage` (z junction `node_modules`), kroki `mxbuild` (kopiowanie
    bundla), `native-deps`, `assets`, `configure` piszą do `stage`.
 2. Nowy krok `sync` (po `configure`, przed `gradle`): porównanie skrótów, kopiowanie zmienionych, usuwanie zbędnych,
    lista zmian w logu i raporcie (`build.changedFiles`).
 3. Odcisk generatora (wersja szablonu, toolkitu, `mxnb`) w stanie – inna wartość → pełne odtworzenie.
-4. (D) skrót wejść MxBuild + `--force-mxbuild`; (E) pomijanie Gradle – po pomiarach z pkt 5.
+4. Poprawka raportu: krok `dist` ze statusem `done`, kroki pominięte przez `--from` oznaczone jako pominięte
+   (bez czasów z poprzedniego uruchomienia). Warianty D, E i F – odłożone (D28).
 5. Testy: synchronizacja (zmiana, nowy, usunięty plik, zachowane katalogi Gradle, zachowane daty modyfikacji),
    test golden – trzy przebiegi (pełny, bez zmian = 0 plików zmienionych, ze zmianą capability = tylko oczekiwane
    pliki).

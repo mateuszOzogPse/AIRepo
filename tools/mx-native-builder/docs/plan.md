@@ -142,7 +142,7 @@ zatwierdzona przez użytkownika, decyzja w `decisions.md`.
 
 **T3.4 CI narzędzia** ⏸️ wstrzymane (użytkownik, 2026-12-10) – GitHub Actions: lint, testy, test golden na `ubuntu-latest` i `windows-latest`. Akceptacja: workflow zielony na PR; złamanie golden blokuje PR.
 
-**T3.8 Build przyrostowy** 🔎 analiza (2026-12-10: `docs/incremental-build.md`; czeka na pomiary z Windows i decyzję) – generowanie do katalogu pośredniego + synchronizacja tylko zmienionych plików (zachowane katalogi Gradle), opcjonalnie pomijanie MxBuild przy niezmienionym modelu i Gradle bez zmian. Akceptacja: drugi build bez zmian – 0 zmienionych plików, Gradle bez kompilacji C++; test golden z trzema przebiegami.
+**T3.8 Build przyrostowy** 🔄 w realizacji (D28, 2026-12-11; analiza i pomiary: `docs/incremental-build.md` pkt 5a) – wariant C: generowanie do katalogu pośredniego `workDir/.mxnb/stage` + synchronizacja tylko zmienionych plików (zachowane katalogi Gradle i `node_modules`), lista zmian w logu i raporcie; poprawka raportu (`dist` = `done`, kroki pominięte przez `--from` oznaczone). D/E/F odłożone. Akceptacja: testy synchronizacji; test golden – trzy przebiegi (pełny, bez zmian = 0 zmienionych plików, ze zmianą capability = tylko oczekiwane pliki); na Windows kolejny build AIAppMobile ok. 5–6 min zamiast ok. 52 min.
 
 **T3.9 Wybór architektur** ✅ (2026-12-10, D27) – `architectures` w `build-config.json`, `--arch`, pytanie w `mxnb init`, `-PreactNativeArchitectures` w wywołaniu Gradle, `build.architectures` w raporcie, `user-guide.md` pkt 5.5. Akceptacja: testy jednostkowe; na Windows – S12 (czas buildu i zawartość `lib/` w APK).
 
